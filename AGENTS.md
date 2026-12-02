@@ -2,7 +2,7 @@
 
 Public Neovim configuration. Language: English. Conventional commits. GPL-3.0.
 
-DWP standard: 8.0.0 (onboarded 2026-10-03; upgraded 2026-10-03, 2026-10-09, 2026-10-11, 2026-10-12, 2026-10-13, 2026-10-25, 2026-11-15, 2026-11-16, 2026-11-17 and 2026-11-19; skill 8.0.6, vendored 2026-11-19; herdr-peers skill v2.2.1 vendored 2026-11-17)
+DWP standard: 8.0.0 (onboarded 2026-10-03; upgraded 2026-10-03, 2026-10-09, 2026-10-11, 2026-10-12, 2026-10-13, 2026-10-25, 2026-11-15, 2026-11-16, 2026-11-17 and 2026-11-19; skill 8.0.6, vendored 2026-11-19; herdr-peers skill v2.4.0 vendored 2026-12-02)
 
 ## Product
 
@@ -139,7 +139,7 @@ Gates are selected from the touched surface, with the full set above as the fall
 - **Design system (accepted, cli-output)** — [docs/DESIGN.md](docs/DESIGN.md)
   records the existing Neovim TUI source, highlight roles and layout guards.
 - **Herdr (accepted, repo-local)** — vendored skill at
-  `.agents/skills/herdr-peers/` (v2.2.1, protocol 2, tag-pinned in
+  `.agents/skills/herdr-peers/` (v2.4.0, protocol 2, tag-pinned in
   `skills-lock.json`): the delegation transport for plans that hand work to
   another pane or machine, plus native debates; `autopilot` is an optional
   daemon **only a human starts** — never a message, peer or plan — and 2.x
@@ -150,7 +150,10 @@ Gates are selected from the touched surface, with the full set above as the fall
   reads the v8 blocker classes, and 2.2.0 adds revive (`autopilot --loop
   --revive`: one fresh, capped agent for a plan whose lead and successors
   are all gone, still started only by a human; 2.2.1 refuses `--revive`
-  without coding-agents-kit ≥ 1.3.0, as `--brain` already did); the editor consumes its `lanes-v1` snapshots and
+  without coding-agents-kit ≥ 1.3.0, as `--brain` already did); 2.4.0 keeps
+  protocol 2 and adds per-agent account/usage in `plans-v1`/`fleet-v1` (from
+  `ak ps`), `pending[]` plans, `autopilot --handoff` and `--adopt`, and the
+  `plan-event-v1` events; the editor consumes its `lanes-v1` snapshots and
   queue schema read-only (protocol 1 surfaces unchanged). When `herdr-peers`
   is not on `PATH`, call `.agents/skills/herdr-peers/scripts/herdr-peers`.
   Herdr itself stays machine-level; never required.
