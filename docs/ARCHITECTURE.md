@@ -180,9 +180,9 @@ local adaptations are inspected before replacement.
 
 The pack's release `SHA256SUMS` digest is
 `d9faaeb40d8458e81e700a3967410324ce830f22d1764af1f1c46807c87c5758`
-(188 entries; DWP standard 8.0.0, the v8 schemas unchanged since they were frozen at v8.0.0);
+(194 entries; DWP standard 8.0.0; 8.1.0 adds optional fields to `plan-contract/v8` and two new read schemas, and leaves the plan snapshot and queue the editor reads unchanged);
 the reviewer's (its release archives) is
-`af29e32655378c3f4efc7f05fa3b92c87040e3ba45a8f980e1179a7f6c1bc398`,
+`2818d18b57325d8474e004b1c8f74ed62ffa3f67c2de92245c698dc6c8d08892`,
 and its installed tree is checked against the tag.
 Dailybot ships no checksum manifest; its tag commit and installed bytes are
 verified instead. herdr-peers (installed repo-locally, refreshed 2026-11-17 to v2.2.1) is
