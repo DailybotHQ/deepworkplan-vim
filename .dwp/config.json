@@ -2,11 +2,11 @@
   "addons": {
     "ai-diff-reviewer": {
       "enabled": true,
-      "version": "v3.4.0"
+      "version": "v3.4.1"
     },
     "dailybot": {
       "enabled": true,
-      "version": "v3.25.1"
+      "version": "v3.25.2"
     },
     "dependency-upgrade": {
       "enabled": true
