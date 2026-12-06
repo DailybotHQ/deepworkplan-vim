@@ -1,16 +1,17 @@
 {
   "skills": {
     "ai-diff-reviewer": {
-      "computedHash": "a76f75ef76c00ecba349d61e6eab5be1cbec84e324a8e7820cff2d9cce39f69a",
-      "ref": "v3.3.16",
+      "commit": "4a5b17d4f17a01885217bb7bb7f270c520b7322b",
+      "computedHash": "88a68c1ee66a165e14d07f55fa53fd3aec65b8da142b9b8da352efc93fffb0fc",
+      "ref": "v3.4.0",
       "skillPath": "skills/ai-diff-reviewer/SKILL.md",
       "source": "DailybotHQ/ai-diff-reviewer",
       "sourceType": "github"
     },
     "dailybot": {
-      "commit": "03680e5857c8d7c876e70cc4c6da10bb1c4f1a48",
-      "computedHash": "d60ae898629ab10f6510dbedc7949637e90d0a9284bd336c043ab65823646819",
-      "ref": "v3.23.21",
+      "commit": "afc2b6f1ec0a9f570f5ef4df1e63a147125e124b",
+      "computedHash": "3d241c9140cb6ba9d89f03b1699e64940f39a1f885d64842bb67c00cbffb0821",
+      "ref": "v3.25.1",
       "skillPath": "skills/dailybot/SKILL.md",
       "source": "DailybotHQ/agent-skill",
       "sourceType": "github"
