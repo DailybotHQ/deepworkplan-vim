@@ -1,9 +1,9 @@
 {
   "skills": {
     "ai-diff-reviewer": {
-      "commit": "db179828db6bad9b8b6c2ad0fc739225b541b85d",
-      "computedHash": "5578a5c863ce7f23b0a0ce42e7213385ab211d70e04f2da4f23e7786a25d70f5",
-      "ref": "v3.4.1",
+      "commit": "4641383353da306e86eb2d2b894daf2d2e562fdf",
+      "computedHash": "a5c0a1e28b9caa16c15f887d36c817dbc7690f539a9ebeafa14a9fa9bb22e443",
+      "ref": "v3.4.2",
       "skillPath": "skills/ai-diff-reviewer/SKILL.md",
       "source": "DailybotHQ/ai-diff-reviewer",
       "sourceType": "github"
@@ -17,9 +17,9 @@
       "sourceType": "github"
     },
     "deepworkplan": {
-      "commit": "d73ecf2eb4bc90be185aefcdd4ab777431917e7a",
-      "computedHash": "6184502d0b0dd21cd00babeffe4256e0c49a3261a516cf7bfc9559966817b2a4",
-      "ref": "v8.1.0",
+      "commit": "7543afb620580337a5882b13cdead7f86fde40d1",
+      "computedHash": "0d3e67d837c0907b0cd1bff732e83366249623b38d66619a1876ed746da8c6ea",
+      "ref": "v8.1.4",
       "skillPath": "skills/deepworkplan/SKILL.md",
       "source": "DailybotHQ/deepworkplan-skill",
       "sourceType": "github"
@@ -31,9 +31,9 @@
       "sourceType": "github"
     },
     "herdr-peers": {
-      "commit": "6807ce264c9ee5e180387d02991e54357f620051",
-      "computedHash": "53d7c35e1cc74581cab60ee4c7021c22a6ca09cbfc0f45ba8206f77d39fb8787",
-      "ref": "v2.4.0",
+      "commit": "5d8176145c5c5764ca449f02d9824eb08c1daee9",
+      "computedHash": "f2cbecc1a338d421b1baf0849c112d45cd0d0f6bb9c37e6aeb4a7283f10626de",
+      "ref": "v2.4.2",
       "skillPath": "skills/herdr-peers/SKILL.md",
       "source": "DailybotHQ/herdr-peers",
       "sourceType": "github"
