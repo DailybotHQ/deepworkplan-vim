@@ -156,8 +156,8 @@ succeeded; it is the one check branch protection requires
 
 ## DWP harness layer
 
-`.agents/` carries the vendored skills (deepworkplan 8.1.0, ai-diff-reviewer 3.4.1,
-dailybot 3.25.2, herdr-peers 2.4.0), the thin `dwp-*` command delegators, agent personas, and the
+`.agents/` carries the vendored skills (deepworkplan 8.1.4, ai-diff-reviewer 3.4.2,
+dailybot 3.25.2, herdr-peers 2.4.2), the thin `dwp-*` command delegators, agent personas, and the
 catalog; `.claude`/`.cursor` are symlinks to it. Plan output lives in
 `.dwp/`, gitignored except the tracked addon registry `.dwp/config.json`
 (DWP v7 CONFIG §1); scratch in gitignored `tmp/`.
@@ -165,29 +165,28 @@ catalog; `.claude`/`.cursor` are symlinks to it. Plan output lives in
 ### Vendored provenance
 
 The 2026-10-25 dogfood upgrade — refreshed 2026-11-19 (pack v8.0.6,
-herdr-peers v2.2.1, dailybot v3.23.20) and re-pinned since (herdr-peers v2.4.0 on
-2026-12-02; dailybot v3.25.2, ai-diff-reviewer v3.4.1 and pack v8.1.0 on 2026-12-06) — uses the pack's tree-URL install and all-addons
+herdr-peers v2.2.1, dailybot v3.23.20) and re-pinned since (dailybot v3.25.2, ai-diff-reviewer v3.4.2, herdr-peers v2.4.2 and pack v8.1.4 on 2026-12-06) — uses the pack's tree-URL install and all-addons
 planner. `skills-lock.json` records each release ref and the installer's computed
 content hash. Installed skill trees must match the tagged sources byte for byte;
 local adaptations are inspected before replacement.
 
 | Skill | Tag | Verified commit |
 | --- | --- | --- |
-| deepworkplan | v8.1.0 | `d73ecf2eb4bc90be185aefcdd4ab777431917e7a` |
-| ai-diff-reviewer | v3.4.1 | `db179828db6bad9b8b6c2ad0fc739225b541b85d` |
+| deepworkplan | v8.1.4 | `7543afb620580337a5882b13cdead7f86fde40d1` |
+| ai-diff-reviewer | v3.4.2 | `4641383353da306e86eb2d2b894daf2d2e562fdf` |
 | dailybot | v3.25.2 | `bee73ab6874a8a1f2e0d202b38fa920fa714995e` |
-| herdr-peers | v2.4.0 | `6807ce264c9ee5e180387d02991e54357f620051` |
+| herdr-peers | v2.4.2 | `5d8176145c5c5764ca449f02d9824eb08c1daee9` |
 
 The pack's release `SHA256SUMS` digest is
-`d9faaeb40d8458e81e700a3967410324ce830f22d1764af1f1c46807c87c5758`
-(194 entries; DWP standard 8.0.0; 8.1.0 adds optional fields to `plan-contract/v8` and two new read schemas, and leaves the plan snapshot and queue the editor reads unchanged);
+`566f69c54df32fe348bf8f35aaa90a5d80423b68ecee02d2ea46e52e15aadc1c`
+(194 entries; DWP standard 8.0.0; the 8.1 line adds optional fields to `plan-contract/v8` and two new read schemas, and leaves the plan snapshot and queue the editor reads unchanged);
 the reviewer's (its release archives) is
-`2818d18b57325d8474e004b1c8f74ed62ffa3f67c2de92245c698dc6c8d08892`,
+`3b79dce0b1b6afeb9cc8e722af58c4750486b5b6b318b1dcc71be062329efa74`,
 and its installed tree is checked against the tag.
 Dailybot ships no checksum manifest; its tag commit and installed bytes are
-verified instead. herdr-peers (installed repo-locally, refreshed 2026-11-17 to v2.2.1) is
+verified instead. herdr-peers (installed repo-locally, refreshed 2026-12-06 to v2.4.2) is
 checked file by file against its release `SHA256SUMS` (all 37 skill files;
-digest `9855c62532381915b7f562fcec5649787bc5345d59243ac692051662469f5d93`). `.review/extension.md` and the existing Dailybot hooks stay
+digest `0e7962f55354134da545d9d180c321cb8b019c93956f404c6c96e423c6a3bab2`). `.review/extension.md` and the existing Dailybot hooks stay
 repository-owned. No authentication material belongs in the vendored trees.
 
 ### Orchestra lanes

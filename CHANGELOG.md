@@ -10,6 +10,24 @@ section below, and its assets ship with `SHA256SUMS`. Pin by tag.
 
 ## [Unreleased]
 
+## [v1.1.3] - 2026-12-06
+
+Catches the harness up with the final pins of the ecosystem release round,
+published after v1.1.2. No editor surface changes.
+
+- **Harness:** the vendored DeepWorkPlan pack moves from 8.1.0 to 8.1.4 (tag
+  commit 7543afb), all 194 files verified against its release `SHA256SUMS`
+  (digest `566f69c5…adc1c`). The patches close loop-autonomy gaps in the
+  plan tools and move the pack's addon descriptors to the round's final
+  pins, DeepWorkPlan Vim v1.1.2 included. The DWP standard stays 8.0.0 and
+  `queue.py` and the plan snapshot the editor reads are unchanged.
+- **Harness:** the vendored herdr-peers skill moves from v2.4.0 to v2.4.2
+  (tag commit 5d81761; all 37 skill files verify against the release
+  `SHA256SUMS`, digest `0e7962f5…3bab2`). The skill and helper behave as in
+  2.4.0; the protocol and every wire format are unchanged.
+- **Harness:** the vendored AI Diff Reviewer skill moves from v3.4.1 to
+  v3.4.2 (tag commit 4641383), contributor tooling only upstream.
+
 ## [v1.1.2] - 2026-12-06
 
 - **Harness:** the vendored DeepWorkPlan pack moves to 8.1.0 (tag commit
@@ -611,7 +629,8 @@ only until this tag.
   and the contributor container with the Herdr mesh. Derived from
   [mu-vim](https://github.com/AndresMpa/mu-vim) by Andrés M Prieto; GPL-3.0.
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.3...HEAD
+[v1.1.3]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.2...v1.1.3
 [v1.1.2]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.1...v1.1.2
 [v1.1.1]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.0.1...v1.1.0
