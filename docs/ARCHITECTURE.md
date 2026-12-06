@@ -156,7 +156,7 @@ succeeded; it is the one check branch protection requires
 
 ## DWP harness layer
 
-`.agents/` carries the vendored skills (deepworkplan 8.0.6, ai-diff-reviewer 3.4.0,
+`.agents/` carries the vendored skills (deepworkplan 8.1.0, ai-diff-reviewer 3.4.1,
 dailybot 3.25.1, herdr-peers 2.4.0), the thin `dwp-*` command delegators, agent personas, and the
 catalog; `.claude`/`.cursor` are symlinks to it. Plan output lives in
 `.dwp/`, gitignored except the tracked addon registry `.dwp/config.json`
@@ -166,20 +166,20 @@ catalog; `.claude`/`.cursor` are symlinks to it. Plan output lives in
 
 The 2026-10-25 dogfood upgrade — refreshed 2026-11-19 (pack v8.0.6,
 herdr-peers v2.2.1, dailybot v3.23.20) and re-pinned since (herdr-peers v2.4.0 on
-2026-12-02; dailybot v3.25.1 and ai-diff-reviewer v3.4.0 on 2026-12-06) — uses the pack's tree-URL install and all-addons
+2026-12-02; dailybot v3.25.1, ai-diff-reviewer v3.4.1 and pack v8.1.0 on 2026-12-06) — uses the pack's tree-URL install and all-addons
 planner. `skills-lock.json` records each release ref and the installer's computed
 content hash. Installed skill trees must match the tagged sources byte for byte;
 local adaptations are inspected before replacement.
 
 | Skill | Tag | Verified commit |
 | --- | --- | --- |
-| deepworkplan | v8.0.6 | `8b348b909435cdaab356731f821736be77ef984b` |
-| ai-diff-reviewer | v3.4.0 | `4a5b17d4f17a01885217bb7bb7f270c520b7322b` |
+| deepworkplan | v8.1.0 | `d73ecf2eb4bc90be185aefcdd4ab777431917e7a` |
+| ai-diff-reviewer | v3.4.1 | `db179828db6bad9b8b6c2ad0fc739225b541b85d` |
 | dailybot | v3.25.1 | `afc2b6f1ec0a9f570f5ef4df1e63a147125e124b` |
 | herdr-peers | v2.4.0 | `6807ce264c9ee5e180387d02991e54357f620051` |
 
 The pack's release `SHA256SUMS` digest is
-`1f807e4c9241f445de6be9c2aea8b711e696c86862aa0201d5378707afe531ee`
+`d9faaeb40d8458e81e700a3967410324ce830f22d1764af1f1c46807c87c5758`
 (188 entries; DWP standard 8.0.0, the v8 schemas unchanged since they were frozen at v8.0.0);
 the reviewer's (its release archives) is
 `af29e32655378c3f4efc7f05fa3b92c87040e3ba45a8f980e1179a7f6c1bc398`,

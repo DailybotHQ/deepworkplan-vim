@@ -17,7 +17,7 @@ install script is piped to a shell.**
 
 | Tool | Pin | Source | Verification |
 |---|---|---|---|
-| Base image | `debian:trixie-20261005-slim@sha256:a29215…` | Docker Hub | digest |
+| Base image | `debian:trixie-20261123-slim@sha256:8aa5a7…` | Docker Hub | digest |
 | Debian packages (git, lua5.4, nodejs, npm, ripgrep, …) | the base image's Debian release (trixie) | apt | apt signatures; versions follow trixie's stable updates (exception: not frozen per package) |
 | gh | `2.83.2` | GitHub release tarball | sha256 from `gh_<v>_checksums.txt` |
 | DeepWorkPlan Vim installer | `DWP_VIM_VERSION=0.5.0` | `https://vim.deepworkplan.com/install.sh` (an alias of `https://deepworkplan.com/vim/install.sh`); the release's own `install.sh` when the website already serves a newer release | sha256 = the release's `install.sh.sha256` (GitHub, second origin) — the build always runs the pinned bytes |
