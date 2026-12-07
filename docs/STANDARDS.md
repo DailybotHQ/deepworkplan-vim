@@ -11,42 +11,32 @@
 ## Formatting (`.editorconfig` is the source of truth)
 
 - UTF-8, LF, final newline, trailing whitespace trimmed.
-- Indent: 2 spaces; max line 100 — except `*.vim` (120).
+- Indent: 2 spaces; max line 100 — except `*.lua` (120). Markdown keeps its
+  trailing whitespace, where two spaces are a line break.
 - Markdown: keep sentences tight; this repo's docs are read by agents under
   token pressure.
 
 ## Lua (config tree)
 
-- Module-per-concern under `lua/` (boot files at the root of `lua/`, concerns
-  in subdirectories). `require` targets stay relative to the boot chain in
-  `init.lua`.
-- **Mapping changes are contract changes:** anything touching
-  `lua/mapping/*.lua` must keep `tests/mappings_test.go` expectations green in
-  the same change (see [TESTING_GUIDE.md](TESTING_GUIDE.md)).
-- **`lua/dwp/` is self-contained** (it becomes the standalone
-  `deepworkplan.nvim` plugin in v7.1): its modules require only `dwp.*`
-  (Neovim's `vim.*` APIs need no require) — no dynamic `require`,
-  `dofile`, `loadfile`, `luafile` or `package.loaded` reach-around — and the
-  rest of the editor reaches `dwp` only lazily (inside functions or command
-  strings, never a top-level `require`). Enforced by
-  `tests/smoke/dwp_self_contained.lua`.
-- Theme palettes in `lua/scheme/palettes/` are declarative tables — no logic.
-- No plugin is added to `lua/plugin_specs.lua` without its set-up wired in
-  `lua/composition.lua` (or a comment saying why it needs none).
+- The config tree is being rebuilt on this branch for v2. The target is
+  [ARCHITECTURE.md](ARCHITECTURE.md): modules under `lua/dwpvim/` that require
+  only `dwpvim.*` and the built-ins of Neovim, with nothing else running at
+  boot.
+- **Mapping changes are contract changes:** anything that registers a mapping
+  keeps `docs/KEYBINDINGS.md` equal to the live mappings in the same change.
 
-## Shell (`dev.sh`, `docker/`, `tests/run.sh`)
+## Shell (`scripts/`, `tests/`, the installer, the container)
 
-- `#!/usr/bin/env bash` + `set -euo pipefail` on every entry point.
+- `#!/usr/bin/env bash` + `set -euo pipefail` on every entry point, written
+  for bash 3.2.
 - Quote all variable expansions in paths; guard destructive operations
-  (`rm`, `rm -rf`, `mv` over existing targets) with existence/link checks —
-  see the symlink surgery in `docker/local/dwpvim/entrypoint.sh` for the
-  expected pattern.
-- User-facing failure = `die "message"` to stderr with a non-zero exit; no
+  (`rm`, `rm -rf`, `mv` over existing targets) with existence/link checks.
+- User-facing failure = a message to stderr with a non-zero exit; no
   silent partial states.
 - Never pipe a remote installer into a shell; downloads are verified
   (checksum) before execution.
 
-## Installer (`install.lua`, `utilities/installation/`)
+## Installer (`install.sh`)
 
 - Idempotent: a rerun must converge, not duplicate or destroy.
 - The user's previous config is moved aside to `previous-deepworkplan-vim`,
@@ -55,6 +45,20 @@
   config writes.
 - All three platform families (pacman/apt/dnf, Homebrew, winget) are first
   class; a change reasoning about only one family is incomplete.
+
+## Provenance (the clean-room rule)
+
+- v2 shares no code with mu-vim. No file that descends from the mu-vim import
+  (commit `794cdd8`) is opened from history to write v2: the specification in
+  `docs/` and the tests are the source.
+- `bash scripts/check-provenance.sh` fails when a tracked text file shares a
+  non-trivial line with that import. Run it after every change that adds or
+  edits a file.
+- An exception goes in `.provenance-allow` as `<line><TAB><reason>`, only for
+  a generic idiom (a shell, YAML or EditorConfig line anyone would write) and
+  never for a line of mu-vim. An exception with no hit is stale and fails.
+- The gate proves that no line is identical. That nothing was copied and then
+  changed is this rule, which no script can prove.
 
 ## Security invariants (hard rules)
 

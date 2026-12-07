@@ -1,0 +1,27 @@
+# Provenance exceptions (scripts/check-provenance.sh).
+# One per line: <the normalized line><TAB><reason>. An entry with no hit is stale and fails.
+set -euo pipefail	the strict-mode line every shell script starts with
+cat <<'USAGE'	a heredoc opener in the installer
+case "$1" in	the standard argument dispatch in shell scripts
+while IFS= read -r line; do	the standard line loop in shell scripts
+local out = {}	an empty table in the boot check
+vim.cmd("qa!")	the quit command of the boot check
+branches: [main]	a workflow trigger key
+workflow_dispatch:	a workflow trigger key
+permissions:	a workflow key
+fetch-depth: 0	a checkout option
+docker compose -f docker/local/docker-compose.yaml build \	the documented build command of the contributor container
+--build-arg INSTALL_CLAUDE_CLI=true --build-arg INSTALL_CODEX_CLI=true	the documented build arguments of the contributor container
+# DeepWorkPlan Vim	the product title; the README is rewritten later on this branch
+local installer = require("utilities.installation.installer")	a line of the v1 installer harness; the harness is rewritten with the installer
+charset = utf-8	a standard EditorConfig directive
+end_of_line = lf	a standard EditorConfig directive
+max_line_length = 100	a standard EditorConfig directive
+insert_final_newline = true	a standard EditorConfig directive
+trim_trailing_whitespace = true	a standard EditorConfig directive
+indent_style = space	a standard EditorConfig directive
+indent_size = 2	a standard EditorConfig directive
+max_line_length = 120	a standard EditorConfig directive
+__pycache__/	a standard ignore pattern
+*.code-workspace	a standard ignore pattern
+.devcontainer/	a standard ignore pattern

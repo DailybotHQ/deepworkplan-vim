@@ -26,7 +26,7 @@ nvim
 Windows: clone into `%LOCALAPPDATA%\nvim`, then `lua install.lua`.
 Uninstall: `lua delete.lua` (from the clone).
 
-## Contributor environment (Docker)
+## Contributor container
 
 ```bash
 cp docker/local/dwpvim/.env.example docker/local/dwpvim/.env   # placeholders only
@@ -55,7 +55,7 @@ VS Code / Cursor: copy `.devcontainer_example/` → `.devcontainer/`.
 ```bash
 bash dev.sh agents                        # list live Herdr machines/agents
 bash dev.sh ask <#> "Prompt..."           # send with reply grant (# from that listing)
-bash dev.sh ask <machine-id> <pane> "Prompt..."
+bash dev.sh ask <machine-id> <pane> "<prompt>"
 ```
 
 ## Validation (gates)

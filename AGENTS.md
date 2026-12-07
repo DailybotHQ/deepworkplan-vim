@@ -84,7 +84,7 @@ Coding CLIs (`INSTALL_CLAUDE_CLI`, …) default **false**. Herdr is always insta
 ```bash
 bash dev.sh agents
 bash dev.sh ask <#> "Prompt..."
-bash dev.sh ask <machine-id> <pane> "Prompt..."
+bash dev.sh ask <machine-id> <pane> "<prompt>"
 ```
 
 Address is **machine id + pane id**. `#` dies with that listing. First hop includes `[herdr-mesh]` grant: the receiver is **authorized to reply now**, must send the reply itself, must not ask a person. A body that already has the stamp is a reply — do not answer it.

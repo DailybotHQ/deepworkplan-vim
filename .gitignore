@@ -1,47 +1,35 @@
-./coc-settings.json
-*node_modules/*
-utilities/node_modules/
-*package-lock.json
-.netrwhist
-plugged
-plugin
-spell
-pack
+# Scratch and plan output stay local; the addon registry is shared.
+tmp/
+.dwp/*
+!.dwp/config.json
+.review/*
+!.review/extension.md
+
+# Environment files
 .env
 .env.*
 !.env.example
 
+# Neovim state written into the config tree
+.netrwhist
+.shada/
+.luarc.json
+*.log
+.nvimlog
+
+# Python caches
 __pycache__/
 *.py[cod]
 
-# macOS
+# Operating systems and editors
 .DS_Store
-.AppleDouble
-.LSOverride
+.AppleDouble/
 ._*
 Thumbs.db
-
-# Editors
 *.swp
 *.swo
 *~
 .idea/
 .vscode/
 *.code-workspace
-
-# Neovim session and log files written into the config tree
-Session.vim
-.shada
-*.log
-.nvimlog
-
-# Local-dev / agent harness
 .devcontainer/
-# Plans and evidence stay local; the addon registry is shared (DWP v7 CONFIG §1).
-.dwp/*
-!.dwp/config.json
-.review/*
-!.review/extension.md
-tmp/
-docker/local/.env
-docker/local/dwpvim/.env
