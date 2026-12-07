@@ -1,0 +1,40 @@
+-- The Neovim options of DeepWorkPlan Vim: the sane defaults and the
+-- performance flags. Every option here has its reason next to it; an option
+-- without one does not belong here, and a performance flag stays only when a
+-- measurement showed a difference. The boot smoke asserts each value.
+--
+-- Neovim's own defaults are kept where they are already sane: `backup` off,
+-- `hidden`, `mouse`, `laststatus`, `smarttab`, the clipboard off by default.
+
+-- The values: the option name and what v2 sets it to.
+local values = {
+	-- Line numbers: a jump lands on a numbered target, and the git review
+	-- refers to lines.
+	number = true,
+	-- New windows open below and to the right: the left dock keeps its place.
+	splitbelow = true,
+	splitright = true,
+	-- A search without a capital letter ignores case; one with a capital
+	-- letter respects it.
+	ignorecase = true,
+	smartcase = true,
+	-- No swap file: opening a file writes nothing and leaves no `.swp` behind.
+	-- A crash loses the unsaved changes of that session.
+	swapfile = false,
+	-- No backup copy while a file is written: a save is one write, and no
+	-- `name~` file appears in the tree meanwhile (Neovim writes that copy
+	-- next to the file).
+	writebackup = false,
+	-- The sign column is always there, so the change signs and the
+	-- diagnostics never shift the text when they appear.
+	signcolumn = "yes"
+}
+
+-- Set every value.
+local function apply()
+	for name, value in pairs(values) do
+		vim.o[name] = value
+	end
+end
+
+return { values = values, apply = apply }

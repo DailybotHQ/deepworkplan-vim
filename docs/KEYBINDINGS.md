@@ -20,17 +20,15 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `SPC T t` | Toggle the theme variant | theme |
 | n | `SPC h h` | Help: open the mapping index | keys |
 | n | `SPC ?` | Help: open the mapping index | keys |
 
-**Status.** Every row above is a live mapping with exactly this description,
-and every live leader mapping with a description is a row above. The rows
-become live as their task lands: the bootable core registers these three
-first, the theme row does its full work from the task that builds the theme,
-and the two help rows from the task that builds the mapping index. Later
-tasks move each new chord from the table below to this one as it ships, and
-the keys smoke stays green after every move.
+**Status.** Every row above is a live global mapping with exactly this
+description, and every live global mapping of the editor with a description
+is a row above; `tests/smoke/keys.lua` proves both ways after every change.
+The bootable core registers the two help rows. Each later task moves its own
+rows from the table below to this one as it ships, and the keys smoke stays
+green after every move. Until a chord is a row above, it is not registered.
 
 ## Planned in this build
 
@@ -106,8 +104,6 @@ live table, it is not registered.
 | n | `]c` | Jump to the next hunk | git.signs |
 | n | `[c` | Jump to the previous hunk | git.signs |
 | n | `SPC T t` | Toggle the theme variant | theme |
-| n | `SPC h h` | Help: open the mapping index | keys |
-| n | `SPC ?` | Help: open the mapping index | keys |
 
 ## Explorer keys
 

@@ -1,6 +1,21 @@
 {
-  "$comment": "DeepWorkPlan Vim settings. Edit here, or put a .dwpvim.json in a project to override it for that project. side: left or right. width: 20 to 120 columns. exclusive: true shows one sidebar at a time. See docs/CONFIGURATION.md; check the result with :DwpConfig.",
-  "tree": { "side": "left", "width": 40 },
-  "plans": { "side": "left", "width": 48 },
-  "sidebars": { "exclusive": true }
+  "$comment": "DeepWorkPlan Vim settings. Later layers win: this file in the editor directory, then .dwpvim.json in the project. See docs/CONFIGURATION.md.",
+  "explorer": {
+    "auto_open": "always",
+    "width": 32,
+    "ignore": [],
+    "show_hidden": false,
+    "follow": true
+  },
+  "theme": { "variant": "dark" },
+  "picker": { "preview": true, "max_results": 200, "recent_size": 100 },
+  "lsp": {
+    "servers": [
+      "lua_ls", "ts_ls", "jsonls", "yamlls", "taplo",
+      "marksman", "dockerls", "rust_analyzer", "jedi_language_server"
+    ],
+    "diagnostics": { "signs": true, "virtual_text": true, "underline": true }
+  },
+  "git": { "signs": true },
+  "terminal": { "shell": "" }
 }

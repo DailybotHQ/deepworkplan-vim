@@ -4,8 +4,9 @@
 
 The test layer is being rebuilt on this branch for v2, the editor without
 plugins. Verified now: the provenance gate and its self-test, the public
-hygiene check and its self-test. Being adapted: the installer harness. Being
-rebuilt: the smoke suite and the boot check. Each row below says which.
+hygiene check and its self-test, the lint script, and the smoke suite with its
+first two smokes (boot and keys). Being adapted: the installer harness and
+the boot check. Each row below says which.
 
 ## Commands (current)
 
@@ -17,19 +18,25 @@ Every command runs from the repository root.
 | `bash scripts/check-provenance.sh` | full — the clean-room gate: no tracked text file (except vendored `.agents/skills/` and `LICENSE`) shares a non-trivial line with the mu-vim import at commit `794cdd8`; exceptions in `.provenance-allow`, a stale one fails; needs the history of the repository | **verified on host** |
 | `bash tests/hygiene/run.sh` | full — self-test of the public-hygiene check: planted fakes in throwaway repositories prove every rule | **verified on host** |
 | `bash scripts/check-public-hygiene.sh` | full — no personal paths, private names, non-public emails or secret shapes in tracked files except vendored `.agents/skills/`; exceptions in `.public-hygiene-allow`, a stale one fails | **verified on host** |
+| `bash scripts/lint.sh` | full — every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`; no Lua interpreter and no `luac`), and every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` | **verified on host** |
+| `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories: the `boot` and `keys` smokes; scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
 | `bash tests/installer/run.sh` | the compatibility harness over the real `install.sh`; its scenarios still reference the removed Lua installer | **being adapted — not verified** |
-| `bash tests/smoke/run.sh` | headless Neovim smokes | **being rebuilt — not verified** |
 | `bash scripts/boot-check.sh` | boots the real config with its plugins | **being adapted — not verified** |
 | `bash tests/installer/container.sh` | the image one-liner in Debian as a non-root user; needs Docker and network | **being adapted — not verified** |
 
-Scripts stay compatible with bash 3.2. The provenance gate needs git; nothing
-else among the verified commands needs more than bash and grep.
+Scripts stay compatible with bash 3.2. The provenance gate and the lint
+script need git; the lint script and the smoke suite need Neovim 0.12 or
+newer; nothing else among the verified commands needs more than bash and
+grep.
 
 ## Invocation
 
 One suite, one command: `bash tests/<suite>/run.sh`. A suite is green only when
 it exits 0 and prints its `OK` line. The provenance gate prints
 `check-provenance: OK` with its counts, or every finding as `path:line: text`.
+The lint script prints `lint: OK` with its counts. The smoke suite prints one
+line per smoke (`boot: OK (N assertions)`) and `smokes: OK`, or
+`smokes: FAILED` with the output of every failed smoke on stderr.
 
 ## Source-to-test mapping
 
@@ -43,6 +50,14 @@ with its reason.
 with a planted case in the self-test in the same change. Every tracked file ⇄
 the hygiene check: run it after adding or renaming files, not only after
 editing them.
+
+`init.lua` ⇄ `tests/smoke/boot.lua`: the boot chain, the options of
+`lua/dwpvim/options.lua` and the loaded modules are asserted after boot; a new
+option or a new boot-step module goes into both in the same change.
+
+`docs/KEYBINDINGS.md` ⇄ `tests/smoke/keys.lua`: a mapping change is a contract
+change. A row moves to the Live table when its chord is registered, and the
+smoke fails when the table and the editor disagree.
 
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
@@ -61,7 +76,10 @@ command.
 - Any change under `tests/hygiene/` or `scripts/check-public-hygiene.sh` → the
   hygiene self-test and the check.
 - Any change to `install.sh` → the installer harness.
-- Any shell script → `bash -n` on that script.
+- Any Lua file or shell script → `bash scripts/lint.sh`.
+- Any change to `init.lua`, under `lua/`, or to `docs/KEYBINDINGS.md` →
+  `bash tests/smoke/run.sh` (the whole suite: a mapping or an option touches
+  both the boot and the keys smokes).
 
 ## Fallback statement
 

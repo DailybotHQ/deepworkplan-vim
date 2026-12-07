@@ -11,8 +11,9 @@
 ## Formatting (`.editorconfig` is the source of truth)
 
 - UTF-8, LF, final newline, trailing whitespace trimmed.
-- Indent: 2 spaces; max line 100 — except `*.lua` (120). Markdown keeps its
-  trailing whitespace, where two spaces are a line break.
+- Indent: tabs in Lua and shell scripts; 2 spaces everywhere else. Max line
+  100, except `*.lua` (120). Markdown keeps its trailing whitespace, where
+  two spaces are a line break.
 - Markdown: keep sentences tight; this repo's docs are read by agents under
   token pressure.
 
