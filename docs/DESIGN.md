@@ -1,104 +1,231 @@
-# DeepWorkPlan Vim design system
+# DeepWorkPlan Vim v2: terminal UI design
 
-## Overview
+Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
 
-Profile: **cli-output**, including the editor's terminal UI. Neovim's native
-buffer/window rendering, `lua/scheme/`, `lua/dwp/` and the command glossary are
-the design sources. No web visual UI or product messaging profile is present.
-The editor presents files, diffs and plan progress with quiet windows, readable
-text and keyboard/mouse actions. This guide documents the existing system;
-it adds no rendering dependency or palette.
+## Scope and voice
 
-## Output voice and intent
+This document fixes where every surface of v2 sits, which highlight role
+paints it, how a destructive action asks and how the editor speaks. Read it
+before building any interface: the theme smoke and the render smokes check
+against it.
 
-Use concise English labels and literal actions. Plan states are `Working`,
-`Needs attention`, `Ready`, `Not started`, `Done` and `Unknown`; derive them from
-`dwp.state` rather than inventing a competing vocabulary. A status carries its
-label, symbol and progress together. Show unavailable live state explicitly;
-never infer idle or success from a failed command.
+Labels are short English words with a literal meaning. A state is shown with
+its name and never inferred: a command that failed says so, and is never
+rendered as idle or done.
 
-## Semantic colors and styles
+## Layout
 
-The theme lives in `lua/scheme/palettes/` and is applied by `scheme.apply`.
-The default is `deep-ocean`, set by `scheme.theme`; users can choose another
-palette. The default tokens below are descriptive, not hardcoded UI colors:
+```text
++-- tab line (only when more than one buffer is listed) ---------------+
+| +------------+------------------------------------------------------+ |
+| | left dock  | edit area                                            | |
+| | explorer   |  +-----------------------+-----------------------+  | |
+| | or review  |  | a/ path (base)        | b/ path (working)     |  | |
+| | list       |  | diff window           | diff window           |  | |
+| |            |  +-----------------------+-----------------------+  | |
+| +------------+------------------------------------------------------+ |
++---------------------------------------------------------------------+
+| status line                                                         |
++---------------------------------------------------------------------+
+```
 
-| Palette token | Default value | Role |
-| --- | --- | --- |
-| `bg` / `bg_alt` | `#0F111A` / `#181A1F` | Main and alternate surfaces |
-| `fg` | `#C5C8D4` | Body text |
-| `dim` | `#6B7089` | Secondary decoration |
-| `red` / `yellow` | `#F07178` / `#FFCB6B` | Error and warning palette inputs |
-| `green` / `blue` | `#C3E88D` / `#82AAFF` | Success and informational palette inputs |
-| `accent` | `#84FFFF` | Palette emphasis |
+- **Left dock.** One vertical window at the top left, 32 columns wide by
+  default. It holds the explorer, or the review list while the review panel
+  is open.
+- **Explorer.** The scratch buffer `dwpvim://explorer`: the root path on the
+  first row, then the tree, indented two cells per level, with `+` for a
+  collapsed folder and `-` for an expanded one, a one-cell git mark and the
+  name. The explorer draws ASCII only, so no font is needed and the screen
+  grid can be tested exactly.
+- **Edit area.** Every window that is neither the dock nor a float. Files
+  open in the edit window: the window that was current before the explorer
+  or a picker was used, or else the first window of the area.
+- **Review panel.** The list, the scratch buffer `dwpvim://review`, takes
+  the left dock; the explorer folds while the panel is open and keeps its
+  state. The list shows the groups Staged, Unstaged and Untracked, each a
+  header row with its count, then its files by path. `Enter` opens the diff
+  of that file in the edit area as two vertical windows: `a/ path` (the
+  index or HEAD) and `b/ path` (the working file), both scratch buffers.
+  `q` in a diff closes the two windows and returns to the list; `q` in the
+  list closes the panel, and the explorer returns if it was open. `SPC e`
+  swaps the dock back to the explorer while the panel stays.
+- **Picker.** One floating window, centered: 80 % of the width and 60 % of
+  the height of the editor, at most 120 columns and 30 rows. Its first row
+  is the prompt, where the cursor stays; the rows below are the results, the
+  current one highlighted, at most `picker.max_results` of them. With the
+  preview on, a second float of the same height sits to the right and shows
+  the candidate through the preview callback.
+- **Commit buffer.** A plain buffer in the edit window: the message area on
+  top, a separator, and the staged files as comment lines below. Writing and
+  closing it commits; an empty message aborts and removes the file.
+- **Start page.** The scratch buffer `dwpvim://start`, text only, in the
+  edit window when Neovim opens with no file: the product name, the most
+  useful chords (each with its description), and the working directory.
+- **Status line.** One line per window, in this order: mode, branch,
+  relative path, the modified `+` and read-only `-` flags, the diagnostics
+  (`E` and `W` counts), the search count, line and column, the position in
+  the file. An inactive window draws the same segments without the mode.
+- **Tab line.** The listed buffers as tabs, each its name and `+` when
+  modified, the active one highlighted. A click on a tab switches to it.
 
-DWP surfaces derive highlight groups from the active theme. Sidebar groups:
-`DwpPlansHeader` from `Title` (bold), `DwpPlansSummary`, `DwpPlansRule` and
-`DwpPlansDim` from `Comment`, `DwpPlansTitle` from `Normal` (bold), and
-`DwpPlansPlain` from `Normal`. Plan status highlights come from `dwp.state`:
-`MoreMsg` for Working, `WarningMsg` for Needs attention, `Directory` for Ready,
-`Special` for Done and `Comment` for Not started/Unknown. Retain these semantic
-relationships on theme changes; never copy a palette hex into a DWP component.
+## Semantic highlight roles
 
-## Output components
+A surface names a role and the theme gives it a value. No module and no
+document other than `lua/dwpvim/palette.lua` holds a color value. Where v2
+has no group of its own, a role is reached through the groups of Neovim.
 
-- **Plans sidebar (`dwp.sidebar`):** a persistent split with status sections,
-  progress bars and expandable tasks/files. Keyboard navigation skips decoration;
-  mouse routing follows the window under the pointer. `?` explains the actions.
-  Pack-8.0 info lines ride under a plan row (never inside the frozen row):
-  the structured-blocker badge — words first, `Comment` for lead-resolvable,
-  `WarningMsg` when the human is needed — and the plan's queue place from
-  `.dwp/queue.json` (`dwp-queue-v1`, read-only). Both render only when their
-  data exists; a 7.x repository renders byte-identically to before.
-- **Plan reader (`dwp.reader`):** a plain-language goal, task checklist and file
-  jump list. Wrap prose to the available width; preserve full blocker reasons.
-  The autonomy posture — the `plan-contract/v8` `autonomy` block with its
-  defaults applied (stall budget, brain, promptable panes, notify targets,
-  queue start), one fact per line, plus the queue place — sits in its own
-  block beside the goal, present only for a v8 contract or a queued plan.
-- **Lanes (`dwp.lanes`):** a separate read-only split containing recorded fields
-  and optional live snapshots. Display the timestamp and refresh action; do not
-  label it continuous monitoring. Failed lookups retain recorded membership.
-- **Command index (`mapping.glossary`):** derive rows from live keymaps and their
-  `desc`, with search and grouped presentation; do not maintain a duplicate list.
-- **Statusline/dashboard (`dwp.statusline`, `dwp.greeter_plans`):** compact plan
-  summaries consistent with the richer sidebar and reader.
+| Role | Paints | Groups of Neovim that carry it |
+|---|---|---|
+| background | the canvas | `Normal` |
+| alt background | secondary chrome: the tab line, inactive status lines, the current row | `TabLineFill`, `StatusLineNC` |
+| float background | floating windows and popups | `NormalFloat`, `Pmenu` |
+| foreground | body text | `Normal` |
+| dim | secondary text, guides, indicators | `Comment`, `LineNr`, `NonText`, `WinSeparator` |
+| bright | titles, the root row, group headers | `Title` |
+| border | window and float borders | `WinSeparator`, `FloatBorder` |
+| accent | folders, the matched part of a candidate, the keys of the start page | `Directory`, `PmenuSel` |
+| added | added lines and signs, staged files | `DiffAdd` |
+| changed | changed lines and signs, unstaged files | `DiffChange` |
+| removed | removed lines and signs, deletions | `DiffDelete` |
+| error | errors and failure messages | `ErrorMsg`, `DiagnosticError` |
+| warning | warnings | `WarningMsg`, `DiagnosticWarn` |
+| information | information diagnostics | `DiagnosticInfo`, `MoreMsg` |
+| hint | hint diagnostics | `DiagnosticHint` |
 
-## Layout conventions
+The syntax roles are keyword, string, comment, function, type, variable,
+constant, number and boolean. The theme gives each its value on its
+tree-sitter capture (`@keyword`, `@string`, `@comment`, `@function`, `@type`,
+`@variable`, `@constant`, `@number`, `@boolean`) and the same value on the
+classic group of Neovim (`Statement`, `String`, `Comment`, `Function`,
+`Type`, `Identifier`, `Constant`, `Number`, `Boolean`), so a filetype without
+a parser reads the same way.
 
-`dwp.sidebar` has a 48-column default ceiling and 34-column readable floor,
-with a responsive share on narrow terminals and user width overrides.
-The title cap follows window width; the progress bar is eight cells. Count
-terminal display cells, including CJK width, rather than bytes or characters.
-Use existing theme-derived rules and blank lines to separate sections.
-Read-only windows disable `list` so global whitespace markers do not obscure
-prose. Keep editing guards and explanatory refresh/close hints.
+## Our own highlight groups
 
-## Degradation and environment
+Every group of v2 starts with one of five prefixes. The role is in parentheses.
 
-These are Neovim terminal buffers, not a stdout CLI with a `--json` or `NO_COLOR`
-mode. Do not claim those options. Labels and symbols carry meaning without
-highlight color; retain that information in headless buffer text. Narrow-window
-handling must preserve progress and actionable text. Live lookup is optional,
-fixed-argv and bounded by a three-second timeout; its stderr is not rendered.
-For scripts, preserve their existing stderr/exit behavior and release checksums.
+- `Explorer*`: `ExplorerRoot` (bright), `ExplorerFolder` (accent),
+  `ExplorerFile` (foreground), `ExplorerDim` (dim), `ExplorerCursorLine` (alt
+  background), `ExplorerMarkStaged` (added), `ExplorerMarkChanged`
+  (changed), `ExplorerMarkDeleted` (removed), `ExplorerMarkUntracked`
+  (changed).
+- `Picker*`: `PickerPrompt` (bright), `PickerMatch` (accent),
+  `PickerSelected` (alt background), `PickerDim` (dim), `PickerBorder`
+  (border).
+- `Start*`: `StartName` (bright), `StartKey` (accent), `StartHint`
+  (foreground), `StartDim` (dim).
+- `GitSign*`: `GitSignAdd` (added), `GitSignChange` (changed),
+  `GitSignDelete` (removed): the sign column of a modified buffer, with the
+  text `+`, `~` and `_`.
+- `Review*`: `ReviewGroup` (bright), `ReviewFile` (foreground),
+  `ReviewSelected` (alt background), `ReviewDim` (dim), `ReviewAdded`,
+  `ReviewChanged`, `ReviewRemoved` (the line highlights of the diff windows).
 
-## Do's and don'ts
+The mark of the explorer is one cell before the name: `?` untracked, `A`
+added, `R` renamed, `M` modified, `D` deleted. A path with unstaged changes
+paints its mark in `ExplorerMarkChanged`, or `ExplorerMarkDeleted` when it is
+a deletion; a path that is only staged paints it in `ExplorerMarkStaged`. The
+status line and the tab line use only the groups of Neovim: `StatusLine`,
+`StatusLineNC`, `TabLine`, `TabLineSel`, `TabLineFill`, and `Directory`,
+`ErrorMsg` and `WarningMsg` for the branch and the diagnostics.
 
-- Use existing highlight roles and shared state labels; never convey state by
-  color alone or silently replace unavailable with idle.
-- Preserve read-only scratch buffers and the no-plan-write boundary.
-- Preserve keyboard operation and pointer-based mouse routing together.
-- Verify narrow/CJK rendering with the existing render and consistency smokes.
-- Assess actual palette pairings when changing themes; this document does not
-  claim every theme or decorative pairing meets a fixed contrast ratio.
-- Keep `lua/dwp/` self-contained and lazy; add no external theme/plugin require.
+## The two themes
 
-## Agent prompt guide
+`dwp` is the dark theme and `dwp-light` the light one. Both are selected with
+`:colorscheme`, switched with `:DwpTheme dark`, `:DwpTheme light`,
+`:DwpTheme toggle` or `SPC T t`, and chosen at start by `theme.variant`.
+Applying a variant also sets `background` to match, so everything in Neovim
+that keys on it agrees. With true color every role has its exact value;
+without it every role falls back to a color of a 16-color map, the same map
+in both themes.
 
-Before changing terminal UI, read this guide and the relevant rendering source.
-Reuse named highlight groups, state derivation and live mapping discovery.
-Run the corresponding smoke through `bash tests/smoke/run.sh`; include render
-and consistency checks for layout changes. Changes to palettes use the real
-`lua/scheme/palettes/` tokens and must preserve readable text and color-independent
-status. Record any uncovered design behavior before introducing another pattern.
+## The contrast rule
+
+Contrast is the ratio of relative luminance between a text and the background
+it is drawn on. The rule holds in both themes and in both color modes:
+
+- Normal-text roles keep at least 4.5:1 against the background, the alt
+  background and the float background: foreground, bright, accent, added,
+  changed, removed, error, warning, information, hint, and every syntax role
+  except comment.
+- Dim roles keep at least 3:1: dim, comment and border.
+- `ReviewAdded`, `ReviewChanged` and `ReviewRemoved` tint the background of a
+  line; the text on them stays the normal foreground and keeps its own
+  ratio.
+
+`tests/smoke/theme.lua` computes the ratios from the palette for every role.
+
+## The confirmation pattern
+
+Nothing destructive happens without an explicit yes: deleting a file or a
+folder, overwriting through a rename or a paste, discarding a file or a hunk,
+removing the configuration. The pattern is one `vim.ui.select`:
+
+- The prompt names the exact object and the loss: `Discard changes in
+  src/a.lua?`, `Delete docs/old.md?`, `Rename notes.md to README.md? README.md
+  exists and is replaced.`
+- There are two choices: the safe one first (`Keep` or `Cancel`) and the
+  destructive one (`Discard`, `Delete`, `Overwrite`). `Enter` on the first
+  choice is the safe answer; `Esc`, `q` and `Ctrl-c` mean the same.
+- Answered no, nothing changes and nothing is reported. Answered yes, the
+  action runs and one notification reports the outcome or the error.
+
+One confirmation covers one object: a file, a hunk, the configuration. v2 has
+no bulk discard. `uninstall.sh` asks the same question in the terminal and
+removes nothing on a run without a terminal.
+
+## The notification pattern
+
+A message is one line through `vim.notify`, at a level. Information reports
+an outcome (`Staged src/a.lua`), a warning reports a fallback or something
+skipped (`rg not found: searching with the built-in walk`), an error reports
+a failure with the output of the tool that failed. A notification never asks
+a question (a question is the confirmation pattern) and never opens a window.
+The warnings of the configuration use the same channel.
+
+## Keybinding style
+
+- The leader is `<Space>`. Every chord has exactly one action, and every
+  mapping has a description: a short verb phrase in English that starts with
+  the verb (`Find a file by name`), with no key names and no trailing period.
+- Chords group by noun under the leader: `SPC f` find, `SPC b` buffers, `SPC
+  w` windows, `SPC t` terminal and toggles, `SPC g` git, `SPC c` code, `SPC
+  T` theme, `SPC h` help. A noun inside a noun takes a third key (`SPC g h`
+  for hunks).
+- A surface with keys of its own (the explorer, the review panel, a picker,
+  a diff window) uses buffer-local mappings, `q` to leave and `?` for help
+  when it has more than six keys.
+- Every chord is a row of [KEYBINDINGS.md](KEYBINDINGS.md), and the keys
+  smoke proves the two are the same.
+
+## Window rules
+
+- One explorer window at most, and one left dock. No other module opens a
+  second explorer, and close-others keeps the dock.
+- A floating window closes on `Esc` and when it loses focus. It never takes
+  the place of an edit window.
+- A scratch buffer (`buftype` `nofile`) is never listed, is not modifiable
+  and is never written. Every scratch buffer of v2 is named with the scheme
+  `dwpvim://` followed by its surface: `dwpvim://explorer`,
+  `dwpvim://review`, `dwpvim://start`, `dwpvim://blame`, and the preview and
+  the diff buffers.
+- A file opens in the edit window, never inside the dock or a float. A split
+  from a picker or a window chord starts from the current edit window.
+- Widths and indents count display cells, so a wide character counts as two.
+  A name longer than its window is shortened to fit and never pushes the row
+  out of the window.
+- The keyboard reaches everything. The mouse only adds: a click opens in the
+  explorer, toggles a folder, and switches tabs.
+- A close that would lose unsaved changes does not close that buffer: it
+  stays open and is named in one notification.
+
+## Accessibility of the text interface
+
+- Contrast holds in both themes and both color modes, by the rule above.
+- No meaning is carried by color alone. Every state also has text: a
+  modified buffer shows `+`, a changed file shows its letter mark, added,
+  changed and removed lines carry `+`, `~` and `-`, diagnostics show `E`,
+  `W`, `I` and `H`, and the current row of a list is the cursor row.
+- Everything works from the keyboard, in an 80-column window as in a wide
+  one: the floats shrink with the editor and long names are shortened, never
+  cut out of the window.

@@ -1,0 +1,151 @@
+# Keybindings: the mapping contract of v2
+
+Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
+
+The leader is `<Space>`, written `SPC` in the tables. A chord such as
+`SPC f f` is the leader, then `f`, then `f`. `<C-p>` is Ctrl-p, `]c` is `]`
+then `c`, and a capital letter is typed as written (`SPC T t`, `SPC g C`).
+Mode is `n` (normal), `v` (visual and select), `i` (insert) or `t`
+(terminal). `n v` marks a chord that is an operator in normal mode and acts
+on the selection in visual mode. Module is the module under `lua/dwpvim/`
+that owns the callback ([ARCHITECTURE.md](ARCHITECTURE.md)).
+
+Global rows are registered at boot from one table, with a callback that
+loads its module on the first press. The LSP rows are buffer-local and exist
+once a language client is attached to the buffer. This document is the
+contract: [DESIGN.md](DESIGN.md#keybinding-style) fixes the style of a row,
+and `tests/smoke/keys.lua` proves the live table against the editor.
+
+## Live mappings
+
+| Mode | Keys | Action | Module |
+|---|---|---|---|
+| n | `SPC T t` | Toggle the theme variant | theme |
+| n | `SPC h h` | Help: open the mapping index | keys |
+| n | `SPC ?` | Help: open the mapping index | keys |
+
+**Status.** Every row above is a live mapping with exactly this description,
+and every live leader mapping with a description is a row above. The rows
+become live as their task lands: the bootable core registers these three
+first, the theme row does its full work from the task that builds the theme,
+and the two help rows from the task that builds the mapping index. Later
+tasks move each new chord from the table below to this one as it ships, and
+the keys smoke stays green after every move.
+
+## Planned in this build
+
+Every mapping v2 ships when the plan is complete. Until a chord moves to the
+live table, it is not registered.
+
+| Mode | Keys | Action | Module |
+|---|---|---|---|
+| n | `SPC e` | Toggle the file explorer | explorer |
+| n | `SPC f f` | Find a file by name | find |
+| n | `<C-p>` | Find a file by name | find |
+| n | `SPC f o` | Open a recent file | recent |
+| n | `SPC f w` | Search the project text | find |
+| n | `SPC /` | Search the project text | find |
+| n | `SPC f b` | Find an open buffer | find |
+| n | `SPC f h` | Search the help tags | find |
+| n | `SPC b b` | Switch to an open buffer | buffers |
+| n | `SPC b d` | Close the current buffer | buffers |
+| n | `SPC b o` | Close the other buffers (modified ones stay) | buffers |
+| n | `SPC <Tab>` | Jump to the alternate file | buffers |
+| n | `[b` | Go to the previous listed buffer | buffers |
+| n | `]b` | Go to the next listed buffer | buffers |
+| n | `SPC w h` | Move to the window on the left | windows |
+| n | `SPC w j` | Move to the window below | windows |
+| n | `SPC w k` | Move to the window above | windows |
+| n | `SPC w l` | Move to the window on the right | windows |
+| n | `<C-h>` | Move to the window on the left | windows |
+| n | `<C-j>` | Move to the window below | windows |
+| n | `<C-k>` | Move to the window above | windows |
+| n | `<C-l>` | Move to the window on the right | windows |
+| n | `SPC w v` | Split vertically | windows |
+| n | `SPC w s` | Split horizontally | windows |
+| n | `SPC w c` | Close the window | windows |
+| n | `SPC w o` | Close the other windows (the left dock stays) | windows |
+| n | `SPC w =` | Equalize the window sizes | windows |
+| n | `SPC w z` | Toggle the zoom of the current window | windows |
+| n | `SPC t t` | Toggle a terminal in a split below | terminal |
+| n | `SPC t f` | Toggle a floating terminal | terminal |
+| n | `SPC t n` | Toggle line numbers | edit |
+| n | `SPC t r` | Toggle relative line numbers | edit |
+| n | `SPC t w` | Toggle line wrap | edit |
+| n | `SPC t s` | Toggle spell checking | edit |
+| n | `SPC t i` | Toggle inlay hints | edit |
+| n | `SPC t d` | Toggle diagnostic virtual text | edit |
+| n | `SPC t c` | Toggle the color column | edit |
+| n | `gcc` | Toggle a comment on the current line | edit |
+| n | `gc` | Toggle a comment over a motion | edit |
+| v | `gc` | Toggle a comment on the selection | edit |
+| n v | `SPC y` | Yank to the system clipboard | edit |
+| n | `<C-a>` | Select all | edit |
+| n | `SPC =` | Format the buffer through the LSP client | edit |
+| n | `gd` | Go to definition | lsp |
+| n | `gr` | List references | lsp |
+| n | `gi` | Go to implementation | lsp |
+| n | `K` | Show hover documentation | lsp |
+| n | `gK` | Show signature help | lsp |
+| i | `<C-s>` | Show signature help | lsp |
+| n | `SPC c r` | Rename the symbol under the cursor | lsp |
+| n | `SPC c a` | Run a code action | lsp |
+| n | `gl` | Show the diagnostics of the current line | lsp |
+| n | `[d` | Go to the previous diagnostic | lsp |
+| n | `]d` | Go to the next diagnostic | lsp |
+| n | `SPC g s` | Open the review panel | git.review |
+| n | `SPC g d` | Open the review panel on the first changed file | git.review |
+| n | `SPC g c` | Commit the staged files | git.commit |
+| n | `SPC g C` | Amend the last commit | git.commit |
+| n | `SPC g l` | Browse the commit log | git.log |
+| n | `SPC g b` | Show the blame of the current line | git.blame |
+| n | `SPC g h s` | Stage the hunk under the cursor | git.hunks |
+| n | `SPC g h r` | Discard the hunk under the cursor (asks first) | git.hunks |
+| n | `SPC g f` | Pull, fast-forward only | git.remote |
+| n | `SPC g P` | Push the current branch | git.remote |
+| n | `]c` | Jump to the next hunk | git.signs |
+| n | `[c` | Jump to the previous hunk | git.signs |
+| n | `SPC T t` | Toggle the theme variant | theme |
+| n | `SPC h h` | Help: open the mapping index | keys |
+| n | `SPC ?` | Help: open the mapping index | keys |
+
+## Explorer keys
+
+Buffer-local, inside the explorer window:
+
+- `j` and `k` move down and up; `gg` and `G` jump to the first and the last
+  row.
+- `h` collapses a folder; `l` expands a folder or opens a file.
+- `Enter` opens the file under the cursor in the edit window.
+- `.` roots the tree at the working directory; `R` refreshes it.
+- `a` creates a file, `A` creates a folder, `r` renames, `d` deletes after a
+  confirmation.
+- `x` cuts, `c` copies, `p` pastes; a paste over an existing name asks first.
+  `y` yanks the path.
+- `<` and `>` change the width by two columns, never below 20 or above 120.
+- `H` toggles the dotfiles; `?` shows these keys; `q` closes the explorer.
+
+## Picker keys
+
+Inside every picker (find, recent, grep, buffers, help tags, the mapping
+index, the commit log):
+
+- Typing filters. `<C-n>` and `<C-p>` move down and up; `<C-u>` and `<C-d>`
+  scroll half a page.
+- `Enter` chooses and opens in the current window. `<C-v>`, `<C-s>` and
+  `<C-t>` choose and open in a vertical split, a horizontal split or a new
+  tab.
+- `<C-q>` sends the visible items to the quickfix list; `Esc` closes without
+  choosing.
+
+## Review panel keys
+
+Buffer-local, inside the review list:
+
+- `Enter` shows the diff of the file under the cursor.
+- `s` stages the file, `u` unstages it, `d` discards it after a Discard or
+  Keep confirmation.
+- `R` refreshes the panel; `q` closes it.
+
+Inside a review diff window, `q` closes the two diff windows and returns to
+the list, and `SPC g h s` and `SPC g h r` act on the hunk under the cursor.
