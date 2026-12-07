@@ -114,14 +114,14 @@ Gates are selected from the touched surface, with the full set above as the fall
 ## Installed DWP addons
 
 - **AI Diff Reviewer (local, required baseline)** — vendored skill at
-  `.agents/skills/ai-diff-reviewer/` (v3.4.2) + repo-tailored
+  `.agents/skills/ai-diff-reviewer/` (v3.4.3) + repo-tailored
   [`.review/extension.md`](./.review/extension.md). **Flow A (local-only)** is
   active: every plan's Final Review security pass runs the local review over
   the accumulated change set, driven by the coding agent running the plan.
   The CI surface (Flow B) was declined for now —
   it can be added later via the skill's `setup` sub-skill.
 - **Dailybot (optional, team reporting)** — vendored skill at
-  `.agents/skills/dailybot/` (v3.25.2). Four lifecycle events fire as
+  `.agents/skills/dailybot/` (v3.25.6). Four lifecycle events fire as
   best-effort reports when a plan starts (kickoff), a significant task ships,
   a run blocks, and on completion (the only milestone): kickoff, significant
   task, blocked, completion. Reporting **never blocks work** — if Dailybot is

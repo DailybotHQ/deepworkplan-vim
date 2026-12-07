@@ -10,6 +10,21 @@ section below, and its assets ship with `SHA256SUMS`. Pin by tag.
 
 ## [Unreleased]
 
+## [v1.1.4] - 2026-12-06
+
+Picks up the two addon patches published after v1.1.3. No editor surface
+changes.
+
+- **Harness:** the vendored Dailybot skill moves from v3.25.2 to v3.25.6
+  (tag commit 7f85ad5; the installed tree is identical to the tag). The
+  patches correct the sign-in guidance: the CLI version is checked before a
+  code is requested, a rate-limited code request is never answered with a
+  new code, and the flow resumes at the failed step after a late upgrade.
+- **Harness:** the vendored AI Diff Reviewer skill moves from v3.4.2 to
+  v3.4.3 (tag commit c7db647; the installed tree is identical to the tag).
+  Its `setup` reference links the Iteration-Aware Review specification by
+  its published URL, so the link works in a standalone install.
+
 ## [v1.1.3] - 2026-12-06
 
 Catches the harness up with the final pins of the ecosystem release round,
@@ -629,7 +644,8 @@ only until this tag.
   and the contributor container with the Herdr mesh. Derived from
   [mu-vim](https://github.com/AndresMpa/mu-vim) by Andrés M Prieto; GPL-3.0.
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.3...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.4...HEAD
+[v1.1.4]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.3...v1.1.4
 [v1.1.3]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.2...v1.1.3
 [v1.1.2]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.1...v1.1.2
 [v1.1.1]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.0...v1.1.1
