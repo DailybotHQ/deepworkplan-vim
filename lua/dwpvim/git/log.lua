@@ -13,7 +13,7 @@ local MOST_LINES = 20000
 
 -- Put the text of a commit in a buffer.
 local function fill(buf, root, id, extra, done)
-	local ask = vim.list_extend({ "show", "--no-color", "--no-ext-diff", "--format=fuller", "--stat" }, extra)
+	local ask = vim.list_extend({ "show", "--no-color", "--no-ext-diff", "--no-textconv", "--format=fuller", "--stat" }, extra)
 	ask[#ask + 1] = id
 	runner.run(ask, { cwd = root, timeout = 30000 }, function(result)
 		if vim.fn.bufexists(buf) == 0 then

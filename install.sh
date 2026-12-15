@@ -93,7 +93,8 @@ Version (pick one; the default is this script's own release):
   --ref <ref>       a tag, branch or commit (DWP_VIM_REF=main follows main)
                     env: DWP_VIM_REF
 Install:
-  --dir <path>      config directory (default ~/.config/nvim)   env: DWP_VIM_DIR
+  --dir <path>      config directory (default ~/.config/nvim, or nvim in
+                    $XDG_CONFIG_HOME)                            env: DWP_VIM_DIR
   --skip-packages   install no system package (images, CI)       env: DWP_VIM_SKIP_PACKAGES=1
   --nvim <X.Y.Z>    install that Neovim release into ~/.local/opt/nvim-vX.Y.Z,
                     linked as ~/.local/bin/nvim, sha256-verified
@@ -149,7 +150,15 @@ ENV_VERSION="${DWP_VIM_VERSION:-}"
 ENV_REF="${DWP_VIM_REF:-}"
 FLAG_VERSION=""
 FLAG_REF=""
-DEST="${DWP_VIM_DIR:-$HOME/.config/nvim}"
+# Where Neovim reads its configuration. A relative XDG_CONFIG_HOME means
+# another place in every folder, so it is not followed.
+CONFIG_HOME="$HOME/.config"
+case "${XDG_CONFIG_HOME:-}" in
+  '') ;;
+  /*) CONFIG_HOME="$XDG_CONFIG_HOME" ;;
+  *) printf 'install.sh: XDG_CONFIG_HOME is relative and is ignored here; Neovim does follow it — make it absolute\n' >&2 ;;
+esac
+DEST="${DWP_VIM_DIR:-$CONFIG_HOME/nvim}"
 SKIP_PACKAGES="$(switch_env DWP_VIM_SKIP_PACKAGES "${DWP_VIM_SKIP_PACKAGES:-}")"
 TOOLS="$(switch_env DWP_VIM_TOOLS "${DWP_VIM_TOOLS:-}")"
 SERVERS="$(switch_env DWP_VIM_LSP "${DWP_VIM_LSP:-}")"
@@ -253,13 +262,38 @@ if [ -n "$VERSION_MODE" ] && [ -n "$OPT_REF" ]; then
   fi
 fi
 
+# A URL as it may be shown: anything that can carry a credential is
+# dropped — the user-info of the authority (up to its last "@", which
+# survives an unescaped "@" in a password), the query and the fragment.
+# An "@" in the path is not user-info. scp-like user@host:path loses its
+# user too.
+redact_url() {
+  local url="$1" scheme rest auth path
+  case "$url" in
+    *://*)
+      scheme="${url%%://*}"
+      rest="${url#*://}"
+      auth="${rest%%[/?#]*}"
+      path="${rest#"$auth"}"
+      auth="${auth##*@}"
+      path="${path%%[?#]*}"
+      printf '%s://%s%s' "$scheme" "$auth" "$path"
+      ;;
+    *@*:*)
+      url="${url%%[?#]*}"
+      printf '%s' "${url#*@}"
+      ;;
+    *) printf '%s' "${url%%[?#]*}" ;;
+  esac
+}
+
 SOURCE="${DWP_VIM_SOURCE:-$REPO_URL}"
 case "$SOURCE" in -*) die "DWP_VIM_SOURCE must not start with '-' (got '$SOURCE')" ;; esac
 # Where --nvim downloads from (overridable for mirrors and tests).
 NVIM_DOWNLOAD_BASE="${DWP_VIM_NVIM_DOWNLOAD_BASE:-https://github.com/neovim/neovim/releases/download}"
 NVIM_API_BASE="${DWP_VIM_NVIM_API_BASE:-https://api.github.com/repos/neovim/neovim/releases/tags}"
 for base in "$NVIM_DOWNLOAD_BASE" "$NVIM_API_BASE"; do
-  case "$base" in https://* | file://*) ;; *) die "Neovim download bases must be https:// or file:// URLs (got '$base')" ;; esac
+  case "$base" in https://* | file://*) ;; *) die "Neovim download bases must be https:// or file:// URLs (got '$(redact_url "$base")')" ;; esac
 done
 
 # REF is final once the version is resolved (after the preflight, which
@@ -410,7 +444,11 @@ fi
 install_pkgs() {
   case "$MANAGER" in
     brew) "${SUDO[@]+"${SUDO[@]}"}" brew install "$@" ;;
-    pacman) "${SUDO[@]+"${SUDO[@]}"}" pacman -Sy --noconfirm "$@" ;;
+    pacman) "${SUDO[@]+"${SUDO[@]}"}" pacman -S --needed --noconfirm "$@" || {
+      # Never -Sy: one new package over old libraries can break a system.
+      say "NOTE: pacman could not install $* — its database may be missing or old: run 'pacman -Syu' yourself, then rerun."
+      return 1
+    } ;;
     apt-get) "${SUDO[@]+"${SUDO[@]}"}" apt-get update && "${SUDO[@]+"${SUDO[@]}"}" apt-get install -y "$@" ;;
     dnf) "${SUDO[@]+"${SUDO[@]}"}" dnf install -y "$@" ;;
     *) return 1 ;;
@@ -495,7 +533,7 @@ install_nvim() {
   command -v tar >/dev/null 2>&1 || die "--nvim needs tar"
   if [ "$NVIM_API_BASE" != "https://api.github.com/repos/neovim/neovim/releases/tags" ] ||
     [ "$NVIM_DOWNLOAD_BASE" != "https://github.com/neovim/neovim/releases/download" ]; then
-    say "NOTE: --nvim trusts the mirror $NVIM_DOWNLOAD_BASE (checksums from $NVIM_API_BASE) as it would trust Neovim's releases."
+    say "NOTE: --nvim trusts the mirror $(redact_url "$NVIM_DOWNLOAD_BASE") (checksums from $(redact_url "$NVIM_API_BASE")) as it would trust Neovim's releases."
   fi
   say "==> Installing Neovim v$v ($asset) into $opt_dir"
   # GitHub allows 60 unauthenticated API calls an hour per address; with
@@ -532,7 +570,7 @@ install_nvim() {
   fi
   if ! [[ "$expect" =~ ^[0-9a-f]{64}$ ]]; then
     if [ -z "$json" ]; then
-      die "no published sha256 for $asset of Neovim v$v — refusing to install an unverified binary (the release API at $NVIM_API_BASE did not answer: offline or rate-limited? set GITHUB_TOKEN)"
+      die "no published sha256 for $asset of Neovim v$v — refusing to install an unverified binary (the release API at $(redact_url "$NVIM_API_BASE") did not answer: offline or rate-limited? set GITHUB_TOKEN)"
     fi
     die "no published sha256 for $asset of Neovim v$v — refusing to install an unverified binary"
   fi
@@ -685,35 +723,16 @@ move_aside_with_consent() {
   if [ -e "$BACKUP_DIR" ] || [ -L "$BACKUP_DIR" ]; then
     die "$BACKUP_DIR appeared while waiting for your answer — move or remove it and rerun. Nothing was touched."
   fi
+  # The config does not move for a version that is not there. A commit cannot
+  # be asked for by name; the clone finds it.
+  if ! [[ "$REF" =~ ^[0-9a-f]{7,40}$ ]] &&
+    ! git ls-remote --exit-code -- "$SOURCE" "refs/tags/$REF" "refs/heads/$REF" >/dev/null 2>&1; then
+    die "there is no '$REF' at $(redact_url "$SOURCE"), or it is unreachable — nothing was touched"
+  fi
   say "==> Moving the existing config to $BACKUP_DIR"
   mkdir -p "$(dirname "$BACKUP_DIR")"
   mv -- "$DEST" "$BACKUP_DIR" || die "could not move $DEST to $BACKUP_DIR — nothing was deleted"
   MOVED_TO="$BACKUP_DIR"
-}
-
-# A URL as it may be shown: anything that can carry a credential is
-# dropped — the user-info of the authority (up to its last "@", which
-# survives an unescaped "@" in a password), the query and the fragment.
-# An "@" in the path is not user-info. scp-like user@host:path loses its
-# user too.
-redact_url() {
-  local url="$1" scheme rest auth path
-  case "$url" in
-    *://*)
-      scheme="${url%%://*}"
-      rest="${url#*://}"
-      auth="${rest%%[/?#]*}"
-      path="${rest#"$auth"}"
-      auth="${auth##*@}"
-      path="${path%%[?#]*}"
-      printf '%s://%s%s' "$scheme" "$auth" "$path"
-      ;;
-    *@*:*)
-      url="${url%%[?#]*}"
-      printf '%s' "${url#*@}"
-      ;;
-    *) printf '%s' "${url%%[?#]*}" ;;
-  esac
 }
 
 # Is this origin URL DeepWorkPlan Vim itself (or the explicit source)?
@@ -788,20 +807,22 @@ fi
 # steps out of the way of the checkout and comes back as it was — also when
 # the update stops half-way, through the exit trap.
 SETTINGS=""
-keep_settings() {
-  local kept
-  kept="$(git -C "$DEST" rev-parse --absolute-git-dir)/dwp-vim-settings.json"
-  if [ -e "$kept" ]; then
-    die "$kept holds settings that an interrupted run put aside — move it to $DEST/dwpvim.json (or remove it) and rerun. Nothing was touched."
+KEPT=""
+refuse_kept_settings() {
+  KEPT="$(git -C "$DEST" rev-parse --absolute-git-dir)/dwp-vim-settings.json"
+  if [ -e "$KEPT" ] || [ -L "$KEPT" ]; then
+    die "$KEPT holds settings that an interrupted run put aside — move it to $DEST/dwpvim.json (or remove it) and rerun. Nothing was touched."
   fi
+}
+keep_settings() {
   if [ -e "$DEST/dwpvim.json" ] || [ -L "$DEST/dwpvim.json" ]; then
     if git -C "$DEST" ls-files --error-unmatch dwpvim.json >/dev/null 2>&1 &&
       git -C "$DEST" diff --quiet HEAD -- dwpvim.json; then
       return 0
     fi
     trap put_back_settings EXIT
-    SETTINGS="$kept"
-    mv -- "$DEST/dwpvim.json" "$kept" || die "could not put $DEST/dwpvim.json aside"
+    SETTINGS="$KEPT"
+    mv -- "$DEST/dwpvim.json" "$KEPT" || die "could not put $DEST/dwpvim.json aside"
   fi
   # Tracked, and edited or deleted: back to the file of the checkout.
   git -C "$DEST" checkout -q HEAD -- dwpvim.json 2>/dev/null || true
@@ -815,15 +836,32 @@ put_back_settings() {
   SETTINGS=""
 }
 
+# Stop when leaving HEAD for commit $1 would strand commits of the user: no tag
+# and no remote branch has them, and they did not come from the source, which
+# refs/dwp-vim/ remembers. On a detached HEAD a branch of the user counts as
+# well, because it keeps them.
+refuse_stranded_commits() {
+  local kept_by=(--remotes --tags '--glob=refs/dwp-vim/*')
+  if [ "$2" = any-branch ] || ! git -C "$DEST" symbolic-ref -q HEAD >/dev/null; then kept_by+=(--branches); fi
+  if ! git -C "$DEST" merge-base --is-ancestor HEAD "$1" &&
+    [ -n "$(git -C "$DEST" rev-list -n 1 HEAD --not "${kept_by[@]}")" ]; then
+    die "update skipped: $DEST has local commits that are not in '$REF' — nothing was changed. Keep them on a branch and leave it (git -C '$DEST' switch -c my-changes, then git -C '$DEST' switch --detach), or ask your agent, then rerun."
+  fi
+}
+
 FROM_V1=0
+OWN="" # a commit of the user that --ref names
 if is_ours "$DEST"; then
   if is_v1 "$DEST"; then FROM_V1=1; fi
   say "==> Existing DeepWorkPlan Vim install at $DEST — updating to '$REF'"
+  refuse_kept_settings
   # Updates come from the canonical source — DWP_VIM_SOURCE, or the
   # DeepWorkPlan Vim repository — never from whatever the clone's origin
   # happens to be (an older install may track the fork, which has no
   # release tags).
   FETCH_SOURCE="$SOURCE"
+  # What main has is not work of the user, whoever fetched it. Best effort.
+  git -C "$DEST" fetch -q "$FETCH_SOURCE" "+refs/heads/main:refs/dwp-vim/main" 2>/dev/null || true
   # The tag is fetched into a private ref, never over refs/tags: a local
   # tag of the same name (the user's own) is left exactly as it is.
   if git -C "$DEST" fetch -q "$FETCH_SOURCE" "+refs/tags/$REF:refs/dwp-vim/release" 2>/dev/null; then
@@ -835,10 +873,7 @@ if is_ours "$DEST"; then
     TARGET="$(git -C "$DEST" rev-parse "refs/dwp-vim/release^{commit}")"
     is_v2 "$DEST" "$TARGET" || die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — nothing was changed"
     if [ "$(git -C "$DEST" rev-parse HEAD)" != "$TARGET" ]; then
-      if ! git -C "$DEST" merge-base --is-ancestor HEAD "$TARGET" &&
-        [ -n "$(git -C "$DEST" rev-list -n 1 HEAD --not --remotes --tags)" ]; then
-        die "update skipped: $DEST has local commits that are not in '$REF' — nothing was changed. Keep them on a branch of your own (they stay there), or ask your agent, then rerun."
-      fi
+      refuse_stranded_commits "$TARGET" detached-only
       if git -C "$DEST" merge-base --is-ancestor "$TARGET" HEAD; then
         say "==> Moving from $(git -C "$DEST" rev-parse --short HEAD) back to release $REF (your branches are kept; DWP_VIM_REF=main follows main)"
       fi
@@ -847,24 +882,31 @@ if is_ours "$DEST"; then
         die "git checkout '$REF' failed in $DEST (local changes block it — see the error above)"
     fi
   else
+    # A commit that is here already is fetched from anywhere, also when the
+    # source never had it. One that nothing accounts for is the user's, and
+    # stays so: it is not recorded below.
+    OWN="$(git -C "$DEST" rev-parse -q --verify "$REF^{commit}" 2>/dev/null || true)"
+    if [ -n "$OWN" ] && [ -z "$(git -C "$DEST" rev-list -n 1 "$OWN" --not --remotes --tags '--glob=refs/dwp-vim/*')" ]; then OWN=""; fi
     git -C "$DEST" fetch "$FETCH_SOURCE" "$REF" ||
       die "could not fetch '$REF' from $(redact_url "$FETCH_SOURCE") in $DEST — not a tag, branch or commit there, or the source is unreachable (offline? set DWP_VIM_SOURCE to a local path)"
-    is_v2 "$DEST" FETCH_HEAD || die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — nothing was changed"
+    TARGET="$(git -C "$DEST" rev-parse 'FETCH_HEAD^{commit}')"
+    is_v2 "$DEST" "$TARGET" || die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — nothing was changed"
+    # Everything that can refuse the update comes before the first change.
+    refuse_stranded_commits "$TARGET" any-branch
+    BRANCH=""
+    if git -C "$DEST" show-ref -q --verify "refs/heads/$REF"; then
+      BRANCH="$REF"
+      git -C "$DEST" merge-base --is-ancestor "refs/heads/$BRANCH" "$TARGET" ||
+        die "update skipped: the branch '$BRANCH' in $DEST has local commits that the source does not have — nothing was changed. Reconcile them (git -C '$DEST' pull --rebase) or ask your agent, then rerun."
+    fi
     keep_settings
-    git -C "$DEST" checkout "$REF" >/dev/null ||
-      die "git checkout '$REF' failed in $DEST (ref missing, or local changes block it — see the error above)"
-    # A branch: fast-forward to the fetched tip when it is ahead. merge
-    # --ff-only refuses a dirty tree, so local edits are never reset. A HEAD
-    # that DIVERGED from the source is not silently skipped either: the run
-    # dies loudly so "installed" never masks "still on the old commit"
-    # (final-review finding R2).
-    if [ "$(git -C "$DEST" rev-parse HEAD)" != "$(git -C "$DEST" rev-parse 'FETCH_HEAD^{commit}')" ]; then
-      if git -C "$DEST" merge-base --is-ancestor HEAD FETCH_HEAD; then
-        git -C "$DEST" merge --ff-only FETCH_HEAD ||
-          die "could not fast-forward $DEST (local changes?). Resolve manually and rerun"
-      else
-        die "update skipped: $DEST has local commits that diverge from '$REF' — nothing was changed. Reconcile them (git -C '$DEST' pull --rebase) or ask your agent, then rerun."
-      fi
+    # A branch that is here follows the source, forward only. Anything else, a
+    # commit or a branch that is new at the source, is checked out detached.
+    git -C "$DEST" -c advice.detachedHead=false checkout -q "${BRANCH:-$TARGET}" -- ||
+      die "git checkout '$REF' failed in $DEST (local changes block it — see the error above)"
+    if [ -n "$BRANCH" ]; then
+      git -C "$DEST" merge -q --ff-only "$TARGET" ||
+        die "could not fast-forward $DEST (local changes?). Resolve manually and rerun"
     fi
   fi
   if [ -n "$SETTINGS" ]; then
@@ -882,6 +924,11 @@ fi
 
 [ -f "$DEST/lua/dwpvim/init.lua" ] ||
   die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — remove $DEST and rerun with another --version or --ref${MOVED_TO:+; your previous config is safe at $MOVED_TO}"
+
+# HEAD is what the source gave: the next update knows it is not the user's.
+if [ "$(git -C "$DEST" rev-parse HEAD)" != "$OWN" ]; then
+  git -C "$DEST" update-ref refs/dwp-vim/installed HEAD
+fi
 
 # --- 3. Optional packages -----------------------------------------------------
 
@@ -972,8 +1019,12 @@ elif version_gt 0.12.0 "$NVIM_NOW"; then
   check_problem "Neovim $NVIM_NOW is too old, 0.12 or newer is needed — upgrade it, or rerun with --nvim 0.12.5"
 else
   guard=()
-  # timeout(1) is not on macOS; the check has its own limit as well.
-  if command -v timeout >/dev/null 2>&1; then guard=(timeout 60); fi
+  # One minute at most. macOS has no timeout(1); there perl sets the alarm.
+  if command -v timeout >/dev/null 2>&1; then
+    guard=(timeout 60)
+  elif command -v perl >/dev/null 2>&1; then
+    guard=(perl -e 'alarm 60; exec @ARGV or exit 127')
+  fi
   CHECK_RC=0
   CHECK_LOG="$(cd "$DEST" && XDG_CONFIG_HOME="$(dirname "$DEST")" NVIM_APPNAME="$(basename "$DEST")" \
     ${guard[@]+"${guard[@]}"} nvim --headless \

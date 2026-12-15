@@ -26,7 +26,7 @@ Every command runs from the repository root.
 | `bash tests/installer/run.sh` | full — the real `install.sh` and `uninstall.sh` of the working tree in synthetic homes, with shims for the package managers and Neovim: [tests/installer/README.md](../tests/installer/README.md); needs bash, git, coreutils, curl, tar and `script`; scoped by a name pattern: `bash tests/installer/run.sh 'update*'` | **verified on host** |
 | `bash scripts/boot-check.sh` | boots a configuration as a person does, with their own data directory: the self-check of the installer, then a file that opens, highlights and saves; default this checkout, or the directory given | **verified on host** |
 | `bash scripts/check-workflows.sh` | full — the workflows parse, name only scripts that exist, expand no expression in a `run`, pin every action, and `CI gate` needs every job; needs ruby | **verified on host** |
-| `bash tests/release/run.sh` | full — which commit is a release and which version it is, and the assets of a tag, in throwaway repositories; 15 assertions | **verified on host** |
+| `bash tests/release/run.sh` | full — which commit is a release and which version it is, and the assets of a tag, in throwaway repositories; the workflow check with planted faults; 21 assertions | **verified on host** |
 | `bash tests/installer/container.sh` | the installation of an image: Debian, a non-root user, no terminal, `--strict`, with the real Neovim; needs Docker and network | **verified on host** |
 | `bash tests/container/run.sh` | the contributor container: builds the image, runs the boot smoke inside on the working tree, Herdr, SSH on loopback with keys only, what survives a new container; needs Docker and network; `mesh` runs the mesh commands of `dev.sh` alone, without Docker | **verified on host** |
 
@@ -96,6 +96,10 @@ smokes `buffers`, `windows` and `terminal`; a change of `layout.lua` also runs
 `explorer`, `find` and `tabline`, which open files through it.
 
 `lua/dwpvim/edit.lua` ⇄ `tests/smoke/edit.lua`.
+
+Anything that deletes, overwrites, discards or opens a file, or that runs git, ⇄
+`tests/smoke/safety.lua` as well: a new way to lose something or to run something
+gets its case there.
 
 `lua/dwpvim/lsp.lua`, `lua/dwpvim/lsp/servers.lua` ⇄ `tests/smoke/lsp.lua`,
 which also proves the table of the language server keys in

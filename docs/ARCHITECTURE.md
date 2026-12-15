@@ -85,7 +85,7 @@ Explorer (`lua/dwpvim/explorer/`):
 Git (`lua/dwpvim/git/`):
 
 - `init`: what is known about the current repository (`current`, `refresh()`, `entry()`, `with()`, `run()`) and the wiring: the mark provider of the explorer, the branch in the status line, the events and the watcher that refresh. `User DwpvimGitChanged` fires after each refresh.
-- `runner`: the asynchronous runner over `vim.system`: a timeout, literal file names, no lock for a read, no password prompt in the terminal, one callback, errors as messages.
+- `runner`: the asynchronous runner over `vim.system`: a timeout, literal file names, no lock for a read, no password prompt in the terminal, no program that the settings of a repository name, one callback, errors as messages.
 - `status`: repository detection and the parser of `git status --porcelain=v1 -z --untracked-files=all`.
 - `signs`: the changed lines of a buffer against the index through `vim.text.diff`, the signs, and the jumps between hunks.
 - `review`: the review panel: the groups, the list, its keys, and the stage, unstage and discard of one file.
@@ -145,6 +145,7 @@ tests/smoke/             headless Neovim over scratch trees
   boot.lua keys.lua theme.lua statusline.lua tabline.lua explorer.lua picker.lua
   find.lua buffers.lua windows.lua terminal.lua edit.lua lsp.lua config.lua
   git_status.lua git_review.lua git_hunks.lua git_history.lua addon_surface.lua
+  safety.lua start.lua
   fixtures/              the fake language server
 tests/perf/startup.sh    the startup budgets
 tests/provenance/run.sh  the self-test of the provenance gate, in throwaway repositories

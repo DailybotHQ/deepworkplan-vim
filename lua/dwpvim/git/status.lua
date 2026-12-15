@@ -72,6 +72,7 @@ function states.locate(folder, done)
 		end
 		local quiet = result.err:find("not a git repository", 1, true)
 			or result.err:find("must be run in a work tree", 1, true)
+			or result.err:find("safe.bareRepository", 1, true)
 			or result.err == "git not found"
 		done(nil, not quiet and result.err or nil)
 	end)

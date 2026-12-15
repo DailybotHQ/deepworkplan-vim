@@ -42,15 +42,26 @@ jobs:
           plan="$(bash scripts/release-plan.sh)"
           printf '%s\n' "$plan" | tee -a "$GITHUB_OUTPUT"
       - name: Tag, build the assets and publish
-        if: ${{ steps.plan.outputs.publish == 'true' && (github.event_name == 'push' || inputs.publish) }}
+        if: ${{ github.event_name == 'push' || inputs.publish }}
         env:
           TAG: ${{ steps.plan.outputs.tag }}
+          PLANNED: ${{ steps.plan.outputs.publish }}
+          EVENT: ${{ github.event_name }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "::notice::$TAG is published already"
             exit 0
+          fi
+          if [ "$PLANNED" != true ]; then
+            git rev-parse -q --verify "refs/tags/$TAG" > /dev/null || exit 0
+            # A tag of an earlier commit without a release: that run stopped
+            # half-way, or the owner withdrew the release. A person decides.
+            if [ "$EVENT" = push ]; then
+              echo "::warning::$TAG has a tag and no release; run this workflow by hand with publish ticked to finish it"
+              exit 0
+            fi
           fi
           if ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
             git config user.name 'github-actions[bot]'

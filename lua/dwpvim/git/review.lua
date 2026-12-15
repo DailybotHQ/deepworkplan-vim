@@ -191,6 +191,43 @@ local function has_unsaved(entry)
 	return false
 end
 
+local function warn(text, entry)
+	vim.notify(text:format(entry.path), vim.log.levels.WARN)
+end
+
+local function is_folder(entry)
+	local stat = vim.uv.fs_lstat(absolute(entry))
+	return stat ~= nil and stat.type == "directory"
+end
+
+-- Is a file or a link where a folder of this path was? Git would remove it to
+-- make the folder again.
+local function is_blocked(entry)
+	for parent in vim.fs.parents(entry.path) do
+		local stat = parent ~= "." and vim.uv.fs_lstat(git.current.root .. "/" .. parent)
+		if stat and stat.type ~= "directory" then
+			return true
+		end
+	end
+	return false
+end
+
+-- A path names everything below it as well. Is something below this file, in
+-- the index or changed, because a folder took its place or the other way?
+local function holds_others(entry)
+	return vim.iter(git.current.files):any(function(path)
+		return vim.startswith(path, entry.path .. "/")
+	end)
+end
+
+-- Does the file still have the lines git marks a conflict with?
+local function has_markers(entry)
+	local there, lines = pcall(vim.fn.readfile, absolute(entry))
+	return there and vim.iter(lines):any(function(line)
+		return line:find("^<<<<<<< ") ~= nil or line:find("^>>>>>>> ") ~= nil
+	end)
+end
+
 -- Run one command about one file, then read the repository again.
 local function act(entry, arguments, said, failed)
 	git.run(vim.list_extend(arguments, { "--", entry.path }), {}, function(result)
@@ -210,6 +247,18 @@ end
 local function stage(row)
 	if row.group == "Staged" then
 		vim.notify(("%s is staged already"):format(row.entry.path), vim.log.levels.INFO)
+	elseif row.entry.conflict and has_markers(row.entry) then
+		warn("%s has a conflict: resolve it first", row.entry)
+	elseif is_folder(row.entry) then
+		-- The commit of a submodule is one entry; a folder is many files.
+		git.run({ "ls-files", "--stage", "--", row.entry.path }, {}, function(result)
+			if result.ok and result.out:find("^160000 ") then
+				return act(row.entry, { "add" }, "Staged", "Could not stage")
+			end
+			warn("%s is a folder now: stage the files in it, or use git", row.entry)
+		end)
+	elseif holds_others(row.entry) then
+		warn("%s is a file where a folder was: stage it with git", row.entry)
 	elseif not has_unsaved(row.entry) then
 		act(row.entry, { "add" }, "Staged", "Could not stage")
 	end
@@ -220,6 +269,9 @@ local function unstage(row)
 	if row.group ~= "Staged" then
 		vim.notify(("%s is not staged"):format(entry.path), vim.log.levels.INFO)
 		return
+	end
+	if holds_others(entry) then
+		return warn("%s is a file and a folder in the changes: unstage it with git", entry)
 	end
 	-- A rename is two paths of one file.
 	local function go(arguments)
@@ -238,7 +290,7 @@ local function unstage(row)
 	end
 	-- Before the first commit there is no HEAD to restore from.
 	git.run({ "rev-parse", "--verify", "--quiet", "HEAD" }, {}, function(head)
-		go(head.ok and { "restore", "--staged" } or { "rm", "--cached", "--quiet" })
+		go(head.ok and { "restore", "--staged" } or { "rm", "--cached", "--quiet", "--force" })
 	end)
 end
 
@@ -267,8 +319,18 @@ local function discard(row)
 		vim.notify(("%s has a conflict: resolve it first"):format(entry.path), vim.log.levels.WARN)
 		return
 	end
+	if entry.worktree == "R" or entry.worktree == "C" then
+		-- Git knows the new name and has no copy of what is in it.
+		return warn("%s is renamed and git has no copy of it: stage it first", entry)
+	end
 	if has_unsaved(entry) then
 		return
+	end
+	if is_folder(entry) then
+		return warn("%s is a folder, with files git would remove or not touch: use git", entry)
+	end
+	if is_blocked(entry) then
+		return warn("%s is in a folder that is a file now: nothing was discarded", entry)
 	end
 	if entry.untracked then
 		confirm(("Discard %s? Git has no copy of it."):format(entry.path), "Discard", function()
@@ -286,6 +348,9 @@ local function discard(row)
 		end)
 	else
 		confirm(("Discard changes in %s?"):format(entry.path), "Discard", function()
+			if is_folder(entry) or is_blocked(entry) then
+				return warn("%s changed its place meanwhile: nothing was discarded", entry)
+			end
 			act(entry, { "restore" }, "Discarded changes in", "Could not discard")
 		end)
 	end

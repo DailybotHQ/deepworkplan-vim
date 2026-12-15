@@ -43,7 +43,7 @@ function blame.show()
 		local ending = vim.bo[buf].fileformat == "dos" and "\r\n" or "\n"
 		local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), ending) .. ending
 		local path = repository.prefix .. vim.fs.basename(name)
-		local ask = { "blame", "--porcelain", "-L", line .. "," .. line, "--contents", "-", "--", path }
+		local ask = { "blame", "--porcelain", "--no-textconv", "-L", line .. "," .. line, "--contents", "-", "--", path }
 		runner.run(ask, { cwd = repository.root, stdin = text }, function(result)
 			if not result.ok then
 				return runner.report("No blame", result)

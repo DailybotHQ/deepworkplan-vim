@@ -56,7 +56,8 @@ CONFIG
 # SSH in, with the public keys of the host user and nothing else.
 : >"$HOME/.ssh/authorized_keys"
 for key in "$HOME/.ssh_host"/*.pub; do
-	[ -r "$key" ] && cat "$key" >>"$HOME/.ssh/authorized_keys"
+	# The echo: a file without a last newline must not join the next key.
+	[ -r "$key" ] && { cat "$key"; echo; } >>"$HOME/.ssh/authorized_keys"
 done
 
 host_key="$persist/ssh/host_ed25519"

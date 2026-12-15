@@ -6,7 +6,7 @@ coreutils, curl, tar and `script` (util-linux or BSD/macOS, for the scenarios
 that answer a question); no Docker, no network, no Neovim, no Lua interpreter.
 
 ```bash
-bash tests/installer/run.sh               # all; ends with INSTALLER HARNESS: OK (36 scenarios)
+bash tests/installer/run.sh               # all; ends with INSTALLER HARNESS: OK (40 scenarios)
 bash tests/installer/run.sh 'update*'     # the scenarios whose name matches
 bash tests/installer/container.sh         # a real image; needs Docker and network
 ```
@@ -48,6 +48,8 @@ bash tests/installer/container.sh         # a real image; needs Docker and netwo
 | `unsupported_os` | Windows gets instructions, others a refusal |
 | `nvim_unverified` | wrong checksum, none, no such asset: nothing installed, nothing left |
 | `nvim_install` | verified, linked, an older binary moved aside, a rerun downloads nothing |
+| `config_home` | `XDG_CONFIG_HOME` decides the directory, as it does for Neovim; the uninstaller agrees |
+| `foreign_unknown_ref` | a version that is not there: the configuration does not move |
 | `foreign_no_terminal` | another configuration without a terminal: nothing touched |
 | `foreign_asked` | asked: no keeps it, yes moves it to the backup |
 | `foreign_yes_flag` | `--yes` moves it; an existing backup is never overwritten |
@@ -55,6 +57,8 @@ bash tests/installer/container.sh         # a real image; needs Docker and netwo
 | `update` | in place from the source, never from the origin; the own tags stay; offline changes nothing |
 | `update_main` | `DWP_VIM_REF=main` fast-forwards; a diverged branch stays |
 | `update_local_commit` | a commit of the user stops the update |
+| `update_to_ref` | a branch or a commit: no commit is left without a name, a refusal comes before the first change, a branch that is new at the source works |
+| `update_between_refs` | branch to branch, a rewritten branch, main and back: what came from the source is not work of the user |
 | `update_settings_kept` | an edited `dwpvim.json` survives: an update, a failed checkout, as a link, after an interrupted run |
 | `update_local_edits` | other edits stop the update; asked, the checkout moves aside with them; an unreadable index is not a clean one |
 | `update_other_origin` | another repository is not taken over; its URL is shown without credentials |

@@ -17,7 +17,10 @@ local busy = nil -- the name of the command that runs
 -- that a question of git or ssh fails instead of drawing over the editor.
 local function go(name, arguments, root, done)
 	busy = name
-	remote.run(arguments, { cwd = root, timeout = PATIENCE, detach = true }, function(result)
+	remote.run(arguments, {
+		cwd = root, timeout = PATIENCE, detach = true, plain = true,
+		env = name == "pull" and { LC_ALL = "C" } or nil, -- its answer is read below
+	}, function(result)
 		busy = nil
 		done(result)
 	end)
@@ -63,8 +66,10 @@ function remote.push()
 		runner.run(ask, { cwd = root }, function(answer)
 			runner.run({ "remote" }, { cwd = root }, function(listing)
 				local to, upstream = (vim.split(answer.out, "\n")[1] or ""):match("^(.-)\t(.*)$")
+				-- "." is this repository: a branch that follows another local one.
+				to, upstream = to ~= "." and to or "", upstream ~= "." and upstream or nil
 				local remotes = vim.split(listing.out, "\n", { trimempty = true })
-				local target = to ~= "" and to or upstream ~= "" and upstream or nil
+				local target = to ~= "" and to or upstream and upstream ~= "" and upstream or nil
 				target = target or (vim.tbl_contains(remotes, "origin") and "origin") or (#remotes == 1 and remotes[1]) or nil
 				if not target then
 					return vim.notify("There is no remote to push to", vim.log.levels.WARN)

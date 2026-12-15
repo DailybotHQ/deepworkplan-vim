@@ -179,7 +179,9 @@ end
 ---@return boolean
 function layout.open_file(path, how, at)
 	focus_target(how)
-	local ok, err = pcall(vim.cmd.edit, { args = { vim.fn.fnamemodify(path, ":.") }, magic = { file = false, bar = false } })
+	-- `:edit +command name` runs the command, so no name may start with a "+".
+	local name = vim.fn.fnamemodify(path, ":."):gsub("^%+", "./+")
+	local ok, err = pcall(vim.cmd.edit, { args = { name }, magic = { file = false, bar = false } })
 	if ok == false then
 		vim.notify(("Could not open %s: %s"):format(path, tostring(err):gsub("^.-(E%d+:)", "%1")), vim.log.levels.ERROR)
 	elseif at then

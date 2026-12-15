@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Self-test of scripts/release-plan.sh and scripts/release-assets.sh, in
 # throwaway repositories: which commit is a release, which one is not, which
-# one is refused, and what the assets of a tag are.
+# one is refused, and what the assets of a tag are. And of
+# scripts/check-workflows.sh, with planted faults.
 #
 # Needs: bash, git, python3. Exit: 0 every case holds, 1 one does not.
 set -uo pipefail
@@ -90,6 +91,31 @@ if [ "$(cat "$work/assets/install.sh")" = "echo v1.4.3" ] && [ -f "$work/assets/
 else
 	failed=$((failed + 1))
 	echo "  FAIL the assets are not those of the tag"
+fi
+
+# scripts/check-workflows.sh over a copy of .github with one planted fault.
+if command -v ruby >/dev/null 2>&1; then
+	planted() { # <label> <file> <sed expression> <part of the message>
+		local copy out status=0
+		copy="$(mktemp -d "$work/flows.XXXXXX")"
+		cp -R .github scripts tests "$copy/"
+		sed "$3" ".github/$2" >"$copy/.github/$2"
+		out="$(bash scripts/check-workflows.sh "$copy" 2>&1)" || status=$?
+		if [ "$status" = 1 ] && [[ "$out" == *"$4"* ]]; then
+			passed=$((passed + 1))
+		else
+			failed=$((failed + 1))
+			echo "  FAIL $1: status $status, $out"
+		fi
+	}
+	planted "a job with more rights" workflows/auto-release.yml 's/permissions: { contents: write }/permissions: write-all/' "does not know"
+	planted "rights where none are due" workflows/ci.yml 's/^    name: Lint$/    permissions: { contents: write }/' "does not know"
+	planted "an action by tag" workflows/ci.yml 's/@[0-9a-f]\{40\}/@v7/' "not pinned"
+	planted "an expression in a composite action" actions/neovim/action.yml 's/set -euo pipefail/echo ${{ github.head_ref }}/' "an expression inside"
+	planted "a job the gate forgets" workflows/ci.yml 's/needs: \[hygiene, /needs: [/' "does not need hygiene"
+	planted "a script that is not there" workflows/ci.yml 's/lint\.sh/lent.sh/' "does not exist"
+else
+	echo "  skipped: the workflow check needs ruby"
 fi
 
 if [ "$failed" -ne 0 ]; then

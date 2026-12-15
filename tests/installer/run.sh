@@ -253,7 +253,7 @@ scenario_fresh_dnf() {
   manager_leg dnf 0 "dnf install -y curl"
   wng "no sudo for root" "sudo" "$T/shim.log"
 }
-scenario_fresh_pacman() { manager_leg pacman 1000 "sudo pacman -Sy --noconfirm curl"; }
+scenario_fresh_pacman() { manager_leg pacman 1000 "sudo pacman -S --needed --noconfirm curl"; }
 scenario_fresh_brew() {
   manager_leg brew 1000 "brew install curl"
   wng "brew never sudo" "sudo" "$T/shim.log"
@@ -347,9 +347,9 @@ scenario_lsp() {
   cp "$SHIMS/curl" "$T/bin/marksman"
   run_install "$T" "$T/out.log" SHIM_MANAGER_FAILS=taplo-cli -- --lsp
   wx "exit 0" test "$RC" -eq 0
-  wx "one by one, all but the one present" test "$(grep -c '^pacman -Sy' "$T/shim.log")" -eq 8
+  wx "one by one, all but the one present" test "$(grep -c '^pacman -S ' "$T/shim.log")" -eq 8
   wg "one fails" "NOTE: could not install taplo-cli" "$T/out.log"
-  wg "the next still runs" "pacman -Sy --noconfirm rust-analyzer" "$T/shim.log"
+  wg "the next still runs" "pacman -S --needed --noconfirm rust-analyzer" "$T/shim.log"
   wg "present one kept" "marksman is already there" "$T/out.log"
   T="$(scen_root apt-get curl nvim)"
   run_install "$T" "$T/out.log"
@@ -503,6 +503,11 @@ api-bad|checksum mismatch for nvim-linux-x86_64.tar.gz
 api-nodigest|no published sha256 for nvim-linux-x86_64.tar.gz
 api-none|publishes no nvim-linux-x86_64.tar.gz
 CASES
+  # The address of a mirror may carry a password; it is never printed.
+  run_install "$T" "$T/secret.log" DWP_VIM_NVIM_DOWNLOAD_BASE="file://me:s3cret@$NVIM_FIX/dl" \
+    DWP_VIM_NVIM_API_BASE="file://me:s3cret@$NVIM_FIX/none" -- --nvim 0.12.5 --skip-packages
+  wg "mirror named" "trusts the mirror file://" "$T/secret.log"
+  wng "no password" "s3cret" "$T/secret.log"
   wx "nothing installed" test ! -e "$T/home/.local/bin/nvim"
   wx "nothing cloned" test ! -e "$T/home/.config/nvim"
 }
@@ -634,6 +639,106 @@ scenario_update_local_commit() {
   wx "intact" test "$(head_of "$D")" = "$mine"
 }
 
+scenario_update_to_ref() {
+  # A branch or a commit: no commit of the user is left without a name, and a
+  # refusal comes before the first change.
+  local T D mine; T="$(scen_root curl nvim)"; D="$T/home/.config/nvim"
+  run_install "$T" "$T/a.log"
+  fgit -C "$D" commit -q --allow-empty -m mine
+  mine="$(head_of "$D")"
+  for ref in main "$(commit_of main)"; do
+    run_install "$T" "$T/b.log" DWP_VIM_REF="$ref"
+    wg "detached commit: skipped" "update skipped" "$T/b.log"
+    wx "detached commit: non-zero" test "$RC" -ne 0
+    wx "detached commit: intact" test "$(head_of "$D")" = "$mine"
+  done
+  # What the message says works, for a commit and for a release.
+  git -C "$D" switch -q -c my-changes; git -C "$D" switch -q --detach
+  run_install "$T" "$T/c.log" DWP_VIM_REF="$(commit_of main)"
+  wx "on a branch of the user: exit 0" test "$RC" -eq 0
+  wx "there" test "$(head_of "$D")" = "$(commit_of main)"
+  git -C "$D" checkout -q --detach my-changes
+  run_install "$T" "$T/d.log"
+  wx "release: exit 0" test "$RC" -eq 0
+  wx "the commit stays" test "$(git -C "$D" rev-parse my-changes)" = "$mine"
+  # Another branch is checked out and the local main has its own commit.
+  git -C "$D" switch -q my-changes
+  git -C "$D" branch -f main my-changes
+  run_install "$T" "$T/e.log" DWP_VIM_REF=main
+  wg "diverged: skipped" "the branch 'main'" "$T/e.log"
+  wx "diverged: the branch did not change" test "$(git -C "$D" symbolic-ref --short HEAD)" = my-changes
+  # A branch that is new at the source.
+  fgit -C "$FIXTURE" branch feat/new "v$NEWER"
+  run_install "$T" "$T/f.log" DWP_VIM_REF=feat/new
+  fgit -C "$FIXTURE" branch -q -D feat/new
+  wx "new branch: exit 0" test "$RC" -eq 0
+  wx "new branch: there" test "$(head_of "$D")" = "$(commit_of "v$NEWER")"
+}
+
+scenario_update_between_refs() {
+  # Commits that came from the source are never taken for work of the user,
+  # whatever happens to their branch there.
+  local T D; T="$(scen_root curl nvim)"; D="$T/home/.config/nvim"
+  local F="$T/source-deepworkplan-vim"
+  git clone -q --bare "$FIXTURE" "$F"
+  upstream() { # upstream <branch> <message> — a new commit on top of the release
+    local id; id="$(fgit -C "$F" commit-tree "$RELEASE_REF^{tree}" -p "$RELEASE_REF^{commit}" -m "$2")"
+    git -C "$F" update-ref "refs/heads/$1" "$id"
+  }
+  step() { # step <label> <ref or ""> <commit>
+    run_install "$T" "$T/step.log" DWP_VIM_SOURCE="$F" DWP_VIM_REF="$2"
+    wx "$1: exit 0" test "$RC" -eq 0
+    wx "$1: there" test "$(head_of "$D")" = "$(git -C "$F" rev-parse "$3^{commit}")"
+  }
+  step "the release" "" "$RELEASE_REF"
+  upstream feat/a one; step "a branch" feat/a feat/a
+  upstream feat/b two; step "another branch" feat/b feat/b
+  upstream feat/b three; step "a branch that was rewritten" feat/b feat/b
+  fgit -C "$F" update-ref refs/heads/main "$(fgit -C "$F" commit-tree "main^{tree}" -p main -m later)"
+  step "main" main main
+  step "back to the release" "" "$RELEASE_REF"
+  # An install of before, which remembers nothing, and followed main.
+  git -C "$D" checkout -q --detach "$(git -C "$F" rev-parse main)"
+  git -C "$D" update-ref -d refs/dwp-vim/installed
+  git -C "$D" update-ref -d refs/dwp-vim/main
+  step "an older install that followed main" "" "$RELEASE_REF"
+  # The work of the user still stops it.
+  fgit -C "$D" commit -q --allow-empty -m mine
+  run_install "$T" "$T/mine.log" DWP_VIM_SOURCE="$F" DWP_VIM_REF=feat/a
+  wg "own commit: skipped" "update skipped" "$T/mine.log"
+  # Also after a run that was told to stay on that very commit.
+  local mine; mine="$(head_of "$D")"
+  run_install "$T" "$T/pin.log" DWP_VIM_SOURCE="$F" DWP_VIM_REF="$mine"
+  run_install "$T" "$T/after.log" DWP_VIM_SOURCE="$F" DWP_VIM_REF=
+  wg "own commit, named: skipped" "update skipped" "$T/after.log"
+  wx "own commit, named: still there" test "$(head_of "$D")" = "$mine"
+}
+
+scenario_config_home() {
+  # Neovim reads $XDG_CONFIG_HOME/nvim, so that is the place.
+  local T; T="$(scen_root curl nvim)"
+  run_install "$T" "$T/a.log" XDG_CONFIG_HOME="$T/home/xdg"
+  wx "installed there" test -f "$T/home/xdg/nvim/init.lua"
+  wx "and not here" test ! -e "$T/home/.config/nvim"
+  run_install "$T" "$T/b.log" XDG_CONFIG_HOME=relative
+  wg "a relative one is named" "XDG_CONFIG_HOME is relative" "$T/b.log"
+  wx "a relative one is ignored" test -f "$T/home/.config/nvim/init.lua"
+  local ENV; scen_env "$T"
+  no_tty "${ENV[@]}" XDG_CONFIG_HOME="$T/home/xdg" bash "$REPO/uninstall.sh" </dev/null >"$T/c.log" 2>&1
+  wg "the uninstaller agrees" "  $T/home/xdg/nvim   (the configuration" "$T/c.log"
+}
+
+scenario_foreign_unknown_ref() {
+  # A config does not move for a version that is not there.
+  local T; T="$(scen_root curl nvim)"
+  foreign "$T"
+  run_install "$T" "$T/out.log" -- --yes --ref typo
+  wx "non-zero" test "$RC" -ne 0
+  wg "said" "there is no 'typo'" "$T/out.log"
+  wx "intact" test "$(cat "$T/home/.config/nvim/init.vim")" = mine
+  wx "no backup" test ! -e "$T/home/.config/previous-deepworkplan-vim"
+}
+
 scenario_update_settings_kept() {
   # dwpvim.json is tracked and it is the file of the user: an update keeps it,
   # whatever happens half-way.
@@ -668,6 +773,10 @@ scenario_update_settings_kept() {
   run_install "$T" "$T/f.log"
   wg "interrupted: stops" "an interrupted run put aside" "$T/f.log"
   wx "interrupted: intact" test "$(cat "$kept")" = old
+  # Also when that run had reached the version already.
+  run_install "$T" "$T/g.log" -- --version "$NEWER"
+  wx "interrupted at the end: non-zero" test "$RC" -ne 0
+  wg "interrupted at the end: stops" "an interrupted run put aside" "$T/g.log"
 }
 
 scenario_update_local_edits() {
@@ -812,6 +921,16 @@ scenario_uninstall_guards() {
   fgit -C "$T/home/outer" commit -q --allow-empty -m mine
   run_uninstall "$T" "$T/commits.log" --dir "$T/home/outer"
   wg "commits counted" "1 commit(s) in it are in no tag" "$T/commits.log"
+  # So is everything else that only lives in there.
+  echo x >>"$T/home/outer/init.lua"
+  fgit -C "$T/home/outer" stash -q
+  mkdir -p "$T/home/outer/tmp"; echo x >"$T/home/outer/tmp/notes"
+  echo x >"$T/home/outer/.git/dwp-vim-settings.json"
+  run_uninstall "$T" "$T/hidden.log" --dir "$T/home/outer"
+  wg "stash counted" "1 stash(es)" "$T/hidden.log"
+  wg "ignored counted" "ignored file(s) or folder(s)" "$T/hidden.log"
+  wg "settings named" "dwp-vim-settings.json" "$T/hidden.log"
+  rm "$T/home/outer/.git/dwp-vim-settings.json"
   # A link (the contributor container has one): the target stays.
   rm -rf "$D"
   ln -s "$T/home/outer" "$D"

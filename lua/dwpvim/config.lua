@@ -162,9 +162,17 @@ local function merge(base, layer, prefix, name, problems)
 	end
 end
 
+local MOST_BYTES = 1024 * 1024
+
 -- Merge one file into the values in effect and remember it.
 local function load_file(name, path)
-	local file = io.open(path, "r")
+	local stat = vim.uv.fs_stat(path)
+	if stat and (stat.type ~= "file" or stat.size > MOST_BYTES) then
+		-- A device or a pipe would never end.
+		config.warnings[#config.warnings + 1] = vim.fn.fnamemodify(path, ":~") .. ": not a settings file, it is skipped"
+		return
+	end
+	local file = stat and io.open(path, "r")
 	if not file then
 		return
 	end

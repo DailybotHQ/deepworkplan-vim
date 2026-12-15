@@ -53,6 +53,7 @@ if [ "$#" -eq 0 ]; then
 	done < <(git ls-files -z --cached --others --exclude-standard)
 else
 	for path in "$@"; do
+		[ -f "$path" ] || fail "no such file: $path"
 		add_file "$path"
 	done
 fi

@@ -33,6 +33,20 @@ local function same_file(a, b)
 	return x ~= nil and y ~= nil and x.ino == y.ino and x.dev == y.dev
 end
 
+-- The names in a folder, or nil with the reason: a folder that cannot be read
+-- is not an empty one.
+local function names_in(path)
+	local listing, err = uv.fs_scandir(path)
+	if not listing then
+		return nil, err
+	end
+	local names = {}
+	for name in uv.fs_scandir_next, listing do
+		names[#names + 1] = name
+	end
+	return names
+end
+
 -- Remove a file, a link or a whole folder.
 local function remove(path)
 	local stat, err = uv.fs_lstat(path)
@@ -42,7 +56,11 @@ local function remove(path)
 	if stat.type ~= "directory" then
 		return uv.fs_unlink(path)
 	end
-	for name in vim.fs.dir(path) do
+	local names, unreadable = names_in(path)
+	if not names then
+		return nil, unreadable
+	end
+	for _, name in ipairs(names) do
 		local ok, failure = remove(path .. "/" .. name)
 		if not ok then
 			return nil, failure
@@ -67,17 +85,21 @@ local function copy(from, to)
 	if stat.type ~= "directory" then
 		return uv.fs_copyfile(from, to, { excl = true })
 	end
-	local made, failure = uv.fs_mkdir(to, stat.mode % 512)
+	local names, unreadable = names_in(from)
+	if not names then
+		return nil, unreadable
+	end
+	local made, failure = uv.fs_mkdir(to, 448) -- 0700, until it is full
 	if not made then
 		return nil, failure
 	end
-	for name in vim.fs.dir(from) do
+	for _, name in ipairs(names) do
 		local ok, problem = copy(from .. "/" .. name, to .. "/" .. name)
 		if not ok then
 			return nil, problem
 		end
 	end
-	return true
+	return uv.fs_chmod(to, stat.mode % 512)
 end
 
 -- Move; across file systems a move is a copy and then a removal.
@@ -94,26 +116,41 @@ local function move(from, to)
 	return remove(from)
 end
 
+-- The open buffers of what is at a path or below it.
+local function buffers_at(path)
+	return vim.tbl_filter(function(info)
+		return info.name ~= "" and model.under(info.name, path)
+	end, vim.fn.getbufinfo({ bufloaded = 1 }))
+end
+
 -- The open buffers of a moved path follow it, so a later save does not bring
 -- the old file back.
 local function follow_buffers(from, to)
-	for _, info in ipairs(vim.fn.getbufinfo({ bufloaded = 1 })) do
-		if info.name ~= "" and model.under(info.name, from) then
-			local target = to .. info.name:sub(#from + 1)
-			local renamed = pcall(vim.api.nvim_buf_set_name, info.bufnr, target)
-			if renamed then
-				-- Neovim keeps the old name as an unlisted buffer.
-				local old = vim.fn.bufnr("^" .. vim.fn.escape(info.name, "\\^$.*[]~") .. "$")
-				if old > 0 and old ~= info.bufnr and vim.fn.buflisted(old) == 0 then
-					pcall(vim.api.nvim_buf_delete, old, {})
+	for _, info in ipairs(buffers_at(from)) do
+		local target = to .. info.name:sub(#from + 1)
+		-- The buffer of the file that was replaced gives the name up. Its
+		-- text is gone from the disk, and it was not modified (place()).
+		for _, other in ipairs(buffers_at(target)) do
+			if other.name == target and other.bufnr ~= info.bufnr and not vim.bo[other.bufnr].modified then
+				for _, win in ipairs(other.windows) do
+					vim.api.nvim_win_set_buf(win, info.bufnr)
 				end
-				-- Reading it again tells Neovim that the file is its own. A
-				-- modified buffer keeps its text and asks for `:w!` once.
-				if not vim.bo[info.bufnr].modified then
-					vim.api.nvim_buf_call(info.bufnr, function()
-						vim.cmd("silent! edit")
-					end)
-				end
+				pcall(vim.api.nvim_buf_delete, other.bufnr, { force = true })
+			end
+		end
+		local renamed = pcall(vim.api.nvim_buf_set_name, info.bufnr, target)
+		if renamed then
+			-- Neovim keeps the old name as an unlisted buffer.
+			local old = vim.fn.bufnr("^" .. vim.fn.escape(info.name, "\\^$.*[]~") .. "$")
+			if old > 0 and old ~= info.bufnr and vim.fn.buflisted(old) == 0 then
+				pcall(vim.api.nvim_buf_delete, old, {})
+			end
+			-- Reading it again tells Neovim that the file is its own. A
+			-- modified buffer keeps its text and asks for `:w!` once.
+			if not vim.bo[info.bufnr].modified then
+				vim.api.nvim_buf_call(info.bufnr, function()
+					vim.cmd("silent! edit")
+				end)
 			end
 		end
 	end
@@ -123,11 +160,24 @@ end
 -- replaced only after a confirmation, and it is set aside until the
 -- operation worked, so a failure loses nothing.
 local function place(to, question, run, done)
+	local function unsaved()
+		local held = vim.iter(buffers_at(to)):find(function(info)
+			return vim.bo[info.bufnr].modified
+		end)
+		return held and ("%s has unsaved changes: save or undo them first"):format(short(held.name)) or nil
+	end
+	-- Also when nothing is on disk: the buffer may be a file that is not written yet.
+	if unsaved() then
+		return done(nil, unsaved())
+	end
 	if not exists(to) then
 		local ok, err = run()
 		return done(ok, err)
 	end
 	confirm(question, "Overwrite", function()
+		if unsaved() then
+			return done(nil, unsaved())
+		end
 		local aside = ("%s.dwpvim-%d"):format(to, uv.hrtime())
 		local ok, err = uv.fs_rename(to, aside)
 		if not ok then
@@ -140,7 +190,10 @@ local function place(to, question, run, done)
 				complain(("The replaced file is still at %s: %s"):format(short(aside), problem))
 			end
 		else
-			uv.fs_rename(aside, to)
+			local back, problem = uv.fs_rename(aside, to)
+			if not back then
+				complain(("What was at %s is now at %s: %s"):format(short(to), short(aside), problem))
+			end
 		end
 		done(ok, err)
 	end, "Cancel")
@@ -226,7 +279,7 @@ function actions.rename(path, done)
 			end
 			return move(path, target)
 		end
-		if path:lower() == target:lower() and same_file(path, target) then
+		if vim.fn.tolower(path) == vim.fn.tolower(target) and same_file(path, target) then
 			return finished(run()) -- only the case changes
 		end
 		local question = ("Rename %s to %s? %s exists and is replaced."):format(name, short(target), short(target))

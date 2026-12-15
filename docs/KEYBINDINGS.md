@@ -151,8 +151,11 @@ Buffer-local, inside the review list:
 
 - `Enter` shows the diff of the file under the cursor.
 - `s` stages the file, `u` unstages it, `d` discards it after a Discard or
-  Keep confirmation. A staged file is unstaged first. A file with unsaved changes, a conflict
-  and a repository inside this one are left alone, with a message.
+  Keep confirmation. A staged file is unstaged first. Left alone, with a message: a
+  file with unsaved changes; a conflict, until its markers are gone and `s`
+  marks it resolved; a submodule or another repository inside this one, which
+  is never discarded here; a file whose place a folder took, or the other way; and a rename that
+  is not staged, because git has no copy of it.
 - `R` refreshes the panel; `q` closes it. The panel also follows what changes
   outside the editor.
 
@@ -164,7 +167,11 @@ either side.
 
 - `SPC g c` and `SPC g C` open the commit buffer. Write and close it (`:wq`) to
   commit; close it without a message to stop. A message that was not used
-  comes back the next time.
+  comes back the next time, also after the editor was closed: it is kept
+  under the state directory until its commit is made, or until
+  the buffer is closed empty. The text of an amend belongs to the commit it was
+  opened on, and is not offered for another one. An amend replaces the commit it was opened on: when
+  another program committed meanwhile, nothing is amended.
 - In the log, typing filters by id, date, subject and author, and `Enter`
   opens the commit; `q` closes it.
 - `SPC g b` shows who changed the line last, also while the file has unsaved
@@ -187,4 +194,5 @@ patch is the one of git, and it applies whole or not at all:
   again; a staged hunk is not discarded.
 - A new file is staged whole. It is discarded in the review panel only.
 - A file with unsaved changes, or changed on disk since it was read, is left
-  alone with a message.
+  alone with a message. The hunk is read again after the question, so a file
+  that changes while it waits loses nothing.

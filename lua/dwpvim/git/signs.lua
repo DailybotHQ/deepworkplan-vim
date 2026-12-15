@@ -107,6 +107,11 @@ function signs.update(buf, done)
 		return settle(nil)
 	end
 	local name = vim.api.nvim_buf_get_name(buf)
+	-- Of a link git keeps the target, and the buffer has the text behind it.
+	local stat = vim.uv.fs_lstat(name)
+	if stat and stat.type == "link" then
+		return settle(nil)
+	end
 	status.locate(vim.fs.dirname(name), function(repository)
 		if not repository then
 			return settle(nil)

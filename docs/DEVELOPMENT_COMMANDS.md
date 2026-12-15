@@ -89,7 +89,7 @@ bash tests/installer/container.sh         # in a real image; needs Docker and ne
 
 The first runs the real `install.sh` and `uninstall.sh` of the working tree in
 synthetic homes: no network, no Docker, no Neovim, no Lua interpreter. Success
-sentinel: `INSTALLER HARNESS: OK (36 scenarios)`. The second installs in Debian
+sentinel: `INSTALLER HARNESS: OK (40 scenarios)`. The second installs in Debian
 as a non-root user and starts the real editor; sentinel `CONTAINER INSTALL:
 OK`. Scope and bounds: [`tests/installer/README.md`](../tests/installer/README.md).
 

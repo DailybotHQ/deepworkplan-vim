@@ -75,6 +75,9 @@ end
 --- line with text is a comment they all lose it, else they all get one.
 --- Empty lines stay as they are.
 function edit.toggle_comment(first, last)
+	if not vim.bo.modifiable then
+		return vim.notify("This buffer cannot be changed", vim.log.levels.WARN)
+	end
 	local lines = vim.api.nvim_buf_get_lines(0, first - 1, last, false)
 	local at = first - 1
 	while lines[at - first + 2] and not lines[at - first + 2]:find("%S") do

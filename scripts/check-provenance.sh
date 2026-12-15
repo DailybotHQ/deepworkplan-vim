@@ -74,6 +74,10 @@ if [ -s "$files" ]; then
 	fi
 	awk -f "$norm" "$work/raw" | sort -u >"$work/ref"
 fi
+if [ ! -s "$work/ref" ]; then
+	echo "check-provenance: FAIL: $import has no line to compare with under: $paths" >&2
+	exit 2
+fi
 # A sentinel keeps the first input file non-empty for the decision below.
 printf '\001reference\n' >>"$work/ref"
 

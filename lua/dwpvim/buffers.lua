@@ -71,14 +71,16 @@ function buffers.close(buf)
 	drop(target)
 end
 
---- Close every other listed buffer. The modified ones stay and are named in
---- one message.
+--- Close every other listed buffer. The modified ones and the terminals stay,
+--- and are named.
 function buffers.others()
 	local keep = vim.api.nvim_win_get_buf(layout.edit_window())
-	local stayed = {}
+	local stayed, terminals = {}, {}
 	for _, buf in ipairs(listed()) do
 		if buf ~= keep then
-			if vim.bo[buf].modified then
+			if vim.bo[buf].buftype == "terminal" then
+				terminals[#terminals + 1] = name_of(buf)
+			elseif vim.bo[buf].modified then
 				stayed[#stayed + 1] = name_of(buf)
 			else
 				drop(buf)
@@ -87,6 +89,9 @@ function buffers.others()
 	end
 	if #stayed > 0 then
 		vim.notify(("Unsaved changes, still open: %s"):format(table.concat(stayed, ", ")), vim.log.levels.WARN)
+	end
+	if #terminals > 0 then
+		vim.notify(("Terminals, still open: %s"):format(table.concat(terminals, ", ")), vim.log.levels.WARN)
 	end
 end
 

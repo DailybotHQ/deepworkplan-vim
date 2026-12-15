@@ -39,7 +39,9 @@ end
 -- once at the exit. The new file replaces the old one in one step.
 local function store(at_once)
 	local path, limit, session = recent.path(), config.get("picker.recent_size"), vim.deepcopy(touched)
-	vim.fn.mkdir(vim.fs.dirname(path), "p")
+	if not pcall(vim.fn.mkdir, vim.fs.dirname(path), "p") then
+		return -- nowhere to write: the list lasts as long as the editor
+	end
 	local thread
 	local function call(name, ...)
 		if at_once then

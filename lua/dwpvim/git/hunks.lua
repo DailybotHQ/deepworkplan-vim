@@ -135,16 +135,51 @@ local function place(done)
 	end)
 end
 
+-- Does the buffer hold what is on disk? True when it cannot be told: another
+-- encoding, or a file that cannot be read.
+local function same_as_disk(buf)
+	local options = vim.bo[buf]
+	local file = io.open(vim.api.nvim_buf_get_name(buf), "rb")
+	local text = file and file:read("*a")
+	if file then
+		file:close()
+	end
+	if not text or options.fileformat == "mac" or not (options.fileencoding == "" or options.fileencoding == "utf-8") then
+		return true
+	end
+	if options.bomb then
+		text = text:gsub("^\239\187\191", "")
+	end
+	if options.fileformat == "dos" then
+		text = text:gsub("\r\n", "\n")
+	end
+	local lines = vim.split(text:gsub("\n$", ""), "\n", { plain = true })
+	for i, line in ipairs(lines) do
+		lines[i] = line:gsub("%z", "\n") -- as Neovim keeps a zero byte
+	end
+	return vim.deep_equal(lines, vim.api.nvim_buf_get_lines(buf, 0, -1, false))
+end
+
 -- Is the change what the buffer shows at that place? The file may have changed
 -- on disk since it was read.
 local function agrees(at, change)
 	local buf = at.buffer
+	if buf and not same_as_disk(buf) then
+		return false
+	end
 	if not buf or (vim.bo[buf].fileencoding ~= "" and vim.bo[buf].fileencoding ~= "utf-8") then
 		return true
 	end
 	local first = change.new[1]
 	local lines = vim.api.nvim_buf_get_lines(buf, first - 1, first - 1 + change.new[2], false)
 	return change.new[2] == 0 or vim.deep_equal(lines, change.added)
+end
+
+-- Is the diff about another file? A path names what was below it as well, when
+-- a file took the place of a folder. Git quotes a name with one of these.
+local function is_other(diff, path)
+	local header = ("diff --git a/%s b/%s\n"):format(path, path)
+	return diff ~= "" and not path:find('[%c"\\]') and not vim.startswith(diff, header)
 end
 
 -- Find the patch of the change under the cursor: done(patch) when one hunk
@@ -155,6 +190,9 @@ local function find(at, done)
 		runner.run(diff_arguments(context, at.staged, at.path), { cwd = at.root }, function(result)
 			if not result.ok then
 				return runner.report("Could not read the changes", result)
+			end
+			if is_other(result.out, at.path) then
+				return say(("%s is a file where a folder was: use git"):format(at.path))
 			end
 			local parsed = hunks.parse(result.out)
 			local hunk, change = hunks.at(parsed, at.line, at.side)
@@ -270,7 +308,13 @@ function hunks.discard()
 				if at.buffer and vim.api.nvim_buf_is_valid(at.buffer) and vim.bo[at.buffer].modified then
 					return say("The file has unsaved changes: save or undo them first")
 				end
-				apply(at, { "--reverse" }, patch, "Discarded the hunk", "Could not discard the hunk")
+				-- The question may have waited: only the hunk it was about goes.
+				find(at, function(now)
+					if now ~= patch then
+						return say("The file changed meanwhile: nothing was discarded")
+					end
+					apply(at, { "--reverse" }, patch, "Discarded the hunk", "Could not discard the hunk")
+				end)
 			end)
 		end)
 	end)

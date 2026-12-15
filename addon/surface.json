@@ -41,7 +41,7 @@
       "mirror_url": "https://deepworkplan.com/vim/install.sh",
       "mirror_note": "the copy of the website; use it only when its sha256 equals script.sha256",
       "sha256_file": "install.sh.sha256 (next to install.sh on the website and on the release)",
-      "sha256": "c3b30ce67387a0725d19858c245fe52794c332de56d902c1c27ba3df087a0dec"
+      "sha256": "30e357d0242561da03a6b4fe0565a579f3a33a5bf3c6106fd3bee8bdb1440114"
     },
     "steps": [
       "download script.url (or release_asset_url, or mirror_url) to a local file named install.sh",

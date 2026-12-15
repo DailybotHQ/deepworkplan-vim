@@ -15,7 +15,10 @@ set -euo pipefail
 # One function, called on the last line: bash has read all of this file
 # before the directory that holds it goes away.
 main() {
-	local dest="${DWP_VIM_DIR:-$HOME/.config/nvim}"
+	# The same directory as install.sh: a relative XDG_CONFIG_HOME does not count.
+	local config_home="$HOME/.config"
+	case "${XDG_CONFIG_HOME:-}" in /*) config_home="$XDG_CONFIG_HOME" ;; esac
+	local dest="${DWP_VIM_DIR:-$config_home/nvim}"
 	local backup="$HOME/.config/previous-deepworkplan-vim"
 
 	say() { printf '%s\n' "$*"; }
@@ -26,7 +29,8 @@ main() {
 	usage() {
 		say "Usage: bash uninstall.sh [--dir <path>]"
 		say ""
-		say "  --dir <path>  the configuration directory (default ~/.config/nvim)"
+		say "  --dir <path>  the configuration directory (default ~/.config/nvim,"
+		say "                or nvim in \$XDG_CONFIG_HOME)"
 		say "                env: DWP_VIM_DIR"
 		say "  -h, --help    show this help"
 		say ""
@@ -110,11 +114,17 @@ main() {
 	else
 		say "  $dest   (the configuration, with your dwpvim.json in it)"
 		if is_checkout "$dest"; then
-			local edits commits
+			local edits ignored stashes commits kept
 			edits="$(git --no-optional-locks -C "$dest" status --porcelain 2>/dev/null | grep -c . || true)"
-			commits="$(git -C "$dest" rev-list --count HEAD --branches --not --remotes --tags 2>/dev/null || echo 0)"
+			commits="$(git -C "$dest" rev-list --count HEAD --branches --not --remotes --tags '--glob=refs/dwp-vim/*' 2>/dev/null || echo 0)"
+			ignored="$(git --no-optional-locks -C "$dest" status --porcelain --ignored 2>/dev/null | grep -c '^!!' || true)"
+			stashes="$(git -C "$dest" stash list 2>/dev/null | grep -c . || true)"
+			kept="$(git -C "$dest" rev-parse --absolute-git-dir)/dwp-vim-settings.json"
 			[ "$edits" = 0 ] || say "  ! $edits file(s) in it were changed or added, and go with it"
 			[ "$commits" = 0 ] || say "  ! $commits commit(s) in it are in no tag and no remote branch, and go with it"
+			[ "$stashes" = 0 ] || say "  ! $stashes stash(es) of changes go with it"
+			[ "$ignored" = 0 ] || say "  ! $ignored ignored file(s) or folder(s) go with it (git status --ignored lists them)"
+			[ ! -e "$kept" ] || say "  ! settings that an interrupted update put aside go with it: $kept"
 		fi
 	fi
 

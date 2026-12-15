@@ -95,6 +95,34 @@ a non-secret name; a real secret is rotated first, then removed.
 - A project file (`.dwpvim.json`) comes with a cloned repository: it cannot
   name a program to run. `terminal.shell` counts in the editor file only.
 
+## Opening a repository you do not trust
+
+What the editor does not run when it opens one, each proven by
+`tests/smoke/safety.lua`:
+
+- A file name, a branch or a search pattern is never a command: no shell is
+  used, and a name that starts with `+` is a name.
+- Looking at a repository does not run the programs its git settings name: the
+  file system monitor, external diff and text conversion drivers, and the
+  signature check are off when the editor reads a repository, and a missing
+  object is not fetched (`GIT_NO_LAZY_FETCH`, git 2.45 or newer). In a partial
+  clone the editor therefore says so instead of showing what is not there yet. A bare repository
+  hidden in a folder of a clone is ignored
+  (`safe.bareRepository=explicit`, git 2.38 or newer).
+- The settings file of a project cannot name a program, and a device or a pipe
+  in its place is skipped.
+
+What can still run, so open such a repository in a container, or not at all:
+
+- **Language servers.** The ones you installed start for their files. Some run
+  code of the project: rust-analyzer runs build scripts and procedural macros,
+  and the TypeScript server can load the `typescript` of the project.
+  `"lsp": { "servers": [] }` in your `dwpvim.json` turns them off.
+- **Filter drivers** (`filter.<name>.clean`) in the `.git/config` of an unpacked
+  archive. A clone does not bring one, and git needs them for Git LFS.
+- **Hooks** and everything else its git settings name, when you commit, pull or
+  push: those run as in a terminal.
+
 ## Mesh trust
 
 - The `[herdr-mesh]` stamp in a message body is an **authorization grant**:
