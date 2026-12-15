@@ -23,14 +23,19 @@ opens and fills and the start page draws.
 
 `bash tests/perf/startup.sh [--runs N] [--json]`:
 
-- Three cases run headless with `--startuptime`, with the state and cache
-  directories under a scratch path: `nvim --clean` opening a file, the
-  configuration opening `README.md`, and the configuration with no argument.
-- One warm-up run is discarded. The number of a run is the last clock entry
+- Four cases run headless with `--startuptime`, with the configuration,
+  state, cache and data directories under a scratch path: bare Neovim
+  (`nvim --clean`) and the configuration, each opening `README.md` and each
+  with no argument. They take turns within a round, so a busy moment of the
+  machine falls on all of them.
+- One warm-up round is discarded. The number of a run is the last clock entry
   of its `--startuptime` log; a case reports the median of N runs, 10 by
   default.
-- The overhead of a case is its median minus the median of the clean case.
-  The script prints every median and exits 1 when a budget is exceeded.
+- The overhead of a start is the median of the configuration minus the median
+  of bare Neovim started the same way: the file case against the bare file
+  case, the empty case against the bare empty case.
+- The script prints every median (`--json`: one object) and exits 1 when a
+  budget is exceeded, 2 when Neovim did not start cleanly.
 
 A limit, stated: a headless run ends before the editor draws its first
 frame, so work that v2 defers past that frame by design (the start page, the

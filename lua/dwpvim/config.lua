@@ -28,7 +28,7 @@ config.defaults = {
 	lsp = {
 		-- Every server of the registry (lua/dwpvim/lsp/servers.lua).
 		servers = {
-			"lua_ls", "ts_ls", "jsonls", "yamls", "taplo",
+			"lua_ls", "ts_ls", "jsonls", "yamlls", "taplo",
 			"marksman", "dockerls", "rust_analyzer", "jedi_language_server",
 		},
 		diagnostics = { signs = true, virtual_text = true, underline = true },
