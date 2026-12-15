@@ -849,6 +849,10 @@ refuse_stranded_commits() {
   fi
 }
 
+# Git starts its housekeeping in the background after a fetch. Two of them at once
+# can remove objects that are in use, so runs of this installer start none.
+QUIET_GIT=(-c maintenance.auto=false -c gc.auto=0)
+
 FROM_V1=0
 OWN="" # a commit of the user that --ref names
 if is_ours "$DEST"; then
@@ -861,10 +865,10 @@ if is_ours "$DEST"; then
   # release tags).
   FETCH_SOURCE="$SOURCE"
   # What main has is not work of the user, whoever fetched it. Best effort.
-  git -C "$DEST" fetch -q "$FETCH_SOURCE" "+refs/heads/main:refs/dwp-vim/main" 2>/dev/null || true
+  git -C "$DEST" "${QUIET_GIT[@]}" fetch -q "$FETCH_SOURCE" "+refs/heads/main:refs/dwp-vim/main" 2>/dev/null || true
   # The tag is fetched into a private ref, never over refs/tags: a local
   # tag of the same name (the user's own) is left exactly as it is.
-  if git -C "$DEST" fetch -q "$FETCH_SOURCE" "+refs/tags/$REF:refs/dwp-vim/release" 2>/dev/null; then
+  if git -C "$DEST" "${QUIET_GIT[@]}" fetch -q "$FETCH_SOURCE" "+refs/tags/$REF:refs/dwp-vim/release" 2>/dev/null; then
     # A release tag (the default): pin the checkout to it, detached. Local
     # work is never left behind silently: a HEAD carrying commits that no
     # remote branch or tag holds stops the run, like the branch path below
@@ -887,7 +891,7 @@ if is_ours "$DEST"; then
     # stays so: it is not recorded below.
     OWN="$(git -C "$DEST" rev-parse -q --verify "$REF^{commit}" 2>/dev/null || true)"
     if [ -n "$OWN" ] && [ -z "$(git -C "$DEST" rev-list -n 1 "$OWN" --not --remotes --tags '--glob=refs/dwp-vim/*')" ]; then OWN=""; fi
-    git -C "$DEST" fetch "$FETCH_SOURCE" "$REF" ||
+    git -C "$DEST" "${QUIET_GIT[@]}" fetch "$FETCH_SOURCE" "$REF" ||
       die "could not fetch '$REF' from $(redact_url "$FETCH_SOURCE") in $DEST — not a tag, branch or commit there, or the source is unreachable (offline? set DWP_VIM_SOURCE to a local path)"
     TARGET="$(git -C "$DEST" rev-parse 'FETCH_HEAD^{commit}')"
     is_v2 "$DEST" "$TARGET" || die "'$REF' holds no DeepWorkPlan Vim $OLDEST or newer — nothing was changed"
@@ -905,7 +909,7 @@ if is_ours "$DEST"; then
     git -C "$DEST" -c advice.detachedHead=false checkout -q "${BRANCH:-$TARGET}" -- ||
       die "git checkout '$REF' failed in $DEST (local changes block it — see the error above)"
     if [ -n "$BRANCH" ]; then
-      git -C "$DEST" merge -q --ff-only "$TARGET" ||
+      git -C "$DEST" "${QUIET_GIT[@]}" merge -q --ff-only "$TARGET" ||
         die "could not fast-forward $DEST (local changes?). Resolve manually and rerun"
     fi
   fi
@@ -927,7 +931,7 @@ fi
 
 # HEAD is what the source gave: the next update knows it is not the user's.
 if [ "$(git -C "$DEST" rev-parse HEAD)" != "$OWN" ]; then
-  git -C "$DEST" update-ref refs/dwp-vim/installed HEAD
+  git -C "$DEST" update-ref "refs/dwp-vim/installed/$(git -C "$DEST" rev-parse HEAD)" HEAD
 fi
 
 # --- 3. Optional packages -----------------------------------------------------

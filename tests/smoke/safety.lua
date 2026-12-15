@@ -218,6 +218,17 @@ note(child, "changed on disk", "a deletion the buffer does not show")
 h.eq(#read(repo.dir .. "/h.txt"), 39, "the lines after that")
 child.stop()
 
+-- The name of a file does not decide whether its hunks can be staged: accents in
+-- two pieces, as macOS may keep them, and what git quotes.
+for _, name in ipairs({ "cafe\204\129.txt", 'a "b" c.txt', "sub dir/x.txt" }) do
+	repo = h.repository({ [name] = { "one" } })
+	repo.write(name, { "two" })
+	child = start(repo.dir, { name })
+	child.lua('require("dwpvim.git.hunks").stage()')
+	note(child, "^Staged the hunk", "staging a hunk of " .. name)
+	child.stop()
+end
+
 -- 6. The explorer: a replaced file that is open, a folder that cannot be read.
 dir = vim.uv.fs_realpath(h.scratch())
 vim.fn.writefile({ "a" }, dir .. "/a.txt")

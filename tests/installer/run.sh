@@ -695,11 +695,23 @@ scenario_update_between_refs() {
   upstream feat/b two; step "another branch" feat/b feat/b
   upstream feat/b three; step "a branch that was rewritten" feat/b feat/b
   fgit -C "$F" update-ref refs/heads/main "$(fgit -C "$F" commit-tree "main^{tree}" -p main -m later)"
+  # By its id, and once more after another one: still not work of the user.
+  local id; id="$(git -C "$F" rev-parse feat/a)"
+  git -C "$F" config uploadpack.allowAnySHA1InWant true
+  upstream feat/a four
+  local turn; for turn in 1 2; do
+    step "a commit of the source, $turn" "$id" "$id"
+    step "the release after it, $turn" "" "$RELEASE_REF"
+  done
   step "main" main main
   step "back to the release" "" "$RELEASE_REF"
+  # No housekeeping of git runs behind the installer.
+  run_install "$T" "$T/quiet.log" DWP_VIM_SOURCE="$F" DWP_VIM_REF=main GIT_TRACE="$T/trace"
+  wx "git was traced" grep -q "fetch" "$T/trace"
+  wx "no background maintenance" sh -c '! grep -E "maintenance run|gc --auto" "$1"' sh "$T/trace"
   # An install of before, which remembers nothing, and followed main.
   git -C "$D" checkout -q --detach "$(git -C "$F" rev-parse main)"
-  git -C "$D" update-ref -d refs/dwp-vim/installed
+  git -C "$D" for-each-ref --format="delete %(refname)" refs/dwp-vim/installed | git -C "$D" update-ref --stdin
   git -C "$D" update-ref -d refs/dwp-vim/main
   step "an older install that followed main" "" "$RELEASE_REF"
   # The work of the user still stops it.

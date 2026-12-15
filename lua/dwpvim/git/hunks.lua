@@ -176,10 +176,18 @@ local function agrees(at, change)
 end
 
 -- Is the diff about another file? A path names what was below it as well, when
--- a file took the place of a folder. Git quotes a name with one of these.
+-- a file took the place of a folder. The depth tells, and not the name: git may
+-- quote it, or write its accents in another way than the disk does.
 local function is_other(diff, path)
-	local header = ("diff --git a/%s b/%s\n"):format(path, path)
-	return diff ~= "" and not path:find('[%c"\\]') and not vim.startswith(diff, header)
+	local function depth(text)
+		return select(2, text:gsub("/", ""))
+	end
+	for header in ("\n" .. diff):gmatch("\ndiff %-%-git ([^\n]*)") do
+		if depth(header) ~= 2 * (depth(path) + 1) then
+			return true
+		end
+	end
+	return false
 end
 
 -- Find the patch of the change under the cursor: done(patch) when one hunk
