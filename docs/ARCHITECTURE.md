@@ -195,21 +195,23 @@ jobs alone.
 ## CI and the release flow
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
-`main`. Its jobs: the hygiene check and its self-test, lint, the smoke suite,
-the startup gate, the provenance gate and its self-test (which needs the full
-history), the installer harness, the docs check, the workflow check, and the
+`main`. Its jobs: the hygiene check and the provenance gate, each with its
+self-test; lint, with the workflow check and the self-test of the release
+scripts; the smoke suite; the startup gate; the installer harness; and the
 container install, which also runs `scripts/boot-check.sh` on the installed
-editor. A last job named `gate` depends on all of them and fails unless every
-one succeeded; that single check is what branch protection requires
+editor. A last job named `CI gate` depends on all of them and fails unless
+every one succeeded; that single check is what branch protection requires
 ([BRANCH_PROTECTION.md](BRANCH_PROTECTION.md)). No job parses mappings in Go,
 and none needs a Lua parser outside Neovim.
 
-`.github/workflows/auto-release.yml` runs on a push to `main`. It resolves
-the next version from the conventional-commit prefixes (`feat` bumps the
-minor version, any other type the patch, a breaking footer the major). It
-stops when `addon/surface.json` does not name that tag or `CHANGELOG.md`
-lacks its section. Then it tags and publishes a GitHub Release with the
-source archive, `install.sh`, `install.sh.sha256`, `surface.json` and
-`SHA256SUMS`; the notes are the section of the changelog. Only the owner
+`.github/workflows/auto-release.yml` runs on a push to `main`.
+`scripts/release-plan.sh` decides: while `addon/surface.json` names a released
+version there is nothing to publish; otherwise it must name the version the
+conventional commits since the last tag compute (`feat` the minor version, a
+`!` or a `BREAKING CHANGE` footer the major, anything else the patch) and
+`CHANGELOG.md` must have its section, or the run fails. Then it tags and
+publishes a GitHub Release with the source archive, `install.sh`,
+`install.sh.sha256`, `surface.json` and `SHA256SUMS`; the notes are the section
+of the changelog. Only the owner
 merges a pull request. No workflow and no agent pushes to `main`, merges,
 tags or releases on its own.

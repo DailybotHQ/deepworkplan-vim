@@ -13,7 +13,7 @@ cannot change repository settings, so the ruleset ships as a file for the
 | Rule | Effect |
 |---|---|
 | Pull request required | no direct pushes; stale approvals are dismissed on a new push; review threads must be resolved |
-| Required status check `CI gate` | the single job at the end of `.github/workflows/ci.yml`; it passes only when hygiene, lint, smoke, the installer harness, the mapping contracts and the container install (with the boot check) all passed, and the branch must be up to date |
+| Required status check `CI gate` | the single job at the end of `.github/workflows/ci.yml`; it passes only when hygiene, provenance, lint (with the workflow check and the release self-test), the smoke suite, the startup budgets, the installer harness and the container install (with the boot check) all passed, and the branch must be up to date |
 | No force-push, no deletion | history is never rewritten |
 | Linear history | merges are squash or rebase; the pull-request title becomes the commit, which the release flow reads |
 | No bypass actors | the rule binds everyone |

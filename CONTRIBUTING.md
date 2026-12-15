@@ -152,13 +152,15 @@ nothing. `[skip release]` in the merge commit body also skips it. A release PR:
    smoke suite fails until all of them agree.
 3. Merges without `[skip release]`.
 
-The workflow refuses a release whose surface version differs from the one
-the commit types compute, or whose CHANGELOG section is missing; it creates
-an annotated tag, publishes the CHANGELOG section as
-the notes and attaches the source archive, `install.sh`, `surface.json` and
-`SHA256SUMS`. Only `main` publishes; re-running a run whose publish step
-failed finishes the same release. Dry-run it first from the Actions tab (`Auto release` →
-Run workflow, `dry_run` on).
+`scripts/release-plan.sh` refuses a release whose surface version differs from
+the one the commit types compute, or whose CHANGELOG section is missing. A
+major version needs a `!` after the type or a `BREAKING CHANGE:` footer in a
+commit that reaches `main`: with a squash merge that is the title or the body of
+the pull request. The workflow then creates an annotated tag, publishes the
+CHANGELOG section as the notes and attaches the source archive, `install.sh`,
+`install.sh.sha256`, `surface.json` and `SHA256SUMS`. Only `main` publishes;
+re-running a run whose publish step failed finishes the same release. From the
+Actions tab it only reports, unless `publish` is ticked.
 
 ## License
 

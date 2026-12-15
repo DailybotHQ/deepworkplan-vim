@@ -10,6 +10,58 @@ section below, and its assets ship with `SHA256SUMS`. Pin by tag.
 
 ## [Unreleased]
 
+## [v2.0.0] - 2026-12-15
+
+A new editor, written from scratch in Lua for Neovim 0.12, with no plugins.
+Nothing is downloaded, cloned or built when it starts. Version 1 upgrades in
+place; its keys and settings changed, and its views of Deep Work Plans are not
+in this release.
+
+### Added
+
+- **File explorer** (`SPC e`) at the center of the editor: a tree in a left
+  dock that shows the git state of every file and creates, renames, moves,
+  copies and deletes, asking before anything is lost.
+- **Finder**: files (`SPC f f`, `C-p`), the project text (`SPC f w`), recent
+  files, open buffers and help, in one fuzzy picker. It uses ripgrep or `fd`
+  when they are installed.
+- **Git review** (`SPC g s`): the changed files with a side-by-side diff; stage,
+  unstage or discard a file or one hunk. A discard asks first. Commit, amend,
+  log, blame, fast-forward pull and push are chords too.
+- **Language servers** through the client of Neovim: completion, definitions,
+  references, rename, code actions and diagnostics for nine servers, when the
+  system has them. `:DwpLsp` lists them and how to install what is missing.
+- **Settings** in `dwpvim.json`, and `.dwpvim.json` for a project: checked, with
+  one clear warning for what is wrong. `:DwpConfig` shows, edits and reloads.
+- **A dark and a light theme** with checked contrast, a status line, buffers as
+  tabs, a terminal in a split or a float, and a start page.
+- **`uninstall.sh`**: removes the configuration after a typed yes, and can bring
+  the earlier one back.
+- **Installer**: `--tools` and `--lsp` ask the package manager for ripgrep, `fd`
+  and language servers; a self-check of the installed editor closes every run.
+- Startup budgets, a provenance check and a test of the contributor container.
+
+### Changed
+
+- **Breaking:** every mapping was defined anew. `SPC h h` lists them all.
+- **Breaking:** the settings of version 1 are not read. An update keeps your
+  `dwpvim.json` and says which keys are unknown.
+- **Breaking:** `addon/surface.json` is interface 2: other identity files, no
+  bootstrap marker and no plan reader.
+- `install.sh` needs git and curl only, installs 2.0.0 or newer and keeps an
+  edited `dwpvim.json`. Older releases need the installer published with them.
+- The contributor container is smaller, runs without root and offers four opt-in
+  coding CLIs: Claude Code, Codex, OpenCode and Pi.
+
+### Removed
+
+- All plugins, the plugin manager and the plugin lock. What version 1 downloaded
+  stays in the data directory, unused; the installer says where.
+- `install.lua` and `delete.lua`, and the need for a Lua interpreter, a C compiler
+  and Node.js.
+- The plan sidebar, the plan reader and the lanes view.
+- The snippet and dictionary collections and the Markdown preview.
+
 ## [v1.1.4] - 2026-12-06
 
 Picks up the two addon patches published after v1.1.3. No editor surface

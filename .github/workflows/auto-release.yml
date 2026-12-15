@@ -1,0 +1,65 @@
+name: Release
+
+# A push to main is a release when addon/surface.json names a version that has
+# no tag yet; scripts/release-plan.sh decides, and refuses a version that the
+# commits do not compute or that the changelog does not have. The release
+# gets an annotated tag, the notes of its changelog section and the assets of
+# scripts/release-assets.sh. From the Actions tab it only reports, unless
+# `publish` is ticked.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish, and not only report
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One at a time, and none is cancelled half-way.
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and publish
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Is this commit a release?
+        id: plan
+        run: |
+          set -euo pipefail
+          plan="$(bash scripts/release-plan.sh)"
+          printf '%s\n' "$plan" | tee -a "$GITHUB_OUTPUT"
+      - name: Tag, build the assets and publish
+        if: ${{ steps.plan.outputs.publish == 'true' && (github.event_name == 'push' || inputs.publish) }}
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::$TAG is published already"
+            exit 0
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" -m "DeepWorkPlan Vim $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+          out="$RUNNER_TEMP/assets"
+          bash scripts/release-assets.sh "$TAG" "$out"
+          bash scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --verify-tag --title "DeepWorkPlan Vim $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$out"/*

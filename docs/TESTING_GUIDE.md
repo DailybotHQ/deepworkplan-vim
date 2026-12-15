@@ -6,8 +6,7 @@ The test layer is being rebuilt on this branch for v2, the editor without
 plugins. Verified now: the provenance gate and its self-test, the public
 hygiene check and its self-test, the lint script, the startup gate, the smoke
 suite, the installer harness, the container installation and the contributor
-container. Being adapted: the
-boot check. Each row below says which.
+container.
 
 ## Commands (current)
 
@@ -23,7 +22,9 @@ Every command runs from the repository root.
 | `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories; one smoke per area, listed in [tests/smoke/README.md](../tests/smoke/README.md); scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
 | `bash tests/perf/startup.sh` | full — the startup budgets of [PERFORMANCE.md](PERFORMANCE.md): the median overhead over bare Neovim, opening a file (30 ms) and with no argument (45 ms); `--runs N`, `--json`; needs python3 | **verified on host** |
 | `bash tests/installer/run.sh` | full — the real `install.sh` and `uninstall.sh` of the working tree in synthetic homes, with shims for the package managers and Neovim: [tests/installer/README.md](../tests/installer/README.md); needs bash, git, coreutils, curl, tar and `script`; scoped by a name pattern: `bash tests/installer/run.sh 'update*'` | **verified on host** |
-| `bash scripts/boot-check.sh` | boots the real config with its plugins | **being adapted — not verified** |
+| `bash scripts/boot-check.sh` | boots a configuration as a person does, with their own data directory: the self-check of the installer, then a file that opens, highlights and saves; default this checkout, or the directory given | **verified on host** |
+| `bash scripts/check-workflows.sh` | full — the workflows parse, name only scripts that exist, expand no expression in a `run`, pin every action, and `CI gate` needs every job; needs ruby | **verified on host** |
+| `bash tests/release/run.sh` | full — which commit is a release and which version it is, and the assets of a tag, in throwaway repositories; 15 assertions | **verified on host** |
 | `bash tests/installer/container.sh` | the installation of an image: Debian, a non-root user, no terminal, `--strict`, with the real Neovim; needs Docker and network | **verified on host** |
 | `bash tests/container/run.sh` | the contributor container: builds the image, runs the boot smoke inside on the working tree, Herdr, SSH on loopback with keys only, what survives a new container; needs Docker and network; `mesh` runs the mesh commands of `dev.sh` alone, without Docker | **verified on host** |
 
@@ -124,6 +125,12 @@ them needs the harness green in the same change. The server packages of `--lsp`
 ⇄ the last step of `install.sh` ⇄ `tests/smoke/boot.lua`.
 
 `dev.sh` and `docker/` ⇄ `tests/container/run.sh`.
+
+`addon/surface.json` ⇄ `tests/smoke/addon_surface.lua` ⇄ `install.sh` (its sha256,
+its release and its options) and `CHANGELOG.md`.
+
+`.github/workflows/` ⇄ `scripts/check-workflows.sh`; `scripts/release-*.sh` ⇄
+`tests/release/run.sh`.
 
 ## Consumer policy
 

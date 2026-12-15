@@ -64,6 +64,7 @@ runuser -u dev -- env RELEASE_VERSION="$RELEASE_VERSION" NVIM="$NVIM" DWP_TEST_T
   "$HOME/.local/bin/nvim" --headless "$HOME/a.txt" -c "call setline(1, g:colors_name)" -c "wq"
   echo "CHECK edited=$(cat "$HOME/a.txt")"
   echo "CHECK plugins=$(ls -A "$HOME/.local/share/nvim/site" 2>/dev/null | wc -l | tr -d " ")"
+  PATH="$HOME/.local/bin:$PATH" bash "$HOME/.config/nvim/scripts/boot-check.sh"
   rc=0
   bash "$HOME/.config/nvim/uninstall.sh" || rc=$?
   echo "CHECK uninstall=$rc kept=$( [ -f "$HOME/.config/nvim/init.lua" ] && echo yes || echo no )"
@@ -82,6 +83,7 @@ want "Neovim sha256-verified"  "Neovim v$NVIM installed at /home/dev/.local/opt/
 want "self-check"             "Self-check passed (Neovim $NVIM, :checkhealth dwpvim)"
 want "no Lua interpreter"      "CHECK lua=none"
 want "the editor edits"        "CHECK edited=dwp"
+want "boot check"              "boot-check: OK"
 want "no plugin on disk"       "CHECK plugins=0"
 want "uninstall needs a terminal" "CHECK uninstall=1 kept=yes"
 want "on the release tag"      "CHECK tag=$RELEASE_REF"
