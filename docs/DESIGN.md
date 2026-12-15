@@ -135,9 +135,21 @@ status line and the tab line use only the groups of Neovim: `StatusLine`,
 `:colorscheme`, switched with `:DwpTheme dark`, `:DwpTheme light`,
 `:DwpTheme toggle` or `SPC T t`, and chosen at start by `theme.variant`.
 Applying a variant also sets `background` to match, so everything in Neovim
-that keys on it agrees. With true color every role has its exact value;
-without it every role falls back to a color of a 16-color map, the same map
-in both themes.
+that keys on it agrees, and setting `background` applies the variant it
+names. Another color scheme is left alone.
+
+With true color every role has its exact value. Without it every role falls
+back to an index of one 16-color map (`system` in `lua/dwpvim/palette.lua`),
+the same map in both themes. Sixteen colors leave no room for a second
+background that keeps the contrast, so there a surface that is only a tint is
+shown with an attribute: the selection, the search and the current row of a
+list are reversed, the cursor line is underlined, and an added, changed or
+removed line paints its text in the color of the state.
+
+Beside the roles above, the palette holds the tints they are drawn on:
+`selection` (the selection, the status line, the references of a symbol),
+`search`, the three line tints `added_line`, `changed_line` and
+`removed_line`, and `changed_text` for the changed words of a line.
 
 ## The contrast rule
 
@@ -152,6 +164,9 @@ it is drawn on. The rule holds in both themes and in both color modes:
 - `ReviewAdded`, `ReviewChanged` and `ReviewRemoved` tint the background of a
   line; the text on them stays the normal foreground and keeps its own
   ratio.
+
+- On a tint the body text keeps 4.5:1, and so do the branch and the
+  diagnostics on the status line.
 
 `tests/smoke/theme.lua` computes the ratios from the palette for every role.
 

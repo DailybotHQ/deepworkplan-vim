@@ -19,10 +19,20 @@ local function open_index()
 	require("dwpvim.keys").index()
 end
 
+-- A callback that loads a module on the first press and calls one of its
+-- functions.
+local function on(module, action, ...)
+	local arguments = { ... }
+	return function()
+		require("dwpvim." .. module)[action](unpack(arguments))
+	end
+end
+
 --- The table: every global mapping of the editor.
 keys.rows = {
 	{ mode = "n", keys = "<Space>hh", desc = "Help: open the mapping index", callback = open_index },
 	{ mode = "n", keys = "<Space>?", desc = "Help: open the mapping index", callback = open_index },
+	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },
 }
 
 --- The global mappings with a description that were live before the rows

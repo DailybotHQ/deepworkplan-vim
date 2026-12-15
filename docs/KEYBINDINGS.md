@@ -22,6 +22,7 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 |---|---|---|---|
 | n | `SPC h h` | Help: open the mapping index | keys |
 | n | `SPC ?` | Help: open the mapping index | keys |
+| n | `SPC T t` | Toggle the theme variant | theme |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -103,7 +104,6 @@ live table, it is not registered.
 | n | `SPC g P` | Push the current branch | git.remote |
 | n | `]c` | Jump to the next hunk | git.signs |
 | n | `[c` | Jump to the previous hunk | git.signs |
-| n | `SPC T t` | Toggle the theme variant | theme |
 
 ## Explorer keys
 

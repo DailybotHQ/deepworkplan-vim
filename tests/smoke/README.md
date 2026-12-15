@@ -53,6 +53,11 @@ h.done()
   when the smoke ends.
 - `h.wait(fn, timeout_ms)` runs the event loop until `fn()` is true (1000 ms
   by default) and returns whether it happened.
+- `h.child(opts)` boots the real configuration in a second headless editor
+  that finishes starting: a smoke itself runs on the command line of its
+  editor, where `VimEnter` has not fired and `OptionSet` stays silent. Assert
+  in a child what happens at or after the start; the comment above the
+  function lists what a child can do.
 - `h.done()` is the last line. Everything green, it prints
   `OK <name>: <N> assertions` and quits; otherwise it prints every failure
   and exits with a non-zero status.
@@ -70,6 +75,7 @@ the smoke is about that feature.
 |---|---|
 | `boot.lua` | The editor boots headless with nothing besides the own runtime of Neovim: no runtime path lies outside `$VIMRUNTIME` (with its `pack/dist`), its parser directory, the configuration directory, the scratch stdpath directories and the directories Neovim lists by itself from `$XDG_CONFIG_DIRS` and `$XDG_DATA_DIRS`; nothing is sourced from a pack directory other than the own `pack/dist`; no error message was produced; the options of `lua/dwpvim/options.lua` are applied; no module beyond the boot chain and no Lua module outside Neovim and `dwpvim` is loaded; the health module agrees. |
 | `keys.lua` | The Live table of `docs/KEYBINDINGS.md` and the live global mappings of the editor are the same, mode by mode, with exactly the documented descriptions; every chord is registered through the table of `lua/dwpvim/keys.lua`; `SPC h h` opens the mapping index (a scratch, unlisted, read-only buffer with one line per mapping) and `q` closes it. |
+| `theme.lua` | Both variants define every group the theme promises, including each group `docs/DESIGN.md` names, with true color and on 16 colors; every role keeps its contrast on every surface, computed from the palette; `:DwpTheme`, `SPC T t`, `:colorscheme` and `background` switch the variant, and another color scheme is left alone. |
 
 ## Running one smoke by hand
 
@@ -81,9 +87,8 @@ bash tests/smoke/run.sh boot
 
 ## Not covered
 
-- Anything the first frame draws: a headless run has no screen. The theme,
-  the status line and the explorer are proven by their own smokes on the
-  grid; the startup budgets have their own gate
+- How a real terminal paints a frame: the render smokes read the screen grid of
+  a headless editor, not a terminal. The startup budgets have their own gate
   ([docs/PERFORMANCE.md](../../docs/PERFORMANCE.md)).
 - What a drawn session costs. A performance flag is measured by hand before
   it enters `lua/dwpvim/options.lua`.

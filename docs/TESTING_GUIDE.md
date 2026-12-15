@@ -19,7 +19,7 @@ Every command runs from the repository root.
 | `bash tests/hygiene/run.sh` | full — self-test of the public-hygiene check: planted fakes in throwaway repositories prove every rule | **verified on host** |
 | `bash scripts/check-public-hygiene.sh` | full — no personal paths, private names, non-public emails or secret shapes in tracked files except vendored `.agents/skills/`; exceptions in `.public-hygiene-allow`, a stale one fails | **verified on host** |
 | `bash scripts/lint.sh` | full — every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`; no Lua interpreter and no `luac`), and every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` | **verified on host** |
-| `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories: the `boot` and `keys` smokes; scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
+| `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories; one smoke per area, listed in [tests/smoke/README.md](../tests/smoke/README.md); scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
 | `bash tests/perf/startup.sh` | full — the startup budgets of [PERFORMANCE.md](PERFORMANCE.md): the median overhead over bare Neovim, opening a file (30 ms) and with no argument (45 ms); `--runs N`, `--json`; needs python3 | **verified on host** |
 | `bash tests/installer/run.sh` | the compatibility harness over the real `install.sh`; its scenarios still reference the removed Lua installer | **being adapted — not verified** |
 | `bash scripts/boot-check.sh` | boots the real config with its plugins | **being adapted — not verified** |
@@ -62,6 +62,10 @@ first frame) ⇄ `tests/perf/startup.sh`: run it before and after the change.
 `docs/KEYBINDINGS.md` ⇄ `tests/smoke/keys.lua`: a mapping change is a contract
 change. A row moves to the Live table when its chord is registered, and the
 smoke fails when the table and the editor disagree.
+
+`lua/dwpvim/palette.lua`, `lua/dwpvim/theme.lua` and the groups named in
+[DESIGN.md](DESIGN.md) ⇄ `tests/smoke/theme.lua`: a new group goes into the
+document and the theme together, and every role keeps its contrast.
 
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.

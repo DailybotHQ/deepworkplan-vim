@@ -25,3 +25,5 @@ max_line_length = 120	a standard EditorConfig directive
 __pycache__/	a standard ignore pattern
 *.code-workspace	a standard ignore pattern
 .devcontainer/	a standard ignore pattern
+callback = function()	the callback field of an autocommand, as the Neovim API names it
+group = group,	the group field of an autocommand, as the Neovim API names it

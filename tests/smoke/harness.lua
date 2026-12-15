@@ -8,6 +8,8 @@
 --   h.eq(got, want, label)    one assertion: got equals want (deeply, for tables)
 --   h.scratch()               a fresh temporary directory, removed at exit
 --   h.wait(fn, timeout_ms)    waits until fn() is true; true when it happened
+--   h.child(opts)             the real configuration in a second, fully started
+--                             editor, driven from the smoke (see below)
 --   h.done()                  OK <name>: <N> assertions and quit, or every
 --                             failure and a non-zero exit
 --
@@ -103,7 +105,83 @@ function harness.wait(fn, timeout_ms)
 	end, 5)
 end
 
-vim.api.nvim_create_autocmd("VimLeavePre", { callback = remove_scratches })
+local children = {}
+
+--- Boot the real configuration in a second headless editor and wait for it to
+--- finish starting. A smoke runs on the command line of its own editor, where
+--- VimEnter has not fired yet and OptionSet stays silent; what happens at and
+--- after the start is asserted in a child.
+---   opts.cwd      the working directory (a fresh scratch directory by default)
+---   opts.args     the arguments, such as { "a.txt" }
+---   opts.project  a table written as the .dwpvim.json of that directory
+---   opts.env      extra environment variables
+--- The child has: lua(code, ...) runs Lua in it and returns the value;
+--- keys(text) types keys in the notation of mappings and waits for them;
+--- wait(code, ms) waits until the Lua expression is true; screen() the rows
+--- of the grid; messages(); stop().
+function harness.child(given)
+	local opts = given or {}
+	local child = { cwd = opts.cwd or harness.scratch() }
+	if opts.project then
+		vim.fn.writefile({ vim.json.encode(opts.project) }, child.cwd .. "/.dwpvim.json")
+	end
+	local command = { vim.v.progpath, "--embed", "--headless", "-i", "NONE" }
+	vim.list_extend(command, { "--cmd", "set columns=120 lines=40" })
+	vim.list_extend(command, opts.args or {})
+	local job = vim.fn.jobstart(command, { rpc = true, cwd = child.cwd, env = opts.env })
+	assert(job > 0, "the child editor did not start")
+	children[#children + 1] = job
+
+	function child.lua(code, ...)
+		return vim.rpcrequest(job, "nvim_exec_lua", code, { ... })
+	end
+	function child.keys(text)
+		vim.rpcrequest(job, "nvim_feedkeys", vim.keycode(text), "xt", false)
+	end
+	function child.wait(code, timeout_ms)
+		return harness.wait(function()
+			return child.lua("return (" .. code .. ") and true or false")
+		end, timeout_ms or 3000)
+	end
+	function child.screen()
+		return child.lua([[
+			vim.cmd("redraw!")
+			local rows = {}
+			for row = 1, vim.o.lines do
+				local cells = {}
+				for column = 1, vim.o.columns do
+					cells[column] = vim.fn.screenstring(row, column)
+				end
+				rows[row] = (table.concat(cells):gsub("%s+$", ""))
+			end
+			return rows
+		]])
+	end
+	function child.messages()
+		return child.lua('return vim.api.nvim_exec2("messages", { output = true }).output')
+	end
+	function child.stop()
+		vim.fn.jobstop(job)
+		vim.fn.jobwait({ job }, 2000)
+	end
+
+	assert(child.wait("vim.v.vim_did_enter == 1"), "the child editor did not finish starting")
+	return child
+end
+
+local function stop_children()
+	for _, job in ipairs(children) do
+		vim.fn.jobstop(job)
+	end
+	children = {}
+end
+
+vim.api.nvim_create_autocmd("VimLeavePre", {
+	callback = function()
+		stop_children()
+		remove_scratches()
+	end,
+})
 
 --- The last line of the smoke. Prints the result and exits: `qa!` when green,
 --- `cquit 1` with every failure when not.

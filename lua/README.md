@@ -1,7 +1,7 @@
 # lua/ - the modules of DeepWorkPlan Vim
 
 The `init.lua` at the root of the repository requires `dwpvim` and does
-nothing else. The editor lives under `lua/dwpvim/`. Its boot chain is three
+nothing else. The editor lives under `lua/dwpvim/`. Its boot chain is four
 steps, in this order, and nothing else runs at boot: no feature module is
 loaded, no process is started and no file is read besides the configuration.
 
@@ -10,6 +10,7 @@ loaded, no process is started and no file is read besides the configuration.
    then `.dwpvim.json` in the project.
 3. `keys.register()` - the mapping table; a callback loads its module on the
    first press.
+4. `theme.setup()` - the color scheme of the first frame.
 
 The target architecture, with every module of the finished editor, is
 [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
@@ -24,6 +25,8 @@ What exists now. One line on what each module owns.
 | `dwpvim/options` | The Neovim options the editor sets, each with its reason; `apply()`. |
 | `dwpvim/config` | The defaults of [docs/CONFIGURATION.md](../docs/CONFIGURATION.md), the two JSON files and their merge; `load()`, `get("explorer.width")`, `all()`, and the `files` and `project` of the last load. |
 | `dwpvim/keys` | The mapping table `rows`, registered by `register()`; `registered()`, the live mappings of the editor; `index()`, the mapping index that `SPC h h` and `SPC ?` open. |
+| `dwpvim/palette` | Every color of the editor, by semantic role, for both themes, with its fallback on 16 colors. |
+| `dwpvim/theme` | The highlight groups by role; `setup({ variant })`, `toggle()`, `colors()`; `:DwpTheme`; the theme follows `background`. `colors/dwp.lua` and `colors/dwp-light.lua` make both reachable through `:colorscheme`. |
 | `dwpvim/health` | `:checkhealth dwpvim`: the runtime paths, the tools `git`, `rg` and `fd`, and the configuration in effect. |
 
 ## Dependency rule

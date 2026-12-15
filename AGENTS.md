@@ -100,7 +100,7 @@ Install Herdr on the host: https://herdr.dev/docs/install/ — show the command;
 | Syntax-check launcher | `bash -n dev.sh` | full |
 | Syntax-check entrypoint | `bash -n docker/local/dwpvim/entrypoint.sh` | full |
 | Syntax-check Lua and shell | `bash scripts/lint.sh` | full — host-runnable (bash + git + nvim 0.12+): every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`), every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` |
-| Smokes | `bash tests/smoke/run.sh` | full — host-runnable (bash + nvim 0.12+); headless Neovim over the real configuration, each smoke in hermetic scratch directories: the `boot` and `keys` smokes; scoped by name: `bash tests/smoke/run.sh boot` |
+| Smokes | `bash tests/smoke/run.sh` | full — host-runnable (bash + nvim 0.12+); headless Neovim over the real configuration, each smoke in hermetic scratch directories; the smokes are listed in `tests/smoke/README.md`; scoped by name: `bash tests/smoke/run.sh boot` |
 | Startup budgets | `bash tests/perf/startup.sh` | full — host-runnable (bash + nvim 0.12+ + python3); median startup overhead over bare Neovim, at most 30 ms opening a file and 45 ms with no argument; `--runs N`, `--json` |
 | Refresh the plugin lock | `bash scripts/update-plugin-lock.sh [--commit]` | maintainers — nvim + git + lua5.4 + network; throwaway HOME: sync to tips, write the lock, pinned reinstall must match, smoke + installer harness |
 | Provenance check | `bash scripts/check-provenance.sh` | full — host-runnable (bash + git + grep, offline); no tracked text file except vendored `.agents/skills/` and `LICENSE` shares a non-trivial line with the mu-vim import at commit `794cdd8`; exceptions in `.provenance-allow`, a stale one fails |

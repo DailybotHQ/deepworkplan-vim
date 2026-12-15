@@ -132,6 +132,8 @@ local boot_chain = {
 	["dwpvim.options"] = true,
 	["dwpvim.config"] = true,
 	["dwpvim.keys"] = true,
+	["dwpvim.theme"] = true,
+	["dwpvim.palette"] = true,
 }
 local standard = {
 	_G = true,
