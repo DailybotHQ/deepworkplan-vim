@@ -31,6 +31,15 @@ end
 
 local harness = {}
 
+-- A smoke that waits for something that never comes must fail and not hang:
+-- after this time the process ends, whatever it is doing.
+local LONGEST = 180000
+local watchdog = assert(vim.uv.new_timer())
+watchdog:start(LONGEST, 0, function()
+	io.stderr:write(("FAIL %s: still running after %d seconds\n"):format(name, LONGEST / 1000))
+	os.exit(1)
+end)
+
 harness.count = 0
 harness.failures = {}
 harness.name = name
@@ -117,7 +126,7 @@ local children = {}
 ---   opts.env      extra environment variables
 --- The child has: lua(code, ...) runs Lua in it and returns the value;
 --- type(text) types keys as a terminal does and returns at once, for what
---- stays in insert mode; keys(text) types keys in the notation of mappings and waits for them;
+--- stays in insert mode, where keys() would never return; keys(text) types keys in the notation of mappings and waits for them;
 --- wait(code, ms) waits until the Lua expression is true; screen() the rows
 --- of the grid; messages(); exits(code) whether Neovim quits after that Lua;
 --- stop().

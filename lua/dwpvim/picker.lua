@@ -7,6 +7,9 @@
 --     format     item -> the text shown and matched (the item itself by default)
 --     on_choice  function(item, how); how is "edit", "vsplit", "split" or "tab"
 --     preview    function(item, buf) that fills the preview buffer, or nil
+--     live       function(query, deliver) when a tool answers the query and the
+--                list shows its items as they come: deliver(items) once per
+--                query, and it returns a function that stops the work
 --     quickfix   item -> an entry of the quickfix list ({ text } by default)
 --   })
 -- returns a handle with set_items(items), which ends the waiting state, and
@@ -280,20 +283,12 @@ end
 local Picker = {}
 Picker.__index = Picker
 
---- Close. The focus returns to the window it came from, unless it was taken
---- elsewhere already.
-function Picker:close(stay)
-	if self.closed then
-		return
-	end
-	self.closed = true
-	self.run = (self.run or 0) + 1
+-- Take the windows down; the focus returns to where it came from, unless it
+-- went elsewhere already.
+function Picker:take_down(stay)
 	if picker.current == self then
 		picker.current = nil
 	end
-	self.timer:stop()
-	self.timer:close()
-	vim.cmd("stopinsert")
 	for _, win in ipairs({ self.prompt_win, self.list_win, self.preview_win }) do
 		pcall(vim.api.nvim_win_hide, win)
 	end
@@ -302,19 +297,107 @@ function Picker:close(stay)
 	end
 end
 
+--- Close, then call done(). Leaving insert mode moves the cursor of the
+--- current window back by one column, so the windows go down only after the
+--- insert mode of the prompt has ended. `how` is { stay } when the focus went
+--- elsewhere, { now } when another picker takes over.
+---@param how? table
+---@param done? fun()
+function Picker:close(how, done)
+	if self.closed then
+		return
+	end
+	how = how or {}
+	self.closed = true
+	self.run = self.run + 1
+	if self.stop then
+		self.stop()
+	end
+	for _, timer in ipairs({ self.timer, self.delay }) do
+		timer:stop()
+		timer:close()
+	end
+	local function leave()
+		self:take_down(how.stay)
+		if done then
+			done()
+		end
+	end
+	if how.now then
+		return leave()
+	end
+	local typing = vim.api.nvim_get_mode().mode:sub(1, 1) == "i"
+	if typing then
+		vim.api.nvim_create_autocmd("ModeChanged", {
+			pattern = "i*:*", once = true, desc = "Close the picker", callback = leave,
+		})
+	end
+	vim.cmd("stopinsert")
+	if not typing then
+		leave()
+	end
+end
+
 function Picker:typed()
 	return vim.api.nvim_buf_get_lines(self.prompt_buf, 0, 1, false)[1] or ""
 end
 
 -- Neovim reports a change of the text only when no key is waiting, so keys
--- typed in one go reach Enter before the filter ran: catch up first.
+-- typed in one go reach Enter before the filter ran: catch up first. Returns
+-- false when the answer of a tool is still to come.
 function Picker:settle()
+	if self.live then
+		if self:typed() ~= self.query then
+			self.index = 1
+			self:filter()
+		end
+		return self.done == self.run
+	end
 	if self:typed() ~= self.query then
 		self.index = 1
 		self:filter(true)
 	elseif self.done ~= self.run then
 		self:filter(true)
 	end
+	return true
+end
+
+-- Hand the query to the tool, once the typing rests.
+function Picker:ask()
+	local run, query = self.run, self.query
+	if self.stop then
+		self.stop()
+		self.stop = nil
+	end
+	local function show(items, waiting)
+		self.items, self.waiting = items, waiting
+		self.candidates = candidates_of(vim.tbl_map(self.format, items))
+		self.matches = vim.list_slice(self.candidates, 1, config.get("picker.max_results"))
+		self:render(#items)
+	end
+	if vim.trim(query) == "" then
+		self.done = run
+		return show({}, false)
+	end
+	if #self.items == 0 then
+		show({}, true)
+	end
+	self.delay:stop()
+	self.delay:start(100, 0, vim.schedule_wrap(function()
+		if self.closed or run ~= self.run then
+			return
+		end
+		self.stop = self.live(query, function(items)
+			if self.closed or run ~= self.run then
+				return
+			end
+			self.stop, self.done = nil, run
+			show(items, false)
+			if self.chosen then
+				self[self.chosen[1]](self, self.chosen[2])
+			end
+		end)
+	end))
 end
 
 --- The item under the cursor of the list, or nil.
@@ -324,11 +407,16 @@ function Picker:selected()
 end
 
 function Picker:choose(how)
-	self:settle()
+	if not self:settle() then
+		self.chosen = { "choose", how } -- when the answer is there
+		return
+	end
+	self.chosen = nil
 	local item = self:selected()
 	if item ~= nil then
-		self:close()
-		self.on_choice(item, how)
+		self:close(nil, function()
+			self.on_choice(item, how)
+		end)
 	end
 end
 
@@ -349,7 +437,10 @@ end
 
 --- Send what is listed to the quickfix list and open it.
 function Picker:to_quickfix()
-	self:settle()
+	if not self:settle() then
+		self.chosen = { "to_quickfix" }
+		return
+	end
 	local entries = {}
 	for i, match in ipairs(self.matches) do
 		entries[i] = self.quickfix and self.quickfix(self.items[match.index]) or { text = match.text }
@@ -357,9 +448,10 @@ function Picker:to_quickfix()
 	if #entries == 0 then
 		return
 	end
-	self:close()
-	vim.fn.setqflist({}, " ", { title = self.prompt, items = entries })
-	vim.cmd("botright copen")
+	self:close(nil, function()
+		vim.fn.setqflist({}, " ", { title = self.prompt, items = entries })
+		vim.cmd("botright copen")
+	end)
 end
 
 -- Mark the current row and show its preview, once the cursor rests.
@@ -407,7 +499,9 @@ function Picker:render(count)
 	end
 	local note = nil
 	if #self.matches == 0 then
-		note = self.waiting and "Searching" or #self.items == 0 and "Nothing to choose from" or "No match"
+		note = self.waiting and "Searching" or self.live and (vim.trim(self.query) == "" and "Type to search" or "No match")
+			or #self.items == 0 and "Nothing to choose from"
+			or "No match"
 		lines[2] = "  " .. note
 	end
 	local buf = self.list_buf
@@ -417,7 +511,7 @@ function Picker:render(count)
 	if note then
 		vim.api.nvim_buf_set_extmark(buf, namespace, 1, 0, { end_col = #lines[2], hl_group = "PickerDim" })
 	end
-	if #terms > 0 then
+	if #terms > 0 and not self.live then
 		for i, match in ipairs(self.matches) do
 			local at = {}
 			score(terms, match, at)
@@ -448,6 +542,10 @@ end
 function Picker:filter(at_once)
 	self.query = self:typed()
 	self.run = self.run + 1
+	if self.live then
+		self.chosen = nil
+		return self:ask()
+	end
 	local run = self.run
 	local limit = config.get("picker.max_results")
 	local thread
@@ -516,7 +614,7 @@ end
 ---@return table
 function picker.pick(opts)
 	if picker.current then
-		picker.current:close()
+		picker.current:close({ now = true })
 	end
 	local self = setmetatable({
 		prompt = opts.prompt or "Choose",
@@ -527,7 +625,9 @@ function picker.pick(opts)
 		items = {}, candidates = {}, matches = {},
 		index = 1, run = 0, query = "",
 		origin = vim.api.nvim_get_current_win(),
-		timer = assert(vim.uv.new_timer()),
+		live = opts.live,
+		timer = assert(vim.uv.new_timer()), -- the preview
+		delay = assert(vim.uv.new_timer()), -- the question to a tool
 	}, Picker)
 	picker.current = self
 
@@ -554,14 +654,16 @@ function picker.pick(opts)
 	vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
 		group = group, buffer = self.prompt_buf, desc = "Filter the items",
 		callback = function()
-			self.index = 1
-			self:filter()
+			if self:typed() ~= self.query then -- or settle() was faster
+				self.index = 1
+				self:filter()
+			end
 		end,
 	})
 	vim.api.nvim_create_autocmd("WinLeave", {
 		group = group, buffer = self.prompt_buf, desc = "Close the picker when it loses the focus",
 		callback = vim.schedule_wrap(function()
-			self:close(true)
+			self:close({ stay = true })
 		end),
 	})
 	vim.api.nvim_create_autocmd("VimResized", {
@@ -571,7 +673,7 @@ function picker.pick(opts)
 		end,
 	})
 	vim.cmd("startinsert")
-	self:set_items(opts.items or {}, opts.items == nil)
+	self:set_items(opts.items or {}, opts.items == nil and opts.live == nil)
 	return self
 end
 

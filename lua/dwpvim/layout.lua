@@ -82,25 +82,43 @@ function layout.edit_window()
 	return win
 end
 
---- Open a file in the edit window and focus it. `how` is "edit" (the
---- default), "vsplit", "split" or "tab". Returns whether it worked; a
---- failure is one message.
----@param path string
----@param how? "edit"|"vsplit"|"split"|"tab"
----@return boolean
-function layout.open_file(path, how)
+-- Focus the window a file or a buffer goes to.
+local function focus_target(how)
 	if how == "tab" then
 		vim.cmd("tabnew")
 		vim.bo.bufhidden = "wipe"
-	else
-		vim.api.nvim_set_current_win(layout.edit_window())
-		if how == "vsplit" or how == "split" then
-			vim.cmd(how)
-		end
+		return
 	end
+	vim.api.nvim_set_current_win(layout.edit_window())
+	if how == "vsplit" or how == "split" then
+		vim.cmd(how)
+	end
+end
+
+--- Show a buffer in the edit window and focus it; `how` as in open_file().
+---@param buf integer
+---@param how? "edit"|"vsplit"|"split"|"tab"
+function layout.show_buffer(buf, how)
+	focus_target(how)
+	vim.api.nvim_win_set_buf(0, buf)
+end
+
+--- Open a file in the edit window and focus it. `how` is "edit" (the
+--- default), "vsplit", "split" or "tab". Returns whether it worked; a
+--- failure is one message. `at` is { line, column }, both from 1.
+---@param path string
+---@param how? "edit"|"vsplit"|"split"|"tab"
+---@param at? integer[]
+---@return boolean
+function layout.open_file(path, how, at)
+	focus_target(how)
 	local ok, err = pcall(vim.cmd.edit, { args = { vim.fn.fnamemodify(path, ":.") }, magic = { file = false, bar = false } })
 	if ok == false then
 		vim.notify(("Could not open %s: %s"):format(path, tostring(err):gsub("^.-(E%d+:)", "%1")), vim.log.levels.ERROR)
+	elseif at then
+		local line = math.max(1, math.min(at[1], vim.api.nvim_buf_line_count(0)))
+		vim.api.nvim_win_set_cursor(0, { line, math.max(0, (at[2] or 1) - 1) })
+		vim.cmd("normal! zz")
 	end
 	return ok
 end

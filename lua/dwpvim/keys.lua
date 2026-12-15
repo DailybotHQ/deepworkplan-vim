@@ -11,9 +11,6 @@
 
 local keys = {}
 
---- The scratch buffer of the mapping index.
-local INDEX = "dwpvim://mappings"
-
 -- Loads this module on the first press, like every callback of a row.
 local function open_index()
 	require("dwpvim.keys").index()
@@ -33,6 +30,14 @@ keys.rows = {
 	{ mode = "n", keys = "<Space>hh", desc = "Help: open the mapping index", callback = open_index },
 	{ mode = "n", keys = "<Space>?", desc = "Help: open the mapping index", callback = open_index },
 	{ mode = "n", keys = "<Space>e", desc = "Toggle the file explorer", callback = on("explorer", "toggle") },
+	{ mode = "n", keys = "<Space>ff", desc = "Find a file by name", callback = on("find", "files") },
+	{ mode = "n", keys = "<C-p>", desc = "Find a file by name", callback = on("find", "files") },
+	{ mode = "n", keys = "<Space>fo", desc = "Open a recent file", callback = on("find", "recent") },
+	{ mode = "n", keys = "<Space>fw", desc = "Search the project text", callback = on("find", "grep") },
+	{ mode = "n", keys = "<Space>/", desc = "Search the project text", callback = on("find", "grep") },
+	{ mode = "n", keys = "<Space>fb", desc = "Find an open buffer", callback = on("find", "buffers") },
+	{ mode = "n", keys = "<Space>fh", desc = "Search the help tags", callback = on("find", "help") },
+	{ mode = "n", keys = "<Space>bb", desc = "Switch to an open buffer", callback = on("find", "buffers") },
 	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },
 }
 
@@ -133,6 +138,7 @@ function keys.registered()
 				mode = document_mode(map.mode),
 				keys = notation(map.lhsraw),
 				desc = map.desc,
+				lhs = map.lhsraw,
 			}
 		end
 	end
@@ -148,64 +154,28 @@ function keys.registered()
 	return out
 end
 
--- The buffer of the index: the existing one, or a new scratch buffer.
-local function index_buffer()
-	local buf = vim.fn.bufnr("^" .. vim.pesc(INDEX) .. "$")
-	if buf > 0 then
-		return buf
-	end
-	buf = vim.api.nvim_create_buf(false, false)
-	vim.api.nvim_buf_set_name(buf, INDEX)
-	vim.api.nvim_set_option_value("buftype", "nofile", { buf = buf })
-	vim.api.nvim_set_option_value("swapfile", false, { buf = buf })
-	vim.api.nvim_set_option_value("filetype", "dwpvim-mappings", { buf = buf })
-	vim.keymap.set("n", "q", function()
-		-- Close the window; in the last window, leave an empty buffer instead.
-		if #vim.api.nvim_tabpage_list_wins(0) > 1 then
-			vim.cmd("close")
-		else
-			vim.cmd("enew!")
-		end
-	end, { buffer = buf, desc = "Close the mapping index" })
-	return buf
-end
-
 --- Open the mapping index: every global mapping of the editor with its
---- description, in a scratch, unlisted, read-only buffer in a window below
---- the current one. An index that is already open gets the focus. `q`
---- closes its window.
+--- description, through the picker, built from the live mappings so that it
+--- cannot drift. Choosing a mapping of the normal mode runs it.
 function keys.index()
 	local rows = keys.registered()
 	local width = 0
 	for _, row in ipairs(rows) do
 		width = math.max(width, #row.keys)
 	end
-	local format = "%-4s  %-" .. width .. "s  %s"
-	local lines = { string.format(format, "Mode", "Keys", "Action") }
-	for _, row in ipairs(rows) do
-		lines[#lines + 1] = string.format(format, row.mode, row.keys, row.desc)
-	end
-
-	local buf = index_buffer()
-	-- A scratch buffer is not modifiable: open it for the write, close it after.
-	vim.api.nvim_set_option_value("modifiable", true, { buf = buf })
-	vim.api.nvim_buf_set_lines(buf, 0, vim.api.nvim_buf_line_count(buf), true, lines)
-	vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
-
-	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-		if vim.api.nvim_win_get_buf(win) == buf then
-			vim.api.nvim_set_current_win(win)
-			return
-		end
-	end
-	local height = math.min(#lines, math.max(8, math.floor(vim.o.lines * 0.4)))
-	vim.cmd("belowright " .. height .. "split")
-	local win = vim.api.nvim_get_current_win()
-	vim.api.nvim_win_set_buf(win, buf)
-	vim.api.nvim_set_option_value("number", false, { win = win })
-	vim.api.nvim_set_option_value("relativenumber", false, { win = win })
-	vim.api.nvim_set_option_value("signcolumn", "no", { win = win })
-	vim.api.nvim_win_set_cursor(win, { 1, 0 })
+	local format = "%-" .. width .. "s  %-2s %s"
+	require("dwpvim.picker").pick({
+		items = rows,
+		prompt = "Keys",
+		format = function(row)
+			return format:format(row.keys, row.mode, row.desc)
+		end,
+		on_choice = function(row)
+			if row.mode == "n" then
+				vim.api.nvim_feedkeys(row.lhs, "m", false)
+			end
+		end,
+	})
 end
 
 return keys

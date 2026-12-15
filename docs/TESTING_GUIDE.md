@@ -79,6 +79,10 @@ confirmation answered both ways; a new operation ships with both answers.
 the case that motivated it. Time it by hand on 20,000 candidates; no smoke
 asserts a time.
 
+`lua/dwpvim/find.lua`, `lua/dwpvim/recent.lua` ⇄ `tests/smoke/find.lua`: each
+source runs under a `PATH` that holds only its tool; a tool that is not
+installed is printed as skipped, so run it where `rg` and `fd` both exist.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

@@ -116,47 +116,41 @@ for key, map in pairs(live) do
 	h.check(row ~= nil and row.callback == map.callback, "the live mapping %s is not registered through the keys table", key)
 end
 
--- 4. The mapping index: SPC h h opens a scratch, unlisted, read-only buffer
--- with one line per mapping, and q closes its window.
-local index = "dwpvim://mappings"
-local windows = #vim.api.nvim_tabpage_list_wins(0)
-vim.api.nvim_feedkeys(" hh", "xt", false)
-local buf = vim.fn.bufnr("^" .. vim.pesc(index) .. "$")
-h.check(buf > 0, "SPC h h did not open the buffer %s", index)
-if buf > 0 then
-	h.eq(vim.bo[buf].buftype, "nofile", "buftype of the mapping index")
-	h.eq(vim.fn.buflisted(buf), 0, "the mapping index is listed")
-	h.eq(vim.bo[buf].modifiable, false, "modifiable of the mapping index")
-	h.eq(vim.api.nvim_win_get_buf(vim.api.nvim_get_current_win()), buf, "the window in focus")
-	h.eq(#vim.api.nvim_tabpage_list_wins(0), windows + 1, "windows after SPC h h")
-	local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-	h.check(
-		#lines == 1 + #vim.tbl_keys(live),
-		"the mapping index has %d rows; the editor has %d mappings",
-		#lines - 1,
-		#vim.tbl_keys(live)
-	)
-	h.check(lines[1]:sub(1, 4) == "Mode" and lines[1]:sub(-6) == "Action", "the header of the mapping index: %s", lines[1])
-	for _, row in ipairs(rows) do
-		for mode in row.mode:gmatch("%S+") do
-			local prefix = string.format("%-4s  %s", mode, row.keys)
-			local found = false
-			for _, line in ipairs(lines) do
-				if line:sub(1, #prefix) == prefix and line:sub(-#row.desc) == row.desc then
-					found = true
-				end
+-- 4. The mapping index: SPC h h and SPC ? list every live mapping through the
+-- picker, and choosing one runs it.
+for _, chord in ipairs({ "<Space>hh", "<Space>?" }) do
+	-- The picker starts insert mode, which a synchronous feedkeys() would wait
+	-- in for ever: call what the chord is mapped to.
+	vim.fn.maparg(chord, "n", false, true).callback()
+	local open = package.loaded["dwpvim.picker"] and package.loaded["dwpvim.picker"].current
+	h.check(open ~= nil, "%s did not open the mapping index", chord)
+	if open then
+		local lines = vim.tbl_map(open.format, open.items)
+		h.eq(#lines, #vim.tbl_keys(live), "the rows of the mapping index")
+		for _, row in ipairs(rows) do
+			for mode in row.mode:gmatch("%S+") do
+				local found = vim.iter(lines):any(function(line)
+					return vim.startswith(line, row.keys .. " ")
+						and vim.endswith(line, " " .. row.desc)
+						and line:find(" " .. mode .. " ", #row.keys, true) ~= nil
+				end)
+				h.check(found, "the mapping index has no line for `%s` in mode %s", row.keys, mode)
 			end
-			h.check(found, "the mapping index has no line `%s  %s  %s`", mode, row.keys, row.desc)
 		end
+		open:close()
 	end
-	local close = vim.fn.maparg("q", "n", false, true)
-	h.check(close.buffer == 1, "q of the mapping index is not buffer-local")
-	h.check(type(close.desc) == "string" and close.desc ~= "", "q of the mapping index has no description")
-	vim.api.nvim_feedkeys("q", "xt", false)
-	h.eq(#vim.api.nvim_tabpage_list_wins(0), windows, "windows after q")
-	h.eq(vim.fn.bufwinnr(buf), -1, "the window of the mapping index after q")
-	vim.api.nvim_feedkeys(" ?", "xt", false)
-	h.check(vim.fn.bufwinnr(buf) ~= -1, "SPC ? did not open the mapping index")
 end
+local theme = require("dwpvim.theme")
+local variant = theme.variant
+keys.index()
+local index = require("dwpvim.picker").current
+for i, match in ipairs(index.matches) do
+	if index.items[match.index].desc == "Toggle the theme variant" then
+		index.index = i
+	end
+end
+index:choose("edit")
+vim.api.nvim_feedkeys("", "x", false)
+h.check(theme.variant ~= variant, "choosing a mapping in the index did not run it")
 
 h.done()

@@ -114,6 +114,19 @@ h.check(child.wait(closed), "Esc does not close")
 h.eq(#child.lua("return vim.api.nvim_tabpage_list_wins(0)"), 1, "windows after the close")
 h.check(child.wait('vim.api.nvim_get_mode().mode == "n"'), "insert mode stays after the close")
 
+-- The cursor of the window behind stays where it was.
+child.lua([[
+	vim.api.nvim_buf_set_lines(0, 0, -1, false, { "some words here" })
+	vim.api.nvim_win_set_cursor(0, { 1, 5 })
+]])
+for _, keys in ipairs({ "<Esc>", "gam<CR>", "<C-c>" }) do
+	child.lua("open(...) return nil", items)
+	child.wait('vim.api.nvim_get_mode().mode == "i"')
+	child.type(keys)
+	h.check(child.wait(closed .. ' and vim.api.nvim_get_mode().mode == "n"'), "%s does not close", keys)
+	h.eq(child.lua("return vim.api.nvim_win_get_cursor(0)"), { 1, 5 }, "the cursor after " .. keys)
+end
+
 -- Scrolling by half a page stops at the ends.
 local numbers = {}
 for i = 1, 100 do

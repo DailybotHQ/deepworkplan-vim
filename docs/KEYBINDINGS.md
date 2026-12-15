@@ -24,6 +24,14 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC ?` | Help: open the mapping index | keys |
 | n | `SPC e` | Toggle the file explorer | explorer |
 | n | `SPC T t` | Toggle the theme variant | theme |
+| n | `SPC f f` | Find a file by name | find |
+| n | `<C-p>` | Find a file by name | find |
+| n | `SPC f o` | Open a recent file | find |
+| n | `SPC f w` | Search the project text | find |
+| n | `SPC /` | Search the project text | find |
+| n | `SPC f b` | Find an open buffer | find |
+| n | `SPC f h` | Search the help tags | find |
+| n | `SPC b b` | Switch to an open buffer | find |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -39,14 +47,6 @@ live table, it is not registered.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `SPC f f` | Find a file by name | find |
-| n | `<C-p>` | Find a file by name | find |
-| n | `SPC f o` | Open a recent file | recent |
-| n | `SPC f w` | Search the project text | find |
-| n | `SPC /` | Search the project text | find |
-| n | `SPC f b` | Find an open buffer | find |
-| n | `SPC f h` | Search the help tags | find |
-| n | `SPC b b` | Switch to an open buffer | buffers |
 | n | `SPC b d` | Close the current buffer | buffers |
 | n | `SPC b o` | Close the other buffers (modified ones stay) | buffers |
 | n | `SPC <Tab>` | Jump to the alternate file | buffers |
@@ -136,6 +136,9 @@ index, the commit log):
   tab.
 - `<C-q>` sends the visible items to the quickfix list; `Esc` closes without
   choosing.
+- In the text search every keystroke asks the search tool. Choosing a match
+  jumps to it and leaves all the matches in the quickfix list.
+- In the mapping index, choosing a mapping of the normal mode runs it.
 
 ## Review panel keys
 

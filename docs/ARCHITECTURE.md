@@ -50,7 +50,7 @@ Core:
 - `init`: the boot chain above and the table of lazy events.
 - `config`: the defaults, the schema, the two JSON files and the merge; `:DwpConfig` with `edit` and `reload`.
 - `options`: the Neovim options v2 sets: the sane defaults and the performance flags that measured as wins.
-- `keys`: the mapping table and its registration; `index()`, the registered rows that the mapping index shows.
+- `keys`: the mapping table and its registration; `index()`, the live mappings through the picker.
 - `health`: `:checkhealth dwpvim`: runtime paths, the tools `git`, `rg` and `fd`, the configuration in effect, the missing servers.
 
 Surfaces:
@@ -65,8 +65,8 @@ Surfaces:
 - `tabline`: the buffer tab line.
 - `layout`: which window is the dock, a float or part of the edit area; `edit_window()`, where files open.
 - `picker`: `pick({ items, prompt, preview, on_choice, format, quickfix })`: the scoring (`rank()`, pure), the floating window and its keys; items may arrive later.
-- `find`: the sources over the picker: files (one search tool per repository: `rg`, `fd`, or a `vim.fs` walk), the live grep, the buffers, the help tags.
-- `recent`: the ordered, deduplicated store of recent files under the state directory.
+- `find`: the sources over the picker: files (one tool per working directory: `rg`, `fd`, or an asynchronous walk), the live text search (`rg`, or a reader of our own), the recent files, the buffers, the help tags.
+- `recent`: the ordered, deduplicated store of recent files under the state directory, merged with what other open editors wrote.
 - `buffers`: switch, close, close the others, the alternate file, previous and next; the empty-buffer helper.
 - `windows`: moves, splits, close, close the others, equalize, zoom, resize.
 - `terminal`: the terminal in a split and the floating one, each toggled by its chord.

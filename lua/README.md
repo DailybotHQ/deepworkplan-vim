@@ -25,7 +25,7 @@ What exists now. One line on what each module owns.
 | `dwpvim/init` | The boot chain above. |
 | `dwpvim/options` | The Neovim options the editor sets, each with its reason; `apply()`. |
 | `dwpvim/config` | The defaults of [docs/CONFIGURATION.md](../docs/CONFIGURATION.md), the two JSON files and their merge; `load()`, `get("explorer.width")`, `all()`, and the `files` and `project` of the last load. |
-| `dwpvim/keys` | The mapping table `rows`, registered by `register()`; `registered()`, the live mappings of the editor; `index()`, the mapping index that `SPC h h` and `SPC ?` open. |
+| `dwpvim/keys` | The mapping table `rows`, registered by `register()`; `registered()`, the live mappings of the editor; `index()`, the same through the picker. |
 | `dwpvim/palette` | Every color of the editor, by semantic role, for both themes, with its fallback on 16 colors. |
 | `dwpvim/theme` | The highlight groups by role; `setup({ variant })`, `toggle()`, `colors()`; `:DwpTheme`; the theme follows `background`. `colors/dwp.lua` and `colors/dwp-light.lua` make both reachable through `:colorscheme`. |
 | `dwpvim/explorer` | The explorer: `open()`, `close()`, `toggle()`, `is_open()`, `reveal(path)`, `refresh()`, `set_mark_provider(fn)`, `start()`; its events and its keys. |
@@ -36,6 +36,8 @@ What exists now. One line on what each module owns.
 | `dwpvim/float` | One float for text that is read and closed. |
 | `dwpvim/picker` | `pick(opts)`: prompt, ranked list, preview; `rank(query, texts, limit)`, the pure ranking. |
 | `dwpvim/scratch` | `new(opts)` and `write(buf, lines)`: every scratch buffer is made and filled here. |
+| `dwpvim/find` | The sources over the picker: `files()`, `recent()`, `grep()`, `buffers()`, `help()`; `sources`, the replaceable list of file tools; `search(root, query, done)`. |
+| `dwpvim/recent` | The recent files: `add(buf)`, `list()`, the JSON store. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

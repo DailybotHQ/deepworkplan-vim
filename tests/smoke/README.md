@@ -58,6 +58,9 @@ h.done()
   editor, where `VimEnter` has not fired and `OptionSet` stays silent. Assert
   in a child what happens at or after the start; the comment above the
   function lists what a child can do.
+- A chord that ends in insert mode (every picker) is typed with
+  `child.type()`; the synchronous `child.keys()` would wait for ever. A smoke
+  that still runs after three minutes fails.
 - `h.done()` is the last line. Everything green, it prints
   `OK <name>: <N> assertions` and quits; otherwise it prints every failure
   and exits with a non-zero status.
@@ -74,7 +77,8 @@ the smoke is about that feature.
 | Smoke | Asserts |
 |---|---|
 | `boot.lua` | The editor boots headless with nothing besides the own runtime of Neovim: no runtime path lies outside `$VIMRUNTIME` (with its `pack/dist`), its parser directory, the configuration directory, the scratch stdpath directories and the directories Neovim lists by itself from `$XDG_CONFIG_DIRS` and `$XDG_DATA_DIRS`; nothing is sourced from a pack directory other than the own `pack/dist`; no error message was produced; the options of `lua/dwpvim/options.lua` are applied; no module beyond the boot chain and no Lua module outside Neovim and `dwpvim` is loaded; the health module agrees. |
-| `keys.lua` | The Live table of `docs/KEYBINDINGS.md` and the live global mappings of the editor are the same, mode by mode, with exactly the documented descriptions; every chord is registered through the table of `lua/dwpvim/keys.lua`; `SPC h h` opens the mapping index (a scratch, unlisted, read-only buffer with one line per mapping) and `q` closes it. |
+| `find.lua` | The files by `rg`, `fd` and the walk, each under its own `PATH`, with what each leaves out; the kept listing; the text search with `rg` and with the built-in reader; the recent store over two sessions, its limit and a broken file; the buffers; the help tags. |
+| `keys.lua` | The Live table of `docs/KEYBINDINGS.md` and the live global mappings of the editor are the same, mode by mode, with exactly the documented descriptions; every chord is registered through the table of `lua/dwpvim/keys.lua`; `SPC h h` and `SPC ?` list every live mapping through the picker, and choosing one runs it. |
 | `explorer.lua` | Over scratch trees: the dock at the start for each `auto_open` value, lazy listing, the ignore rule, one window at most, the toggle, follow and re-root, the marks of a stub provider, rows that fit the width, files created and deleted from outside, every file operation on disk with the confirmation answered both ways, links that are never followed, a failure as a message, the help, a click, and the last edit window that quits. |
 | `picker.lua` | The ranking, case by case; the rows, the counter and the marker on the grid; every key; each way to open a choice; the quickfix list; the preview, debounced and failing; items that arrive later; the close when the focus is lost; keys typed in one go; a long list searched in slices. |
 | `statusline.lua` | Every segment from a table of facts; the live line on the grid: mode, branch, relative path, flags, diagnostics, search count, position; a redraw starts no process and reads no file. |

@@ -126,9 +126,7 @@ end
 --- A click on a tab shows its buffer in the edit window.
 function tabline.click(buf)
 	if vim.api.nvim_buf_is_valid(buf) then
-		local win = layout.edit_window()
-		vim.api.nvim_set_current_win(win)
-		vim.api.nvim_win_set_buf(win, buf)
+		layout.show_buffer(buf)
 	end
 end
 
