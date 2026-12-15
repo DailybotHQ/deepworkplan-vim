@@ -212,7 +212,7 @@ h.eq(rows(child)[#rows(child)], " M b.txt", "the mark of a file")
 h.check(
 	child.lua([[
 		local buf = vim.fn.bufnr("dwpvim://explorer")
-		local space = vim.api.nvim_get_namespaces().dwpvim_explorer
+		local space = vim.api.nvim_get_namespaces().dwpvim_scratch
 		for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, space, 0, -1, { details = true })) do
 			if mark[4].hl_group == "ExplorerMarkChanged" then
 				return true

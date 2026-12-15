@@ -77,6 +77,11 @@ keys.rows = {
 	{ mode = "n v", keys = "<Space>y", desc = "Yank to the system clipboard", callback = on("edit", "yank"), expr = true },
 	{ mode = "n", keys = "<C-a>", desc = "Select all", callback = on("edit", "select_all"), expr = true },
 	{ mode = "n", keys = "<Space>=", desc = "Format the buffer through the LSP client", callback = on("edit", "format") },
+	{ mode = "n", keys = "<Space>gs", desc = "Open the review panel", callback = on("git.review", "open") },
+	{
+		mode = "n", keys = "<Space>gd", desc = "Open the review panel on the first changed file",
+		callback = on("git.review", "open", true),
+	},
 	{ mode = "n", keys = "]c", desc = "Jump to the next hunk", callback = on("git.signs", "jump", 1) },
 	{ mode = "n", keys = "[c", desc = "Jump to the previous hunk", callback = on("git.signs", "jump", -1) },
 	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },

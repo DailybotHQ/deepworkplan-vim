@@ -123,37 +123,6 @@ function explorer.refresh()
 	end
 end
 
--- A window that closes may leave the dock alone on screen: the last edit
--- window takes the editor with it on :q, and is replaced otherwise.
-local function keep_edit_area()
-	local dock = view.window()
-	if not dock or #layout.edit_windows() > 0 then
-		return
-	end
-	if vim.api.nvim_win_get_tabpage(dock) ~= vim.api.nvim_get_current_tabpage() then
-		return
-	end
-	if #vim.api.nvim_list_tabpages() > 1 then
-		explorer.close()
-	else
-		layout.edit_window()
-	end
-end
-
-local function leave_with_last_window()
-	local edit = layout.edit_windows()
-	if #edit ~= 1 or edit[1] ~= vim.api.nvim_get_current_win() or not layout.dock() then
-		return
-	end
-	if #vim.api.nvim_list_tabpages() > 1 or not explorer.is_open() then
-		return
-	end
-	explorer.close()
-	vim.schedule(function()
-		explorer.open() -- still here: Neovim refused to quit
-	end)
-end
-
 local function wire()
 	local group = vim.api.nvim_create_augroup("dwpvim_explorer", { clear = true })
 	local function on(events, desc, run)
@@ -182,8 +151,7 @@ local function wire()
 			draw_soon()
 		end
 	end)
-	on("WinClosed", "Keep an edit window beside the explorer", vim.schedule_wrap(keep_edit_area))
-	on("QuitPre", "Quit with the last edit window", leave_with_last_window)
+	layout.guard_dock(group, explorer)
 end
 
 -- The keys of the explorer, in the order its help shows them.
@@ -337,6 +305,10 @@ function explorer.open()
 	end
 	if win then
 		view.close()
+	end
+	local other = layout.dock() -- the review list: one dock at most
+	if other then
+		vim.api.nvim_win_close(other, true)
 	end
 	view.buffer(keymap)
 	win = view.open(width or config.get("explorer.width"))

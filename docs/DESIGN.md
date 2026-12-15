@@ -45,7 +45,11 @@ rendered as idle or done.
   state. The list shows the groups Staged, Unstaged and Untracked, each a
   header row with its count, then its files by path. `Enter` opens the diff
   of that file in the edit area as two vertical windows: `a/ path` (the
-  index or HEAD) and `b/ path` (the working file), both scratch buffers.
+  index) and `b/ path` (the working file), or HEAD and the index for a staged
+  file; both are scratch buffers with the whole text. The focus goes to the
+  right one, at the first hunk. Rows of `-` fill the shorter side, so equal
+  lines stay level. The diff follows its file, and closes when the file leaves
+  its group; a file that opens takes the window back.
   `q` in a diff closes the two windows and returns to the list; `q` in the
   list closes the panel, and the explorer returns if it was open. `SPC e`
   swaps the dock back to the explorer while the panel stays.

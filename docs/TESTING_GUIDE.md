@@ -99,6 +99,10 @@ with `explorer` and `statusline`, whose seams they feed. A change of
 `runner.lua` runs every `git_*` smoke. They work in scratch repositories that
 ignore the git settings of the person who runs them.
 
+`lua/dwpvim/git/review.lua`, `lua/dwpvim/git/diff.lua` ⇄
+`tests/smoke/git_review.lua`. A change of the dock in `layout.lua` runs
+`explorer` and `git_review`.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

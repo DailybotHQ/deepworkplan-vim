@@ -72,6 +72,8 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC =` | Format the buffer through the LSP client | edit |
 | n | `]c` | Jump to the next hunk | git.signs |
 | n | `[c` | Jump to the previous hunk | git.signs |
+| n | `SPC g s` | Open the review panel | git.review |
+| n | `SPC g d` | Open the review panel on the first changed file | git.review |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -87,8 +89,6 @@ live table, it is not registered.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `SPC g s` | Open the review panel | git.review |
-| n | `SPC g d` | Open the review panel on the first changed file | git.review |
 | n | `SPC g c` | Commit the staged files | git.commit |
 | n | `SPC g C` | Amend the last commit | git.commit |
 | n | `SPC g l` | Browse the commit log | git.log |
@@ -165,7 +165,10 @@ Buffer-local, inside the review list:
 - `Enter` shows the diff of the file under the cursor.
 - `s` stages the file, `u` unstages it, `d` discards it after a Discard or
   Keep confirmation.
-- `R` refreshes the panel; `q` closes it.
+  A staged file is unstaged first. A file with unsaved changes, a conflict
+  and a repository inside this one are left alone, with a message.
+- `R` refreshes the panel; `q` closes it. The panel also follows what changes
+  outside the editor.
 
 Inside a review diff window, `q` closes the two diff windows and returns to
 the list, and `SPC g h s` and `SPC g h r` act on the hunk under the cursor.

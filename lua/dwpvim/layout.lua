@@ -18,6 +18,63 @@ function layout.dock()
 	end
 end
 
+--- Open the left dock with a buffer in it. The focus stays where it is.
+--- `selected` is the highlight group of the current row.
+---@param buf integer
+---@param width integer
+---@param selected string
+---@return integer
+function layout.open_dock(buf, width, selected)
+	local win = vim.api.nvim_open_win(buf, false, { split = "left", win = -1, width = width })
+	layout.mark_dock(win)
+	local settings = {
+		number = false, relativenumber = false, signcolumn = "no", foldcolumn = "0", wrap = false, list = false,
+		spell = false, fillchars = "eob: ", cursorline = true, winfixwidth = true, winfixbuf = true, colorcolumn = "",
+		winhighlight = "CursorLine:" .. selected,
+	}
+	for name, value in pairs(settings) do
+		vim.api.nvim_set_option_value(name, value, { win = win, scope = "local" })
+	end
+	vim.api.nvim_win_set_width(win, width)
+	return win
+end
+
+--- Keep the dock from being alone on screen: the last edit window takes the
+--- editor with it on :q, and is replaced when it closes in another way.
+--- `surface` is what the dock shows: { is_open, open, close }.
+---@param group integer
+---@param surface table
+function layout.guard_dock(group, surface)
+	local function keep_edit_area()
+		if not surface.is_open() or not layout.dock() or #layout.edit_windows() > 0 then
+			return
+		end
+		if #vim.api.nvim_list_tabpages() > 1 then
+			surface.close()
+		else
+			layout.edit_window()
+		end
+	end
+	local function leave_with_last_window()
+		local edit = layout.edit_windows()
+		if #edit ~= 1 or edit[1] ~= vim.api.nvim_get_current_win() or not layout.dock() then
+			return
+		end
+		if #vim.api.nvim_list_tabpages() > 1 or not surface.is_open() then
+			return
+		end
+		surface.close()
+		vim.schedule(function()
+			surface.open() -- still here: Neovim refused to quit
+		end)
+	end
+	local closed = { group = group, desc = "Keep an edit window beside the dock" }
+	closed.callback = vim.schedule_wrap(keep_edit_area)
+	vim.api.nvim_create_autocmd("WinClosed", closed)
+	local quit = { group = group, desc = "Quit with the last edit window", callback = leave_with_last_window }
+	vim.api.nvim_create_autocmd("QuitPre", quit)
+end
+
 --- Does the window belong to the edit area: neither the dock nor a float?
 ---@param win integer
 ---@return boolean
@@ -73,8 +130,16 @@ function layout.edit_window()
 	return win
 end
 
+--- Set by a surface that borrows windows of the edit area (a diff): a
+--- function that gives them back, called before a file opens.
+---@type fun()?
+layout.give_back = nil
+
 -- Focus the window a file or a buffer goes to.
 local function focus_target(how)
+	if layout.give_back then
+		layout.give_back()
+	end
 	if how == "tab" then
 		vim.cmd("tabnew")
 		vim.bo.bufhidden = "wipe"

@@ -7,8 +7,6 @@ local scratch = require("dwpvim.scratch")
 
 local view = {}
 
-local namespace = vim.api.nvim_create_namespace("dwpvim_explorer")
-
 --- The rows on screen, by line.
 view.rows = {}
 
@@ -34,18 +32,7 @@ end
 
 --- Open the dock with the buffer in it. The focus stays where it is.
 function view.open(width)
-	local win = vim.api.nvim_open_win(view.buf, false, { split = "left", win = -1, width = width })
-	layout.mark_dock(win)
-	local settings = {
-		number = false, relativenumber = false, signcolumn = "no", foldcolumn = "0", wrap = false, list = false,
-		spell = false, fillchars = "eob: ", cursorline = true, winfixwidth = true, winfixbuf = true, colorcolumn = "",
-		winhighlight = "CursorLine:ExplorerCursorLine",
-	}
-	for name, value in pairs(settings) do
-		vim.api.nvim_set_option_value(name, value, { win = win, scope = "local" })
-	end
-	vim.api.nvim_win_set_width(win, width)
-	return win
+	return layout.open_dock(view.buf, width, "ExplorerCursorLine")
 end
 
 --- Close the window; the buffer stays for the next opening.
@@ -53,34 +40,17 @@ function view.close()
 	vim.api.nvim_win_close(view.window(), true)
 end
 
--- Shorten a text to a number of cells: at its end, or at its start for a
--- path, with a ~ where something is missing.
-local function fit(text, cells, keep_end)
-	if vim.fn.strdisplaywidth(text) <= cells then
-		return text
-	end
-	local count = vim.fn.strchars(text)
-	while count > 0 do
-		count = count - 1
-		local part = keep_end and vim.fn.strcharpart(text, vim.fn.strchars(text) - count) or vim.fn.strcharpart(text, 0, count)
-		if vim.fn.strdisplaywidth(part) < cells then
-			return keep_end and ("~" .. part) or (part .. "~")
-		end
-	end
-	return ""
-end
-
 -- One row as text and the groups of its parts: { group, start, end } in bytes.
 local function draw(row, cells, mark, cut)
 	if row.root then
-		local text = fit(vim.fn.strtrans(vim.fn.fnamemodify(row.path, ":~")), cells, true)
+		local text = scratch.fit(vim.fn.strtrans(vim.fn.fnamemodify(row.path, ":~")), cells, true)
 		return text, { { "ExplorerRoot", 0, #text } }
 	end
 	local indent = ("  "):rep(row.depth)
 	local fold = row.folder and (row.expanded and "-" or "+") or " "
 	local lead = indent .. fold
 	local name = vim.fn.strtrans(row.name) .. (row.link and "@" or "")
-	name = fit(name, cells - #lead - 2)
+	name = scratch.fit(name, cells - #lead - 2)
 	local text = lead .. (mark and mark.text or " ") .. " " .. name
 	local parts = {
 		{ "ExplorerDim", 0, #lead },
@@ -107,16 +77,7 @@ function view.render(rows, mark_of, cut)
 	end
 	view.rows = rows
 	local top = vim.api.nvim_win_call(win, vim.fn.winsaveview)
-	scratch.write(view.buf, lines)
-	vim.api.nvim_buf_clear_namespace(view.buf, namespace, 0, -1)
-	for i, spans in ipairs(parts) do
-		for _, span in ipairs(spans) do
-			vim.api.nvim_buf_set_extmark(view.buf, namespace, i - 1, span[2], {
-				end_col = span[3],
-				hl_group = span[1],
-			})
-		end
-	end
+	scratch.write(view.buf, lines, parts)
 	vim.api.nvim_win_call(win, function()
 		vim.fn.winrestview({ topline = top.topline, lnum = math.min(top.lnum, #lines), col = 0 })
 	end)

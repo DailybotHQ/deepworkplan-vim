@@ -59,14 +59,14 @@ Core:
 Surfaces:
 
 - `start`: the start page.
-- `scratch`: the one way to make and fill a scratch buffer.
+- `scratch`: the one way to make, fill and paint a scratch buffer, and to shorten a text to its window.
 - `float`: the floating window for text that is read and closed (the keys of the explorer, a report).
 - `confirm`: the confirmation pattern, the one way a destructive action asks.
 - `palette`: the semantic roles as values, for the dark and the light theme.
 - `theme`: `setup({ variant })`, which applies the palette to every group of [DESIGN.md](DESIGN.md); `:DwpTheme`.
 - `statusline`: `render()` over a state table, and `set()`, through which other modules cache their facts in.
 - `tabline`: the buffer tab line.
-- `layout`: which window is the dock, a float or part of the edit area; `edit_window()`, where files open.
+- `layout`: which window is the dock, a float or part of the edit area; `edit_window()`, where files open; `open_dock()` and `guard_dock()` for the surface that takes the dock; `give_back`, for the one that borrows an edit window.
 - `picker`: `pick({ items, prompt, preview, on_choice, format, quickfix })`: the scoring (`rank()`, pure), the floating window and its keys; items may arrive later.
 - `find`: the sources over the picker: files (one tool per working directory: `rg`, `fd`, or an asynchronous walk), the live text search (`rg`, or a reader of our own), the recent files, the buffers, the help tags.
 - `recent`: the ordered, deduplicated store of recent files under the state directory, merged with what other open editors wrote.
