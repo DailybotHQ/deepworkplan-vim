@@ -6,3 +6,6 @@
 docs/SECURITY.md | /home/dev | documents the container's read-only SSH mount for user `dev`
 tests/installer/container.sh | /home/dev | the throwaway test container's generic user `dev`, not a person
 README.md | /home/dev/.local/bin | Dockerfile example for an image user named `dev` (ENV cannot expand $HOME)
+docker/local/docker-compose.yaml | /home/dev | the home of the container user `dev` (compose mounts need absolute paths)
+docker/local/dwpvim/Dockerfile | /home/dev | the home of the container user `dev` (ENV cannot expand $HOME)
+tests/container/run.sh | /home/dev | what the test expects inside the container, user `dev`

@@ -6,7 +6,7 @@ DWP standard: 8.0.0 (onboarded 2026-10-03; upgraded 2026-10-03, 2026-10-09, 2026
 
 ## Product
 
-DeepWorkPlan Vim is the terminal editor for [Deep Work Plan](https://deepworkplan.com). Host install: download `https://deepworkplan.com/vim/install.sh` (or the release asset), verify it against `install.sh.sha256` / `SHA256SUMS`, then `bash install.sh` — it installs its own release tag (README → Install); or manually: clone the tag to `~/.config/nvim`. Uninstall: `bash uninstall.sh`. Never spell a download piped into a shell in this repo (`scripts/check-public-hygiene.sh` rejects it). This repo **is** the config: in the contributor container `/workspace` is linked to `~/.config/nvim` at start (the release config the image bakes through the installer is only its standalone fallback); never clone a second copy of the repo inside the container — `/workspace` is the only working tree.
+DeepWorkPlan Vim is the terminal editor for [Deep Work Plan](https://deepworkplan.com). Host install: download `https://deepworkplan.com/vim/install.sh` (or the release asset), verify it against `install.sh.sha256` / `SHA256SUMS`, then `bash install.sh` — it installs its own release tag (README → Install); or manually: clone the tag to `~/.config/nvim`. Uninstall: `bash uninstall.sh`. Never spell a download piped into a shell in this repo (`scripts/check-public-hygiene.sh` rejects it). This repo **is** the config: in the contributor container `/workspace` is linked to `~/.config/nvim` at start; never clone a second copy of the repo inside the container — `/workspace` is the only working tree.
 
 Position: DeepWorkPlan's editor — offered as the optional `vim` addon of DWP v7 and v8 (pinned by tag, never required; the editor never requires DWP either). That line is about the *editor* as an onboard addon upstream; the harness in this repo runs skill 8.1.4 per the provenance line above; the addon registry and the benchmark flags (`benchmark.enabled`, `benchmark.learnings`: a plan then closes with `analysis_results/learnings.json` and `DWP_REPORT.md`) live in the tracked `.dwp/config.json`.
 
@@ -73,11 +73,13 @@ read-only routes stay read-only.
 |------|--------|
 | User | `dev` (uid 1000) |
 | Workdir | `/workspace` (this git tree, also `~/.config/nvim`) |
-| Editor | DeepWorkPlan Vim installer v0.5.0 at build (`--nvim 0.12.5 --skip-packages --strict`): Neovim in `~/.local/opt`, linked as `~/.local/bin/nvim` (`EDITOR=nvim`) |
+| Editor | the working tree, on a pinned Neovim 0.12.5 (`/usr/local/bin/nvim`, `EDITOR=nvim`) |
 | Herdr SSH | `127.0.0.1:22035` |
 | Launcher | `bash dev.sh` — `up` `down` `shell` `build` `rebuild` `agents` `ask` |
 
-Coding CLIs (`INSTALL_CLAUDE_CLI`, …) default **false**. Herdr is always installed.
+Coding CLIs (`INSTALL_CLAUDE_CLI`, `INSTALL_CODEX_CLI`, `INSTALL_OPENCODE_CLI`,
+`INSTALL_PI_CLI` in `docker/local/.env`) default **false**; their logins live in
+a volume. Herdr is always installed.
 
 ### Mesh
 
@@ -106,6 +108,7 @@ Install Herdr on the host: https://herdr.dev/docs/install/ — show the command;
 | Provenance check | `bash scripts/check-provenance.sh` | full — host-runnable (bash + git + grep, offline); no tracked text file except vendored `.agents/skills/` and `LICENSE` shares a non-trivial line with the mu-vim import at commit `794cdd8`; exceptions in `.provenance-allow`, a stale one fails |
 | Public-hygiene check | `bash scripts/check-public-hygiene.sh` | full — host-runnable (bash + git + grep, offline); tracked files minus vendored `.agents/skills/`: personal paths, private org/repo/tool names, non-public emails, secret shapes; exceptions with reasons in `.public-hygiene-allow` |
 | Hygiene check self-test | `bash tests/hygiene/run.sh` | full — host-runnable; planted fakes in throwaway repos prove every rule, allow scoping, stale/reasonless entries, redaction |
+| Contributor container | `bash tests/container/run.sh` | full — needs Docker + network; builds the image, boot smoke inside, Herdr, SSH on loopback, what survives a new container; scoped, no Docker: `bash tests/container/run.sh mesh` |
 | Container install | `bash tests/installer/container.sh` | full — needs Docker + network; installs the working tree in Debian, non-root, no TTY, with the real Neovim (`--nvim 0.12.5 --skip-packages --strict`) |
 | Installer harness | `bash tests/installer/run.sh` | full — host-runnable (bash + git + coreutils + curl + tar + `script`); the real `install.sh` and `uninstall.sh` over PATH shims: managers and sudo, versions, consent and backup, updates (v1 included), `--nvim`, `--strict`, uninstaller guards; scoped by pattern: `bash tests/installer/run.sh 'update*'` |
 

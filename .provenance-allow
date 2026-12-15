@@ -10,8 +10,6 @@ branches: [main]	a workflow trigger key
 workflow_dispatch:	a workflow trigger key
 permissions:	a workflow key
 fetch-depth: 0	a checkout option
-docker compose -f docker/local/docker-compose.yaml build \	the documented build command of the contributor container
---build-arg INSTALL_CLAUDE_CLI=true --build-arg INSTALL_CODEX_CLI=true	the documented build arguments of the contributor container
 # DeepWorkPlan Vim	the product title; the README is rewritten later on this branch
 charset = utf-8	a standard EditorConfig directive
 end_of_line = lf	a standard EditorConfig directive

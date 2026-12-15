@@ -65,9 +65,10 @@ if vim.fn.executable("git") == 1 then
 	vim.fn.delete(dir .. "/.git", "rf")
 	vim.fn.system({ "git", "init", "-q", dir })
 end
-for _, case in ipairs({ { "rg", tracked, "rg", "fd" }, { "fd", tracked, "fd" }, { "walk", with_ignored } }) do
+local fd = vim.fn.executable("fd") == 1 and "fd" or "fdfind" -- its name in Debian
+for _, case in ipairs({ { "rg", tracked, "rg", fd }, { "fd", tracked, fd }, { "walk", with_ignored } }) do
 	local name, want = case[1], case[2]
-	if name == "walk" or vim.fn.executable(name) == 1 then
+	if name == "walk" or vim.fn.executable(case[3]) == 1 then
 		local child = editor(path_with(case[3], case[4]))
 		h.eq(child.lua("return require('dwpvim.find').source(vim.fn.getcwd()).name"), name, "the source chosen")
 		child.type("<Space>ff")

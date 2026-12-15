@@ -20,7 +20,7 @@ cd "$(dirname "$0")/../.." || exit 1
 . tests/installer/snapshot.sh
 DOCKER="${DOCKER:-docker}"
 NVIM="${DWP_VIM_TEST_NVIM:-0.12.5}"
-IMAGE="${DWP_VIM_TEST_IMAGE:-debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f}"
+IMAGE="${DWP_VIM_TEST_IMAGE:-debian:trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0}"
 
 command -v "$DOCKER" >/dev/null 2>&1 || { echo "container.sh: $DOCKER not found" >&2; exit 2; }
 RELEASE_REF="$(sed -n 's/^RELEASE_REF="\(.*\)"$/\1/p' install.sh)"

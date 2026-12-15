@@ -8,15 +8,13 @@ review severities.
 
 ## Secrets
 
-- **Committed `.env.example` files carry placeholders only**
-  (`docker/local/.env.example`, `docker/local/dwpvim/.env.example`). Real
-  `.env` files are gitignored and created **0600** from the examples by
+- **The committed `docker/local/.env.example` carries placeholders only.** The
+  real `.env` is gitignored and created **0600** from it by
   `ensure_env_from_examples` in `dev.sh` — never loosen that umask.
 - No API keys, tokens, or private hostnames in any tracked file, ever
   (explicit `AGENTS.md` rule).
-- Coding-CLI auth inside the container lives on persistence volumes
-  (`~/.claude_data` etc.) managed by `entrypoint.sh`; it never enters the
-  image or the repo.
+- Coding-CLI auth inside the container lives in the volume `~/.persist`, set up
+  by `entrypoint.sh`; it never enters the image or the repo.
 
 ## Public hygiene
 
@@ -34,10 +32,16 @@ a non-secret name; a real secret is rotated first, then removed.
 
 - Host `~/.ssh` is mounted into the dev container **read-only** at
   `/home/dev/.ssh_host` (`docker/local/docker-compose.yaml`).
-- Herdr SSH publishes on **loopback only**: `127.0.0.1:${HERDR_SSH_HOST_PORT:-22035}:22`.
-- **Never** bake SSH host **private** keys into the image (hard rule).
-- Trust host keys (ED25519) before `herdr agent list`; peers are read from
-  the user's own `config.d` files by `dev.sh`.
+- Herdr SSH publishes on **loopback only**:
+  `127.0.0.1:${HERDR_SSH_HOST_PORT:-22035}:2222`. The server runs as `dev`, takes
+  public keys only (the `*.pub` of the mounted folder) and forwards no agent.
+- **Never** bake SSH host **private** keys into the image (hard rule): the
+  Dockerfile drops the ones of the package in the same layer, and the
+  entrypoint makes one in the volume. `tests/container/run.sh` checks both.
+- The container runs without root, without capabilities and with
+  `no-new-privileges`.
+- Trust host keys (ED25519) before `herdr agent list`. Of the host's SSH
+  configuration only the optional `config.d/herdr-peers` is read.
 
 ## Installer safety
 
@@ -161,17 +165,13 @@ a non-secret name; a real secret is rotated first, then removed.
 
 ## Supply chain (contributor image)
 
-- Every tool in `docker/local/dwpvim/Dockerfile` is pinned by version and
-  every downloaded release artifact is verified with `sha256sum -c` before
-  install;
-  the base image is pinned by digest. Vendor install scripts are never
-  piped to a shell. The documented exceptions: Cursor and Grok publish no
-  checksums (values recorded on first use); Debian packages follow the
-  pinned release; npm CLIs pin the top-level package, so
-  Pi's and Cline's transitive dependencies resolve at build time; Cursor
-  and OpenCode can self-update at runtime. The table, the exceptions and
-  the bump procedure live in
-  [`docker/local/README.md`](../docker/local/README.md#pinned-tools).
+- Neovim, Herdr and Node.js are pinned by version in
+  `docker/local/dwpvim/Dockerfile` and checked with `sha256sum -c` before they
+  are installed; the base image is pinned by digest. Vendor install scripts are
+  never piped to a shell. Two exceptions: Debian packages follow the pinned
+  release, and the opt-in coding CLIs are npm packages pinned at the top level,
+  whose dependencies resolve (and whose install scripts run) at build time. The
+  bump procedure: [`docker/README.md`](../docker/README.md#pinned-tools).
 - Contributor tooling carries no organization-specific paths: the only
   host SSH include is the neutral, optional `herdr-peers`.
 

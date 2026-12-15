@@ -1,0 +1,32 @@
+# The contributor container. `bash dev.sh` is the launcher; see
+# docker/README.md. Values come from docker/local/.env (.env.example).
+name: deepworkplan-vim
+
+services:
+  dwpvim:
+    image: ${DWP_DEV_IMAGE:-deepworkplan-vim-dev}
+    build:
+      context: ./dwpvim
+      # From .env or the environment; one that is not set keeps the default of
+      # the Dockerfile, which is false.
+      args: [INSTALL_CLAUDE_CLI, INSTALL_CODEX_CLI, INSTALL_OPENCODE_CLI, INSTALL_PI_CLI]
+    init: true
+    volumes:
+      # This checkout is the configuration of the editor.
+      - type: bind
+        source: ../..
+        target: /workspace
+      # The logins of the coding CLIs and the SSH host key.
+      - persist:/home/dev/.persist
+      # The SSH folder of the host, read-only.
+      - ${DWP_SSH_DIR:-~/.ssh}:/home/dev/.ssh_host:ro
+    ports:
+      # Herdr over SSH, for this machine only.
+      - "127.0.0.1:${HERDR_SSH_HOST_PORT:-22035}:2222"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  persist:

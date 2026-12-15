@@ -31,26 +31,18 @@ another destination).
 ## Contributor container
 
 ```bash
-cp docker/local/dwpvim/.env.example docker/local/dwpvim/.env   # placeholders only
-bash dev.sh build      # build image (cache on)
-bash dev.sh up         # start compose service (detached)
-bash dev.sh shell      # shell as dev in /workspace (== ~/.config/nvim)
-bash dev.sh down       # stop
-bash dev.sh rebuild    # rebuild image and recreate
+bash dev.sh up         # start it; builds the image the first time
+bash dev.sh shell      # a shell as dev in /workspace (== ~/.config/nvim)
+bash dev.sh down       # stop it
+bash dev.sh build      # the image alone, with the cache
+bash dev.sh rebuild    # without the cache, and a new container
+bash tests/container/run.sh        # its test; needs Docker and network
+bash tests/container/run.sh mesh   # the mesh commands alone; no Docker
 ```
 
-Selective coding CLIs (all default **false**):
-
-```bash
-docker compose -f docker/local/docker-compose.yaml build \
-  --build-arg INSTALL_CLAUDE_CLI=true --build-arg INSTALL_CODEX_CLI=true
-```
-
-(Build args: `INSTALL_CLAUDE_CLI` `INSTALL_CURSOR_CLI` `INSTALL_CODEX_CLI`
-`INSTALL_PI_CLI` `INSTALL_OPENCODE_CLI` `INSTALL_CLINE_CLI` `INSTALL_GROK_CLI`.)
-
-Herdr SSH publishes at `127.0.0.1:22035` (override `HERDR_SSH_HOST_PORT`).
-VS Code / Cursor: copy `.devcontainer_example/` → `.devcontainer/`.
+Coding CLIs, the SSH port, the volume and the mesh rules:
+[`docker/README.md`](../docker/README.md). VS Code / Cursor: copy
+`.devcontainer_example/` → `.devcontainer/`.
 
 ## Mesh
 
