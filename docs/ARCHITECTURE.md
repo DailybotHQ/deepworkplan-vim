@@ -92,7 +92,7 @@ Git (`lua/dwpvim/git/`):
 - `signs`: the changed lines of a buffer against the index through `vim.text.diff`, the signs, and the jumps between hunks.
 - `review`: the review panel: the groups, the list, its keys, and the stage, unstage and discard of one file.
 - `diff`: the two diff windows and their highlights, computed with `vim.text.diff`.
-- `hunks`: the hunk that covers a line, staged or discarded with the patch from git.
+- `hunks`: the one change that covers a line, staged or discarded with the patch that `git diff` printed, through `git apply`; `parse()` and `at()` are pure.
 - `commit`: the commit buffer and the amend.
 - `log`: the commit log through the picker.
 - `blame`: the blame of the current line in a floating window.

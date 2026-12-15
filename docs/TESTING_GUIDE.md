@@ -103,6 +103,9 @@ ignore the git settings of the person who runs them.
 `tests/smoke/git_review.lua`. A change of the dock in `layout.lua` runs
 `explorer` and `git_review`.
 
+`lua/dwpvim/git/hunks.lua` ⇄ `tests/smoke/git_hunks.lua`, with `git_review`
+when the diff windows change.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

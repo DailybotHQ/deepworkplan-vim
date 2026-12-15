@@ -74,6 +74,8 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `[c` | Jump to the previous hunk | git.signs |
 | n | `SPC g s` | Open the review panel | git.review |
 | n | `SPC g d` | Open the review panel on the first changed file | git.review |
+| n | `SPC g h s` | Stage the hunk under the cursor | git.hunks |
+| n | `SPC g h r` | Discard the hunk under the cursor (asks first) | git.hunks |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -93,8 +95,6 @@ live table, it is not registered.
 | n | `SPC g C` | Amend the last commit | git.commit |
 | n | `SPC g l` | Browse the commit log | git.log |
 | n | `SPC g b` | Show the blame of the current line | git.blame |
-| n | `SPC g h s` | Stage the hunk under the cursor | git.hunks |
-| n | `SPC g h r` | Discard the hunk under the cursor (asks first) | git.hunks |
 | n | `SPC g f` | Pull, fast-forward only | git.remote |
 | n | `SPC g P` | Push the current branch | git.remote |
 
@@ -164,11 +164,25 @@ Buffer-local, inside the review list:
 
 - `Enter` shows the diff of the file under the cursor.
 - `s` stages the file, `u` unstages it, `d` discards it after a Discard or
-  Keep confirmation.
-  A staged file is unstaged first. A file with unsaved changes, a conflict
+  Keep confirmation. A staged file is unstaged first. A file with unsaved changes, a conflict
   and a repository inside this one are left alone, with a message.
 - `R` refreshes the panel; `q` closes it. The panel also follows what changes
   outside the editor.
 
 Inside a review diff window, `q` closes the two diff windows and returns to
-the list, and `SPC g h s` and `SPC g h r` act on the hunk under the cursor.
+the list, and `SPC g h s` and `SPC g h r` act on the hunk under the cursor, on
+either side.
+
+## Hunks
+
+`SPC g h s` and `SPC g h r` act on the one change under the cursor, in the file
+or in its review diff. The sign of a deletion is on the line above it. The
+patch is the one of git, and it applies whole or not at all:
+
+- Two changes with less than three unchanged lines between them are one hunk
+  for git; the editor says so and changes nothing.
+- In the diff of a staged file `SPC g h s` takes the hunk out of the index
+  again; a staged hunk is not discarded.
+- A new file is staged whole. It is discarded in the review panel only.
+- A file with unsaved changes, or changed on disk since it was read, is left
+  alone with a message.

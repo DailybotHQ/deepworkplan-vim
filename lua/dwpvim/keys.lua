@@ -82,6 +82,11 @@ keys.rows = {
 		mode = "n", keys = "<Space>gd", desc = "Open the review panel on the first changed file",
 		callback = on("git.review", "open", true),
 	},
+	{ mode = "n", keys = "<Space>ghs", desc = "Stage the hunk under the cursor", callback = on("git.hunks", "stage") },
+	{
+		mode = "n", keys = "<Space>ghr", desc = "Discard the hunk under the cursor (asks first)",
+		callback = on("git.hunks", "discard"),
+	},
 	{ mode = "n", keys = "]c", desc = "Jump to the next hunk", callback = on("git.signs", "jump", 1) },
 	{ mode = "n", keys = "[c", desc = "Jump to the previous hunk", callback = on("git.signs", "jump", -1) },
 	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },

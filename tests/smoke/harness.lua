@@ -111,7 +111,7 @@ function harness.repository(files)
 	end
 	local repository = { dir = vim.uv.fs_realpath(harness.scratch()) }
 	function repository.git(...)
-		local result = vim.system({ "git", ... }, { cwd = repository.dir, text = true }):wait()
+		local result = vim.system({ "git", ... }, { cwd = repository.dir }):wait()
 		harness.check(result.code == 0, "git %s: %s", table.concat({ ... }, " "), result.stderr)
 		return result.stdout
 	end
