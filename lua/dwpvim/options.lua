@@ -37,8 +37,11 @@ local values = {
 	signcolumn = "yes"
 }
 
--- Set every value.
+-- Set every value. The explorer takes the place of netrw, which would open a
+-- listing of its own for a folder.
 local function apply()
+	vim.g.loaded_netrw = 1
+	vim.g.loaded_netrwPlugin = 1
 	for name, value in pairs(values) do
 		vim.o[name] = value
 	end

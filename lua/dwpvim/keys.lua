@@ -32,6 +32,7 @@ end
 keys.rows = {
 	{ mode = "n", keys = "<Space>hh", desc = "Help: open the mapping index", callback = open_index },
 	{ mode = "n", keys = "<Space>?", desc = "Help: open the mapping index", callback = open_index },
+	{ mode = "n", keys = "<Space>e", desc = "Toggle the file explorer", callback = on("explorer", "toggle") },
 	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },
 }
 

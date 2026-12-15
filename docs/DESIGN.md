@@ -35,7 +35,7 @@ rendered as idle or done.
 - **Explorer.** The scratch buffer `dwpvim://explorer`: the root path on the
   first row, then the tree, indented two cells per level, with `+` for a
   collapsed folder and `-` for an expanded one, a one-cell git mark and the
-  name. The explorer draws ASCII only, so no font is needed and the screen
+  name; a link ends in `@`. The explorer draws ASCII only, so no font is needed and the screen
   grid can be tested exactly.
 - **Edit area.** Every window that is neither the dock nor a float. Files
   open in the edit window: the window that was current before the explorer

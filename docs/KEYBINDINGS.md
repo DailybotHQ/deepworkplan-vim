@@ -22,6 +22,7 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 |---|---|---|---|
 | n | `SPC h h` | Help: open the mapping index | keys |
 | n | `SPC ?` | Help: open the mapping index | keys |
+| n | `SPC e` | Toggle the file explorer | explorer |
 | n | `SPC T t` | Toggle the theme variant | theme |
 
 **Status.** Every row above is a live global mapping with exactly this
@@ -38,7 +39,6 @@ live table, it is not registered.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `SPC e` | Toggle the file explorer | explorer |
 | n | `SPC f f` | Find a file by name | find |
 | n | `<C-p>` | Find a file by name | find |
 | n | `SPC f o` | Open a recent file | recent |
@@ -111,13 +111,16 @@ Buffer-local, inside the explorer window:
 
 - `j` and `k` move down and up; `gg` and `G` jump to the first and the last
   row.
-- `h` collapses a folder; `l` expands a folder or opens a file.
-- `Enter` opens the file under the cursor in the edit window.
+- `h` collapses a folder, or the folder that holds the row; `l` expands a folder or opens a file.
+- `Enter` opens the file under the cursor in the edit window and toggles a
+  folder; a click does the same.
 - `.` roots the tree at the working directory; `R` refreshes it.
-- `a` creates a file, `A` creates a folder, `r` renames, `d` deletes after a
-  confirmation.
+- `a` creates a file, `A` creates a folder, in the folder under the cursor or
+  the one that holds the row; a name with slashes creates the folders on the
+  way. `r` renames, `d` deletes after a confirmation.
 - `x` cuts, `c` copies, `p` pastes; a paste over an existing name asks first.
-  `y` yanks the path.
+  `y` yanks the path. An open buffer follows its file when it is renamed or
+  moved.
 - `<` and `>` change the width by two columns, never below 20 or above 120.
 - `H` toggles the dotfiles; `?` shows these keys; `q` closes the explorer.
 

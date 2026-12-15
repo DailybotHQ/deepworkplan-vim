@@ -118,7 +118,8 @@ local children = {}
 --- The child has: lua(code, ...) runs Lua in it and returns the value;
 --- keys(text) types keys in the notation of mappings and waits for them;
 --- wait(code, ms) waits until the Lua expression is true; screen() the rows
---- of the grid; messages(); stop().
+--- of the grid; messages(); exits(code) whether Neovim quits after that Lua;
+--- stop().
 function harness.child(given)
 	local opts = given or {}
 	local child = { cwd = opts.cwd or harness.scratch() }
@@ -159,6 +160,10 @@ function harness.child(given)
 	end
 	function child.messages()
 		return child.lua('return vim.api.nvim_exec2("messages", { output = true }).output')
+	end
+	function child.exits(code)
+		vim.rpcnotify(job, "nvim_exec_lua", code, {})
+		return vim.fn.jobwait({ job }, 3000)[1] >= 0
 	end
 	function child.stop()
 		vim.fn.jobstop(job)

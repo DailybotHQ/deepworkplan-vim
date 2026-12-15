@@ -28,6 +28,12 @@ What exists now. One line on what each module owns.
 | `dwpvim/keys` | The mapping table `rows`, registered by `register()`; `registered()`, the live mappings of the editor; `index()`, the mapping index that `SPC h h` and `SPC ?` open. |
 | `dwpvim/palette` | Every color of the editor, by semantic role, for both themes, with its fallback on 16 colors. |
 | `dwpvim/theme` | The highlight groups by role; `setup({ variant })`, `toggle()`, `colors()`; `:DwpTheme`; the theme follows `background`. `colors/dwp.lua` and `colors/dwp-light.lua` make both reachable through `:colorscheme`. |
+| `dwpvim/explorer` | The explorer: `open()`, `close()`, `toggle()`, `is_open()`, `reveal(path)`, `refresh()`, `set_mark_provider(fn)`, `start()`; its events and its keys. |
+| `dwpvim/explorer/model` | The tree: asynchronous listings, one cache and one watcher per open folder, the ignore rule; no window. |
+| `dwpvim/explorer/view` | The dock window and its buffer, drawn from the rows of the tree. |
+| `dwpvim/explorer/actions` | Create, rename, delete, cut, copy, paste and yank, with their confirmations. |
+| `dwpvim/confirm` | The confirmation pattern: the safe choice first, anything but the destructive choice is safe. |
+| `dwpvim/float` | One float for text that is read and closed. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

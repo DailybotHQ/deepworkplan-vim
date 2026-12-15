@@ -24,6 +24,7 @@ h.eq(
 )
 h.eq(text({ active = false, mode = "NORMAL", path = "a.lua" }), " a.lua | %l:%c  %P ", "an inactive line has no mode")
 h.eq(text({ active = true, path = "a", errors = 0, warnings = 0 }), " a | %l:%c  %P ", "zero diagnostics are not drawn")
+h.eq(text({ active = true, path = "explorer", surface = true }), " explorer |  ", "a surface of ours has no position")
 h.check(statusline.render({ active = true, path = "100%.md" }):find("100%%.md", 1, true) ~= nil, "a % is not escaped")
 h.check(statusline.render({ active = true, branch = "x" }):find("%#Directory#x", 1, true) ~= nil, "the branch group")
 h.check(statusline.render({ active = false, branch = "x" }):find("Directory", 1, true) == nil, "an inactive branch is painted")
@@ -93,7 +94,7 @@ local cells = child.lua([[
 				return vim.api.nvim__inspect_cell(1, row - 1, column - 1)[2].background
 			end
 			local want = vim.api.nvim_get_hl(0, { name = "StatusLine" }).bg
-			return { background(at), background(1), want }
+			return { background(at), background(at - 1), want }
 		end
 	end
 ]])

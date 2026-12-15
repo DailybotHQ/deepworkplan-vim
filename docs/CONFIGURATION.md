@@ -54,6 +54,12 @@ Nothing in a configuration file can stop the editor from starting.
 | `git.signs` | `true` or `false` | `true` | the change signs in modified buffers; the explorer marks and the review panel stay |
 | `terminal.shell` | a string | empty | the shell of the terminal; empty means `$SHELL` |
 
+Whatever `explorer.auto_open` says, the explorer does not open by itself for a
+commit message, a rebase list or a manual page, in diff mode (`nvim -d`), or
+when fewer than 20 columns would remain beside it. Started with no file, the
+focus is in the explorer; started with a file, it is in the file. Started with
+a folder (`nvim src`), that folder becomes the working directory.
+
 The registry of servers (`lua/dwpvim/lsp/servers.lua`) names `lua_ls`,
 `ts_ls`, `jsonls`, `yamlls`, `taplo`, `marksman`, `dockerls`,
 `rust_analyzer` and `jedi_language_server`. A listed server starts only for

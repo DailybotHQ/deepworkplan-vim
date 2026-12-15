@@ -32,3 +32,6 @@ end
 lazy("VimEnter", "Start the tab line", true, function()
 	require("dwpvim.tabline").start()
 end)
+lazy("VimEnter", "Open the explorer", true, function()
+	require("dwpvim.explorer").start()
+end)

@@ -71,6 +71,10 @@ document and the theme together, and every role keeps its contrast.
 names: the render over given facts, the live grid, and a spy that fails when a
 redraw starts a process or reads a file.
 
+`lua/dwpvim/explorer/`, `lua/dwpvim/confirm.lua`, `lua/dwpvim/float.lua` ⇄
+`tests/smoke/explorer.lua`: each file operation is checked on disk with the
+confirmation answered both ways; a new operation ships with both answers.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

@@ -27,3 +27,8 @@ __pycache__/	a standard ignore pattern
 .devcontainer/	a standard ignore pattern
 callback = function()	the callback field of an autocommand, as the Neovim API names it
 group = group,	the group field of an autocommand, as the Neovim API names it
+if not ok then	a Lua statement: the standard check of a failed call
+return nil, err	a Lua statement: the standard way to hand an error on
+return false	a Lua statement
+while true do	a Lua statement
+local buf = vim.api.nvim_create_buf(false, true)	the one Neovim call that makes a scratch buffer

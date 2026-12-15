@@ -56,6 +56,8 @@ Core:
 Surfaces:
 
 - `start`: the start page.
+- `float`: the floating window for text that is read and closed (the keys of the explorer, a report).
+- `confirm`: the confirmation pattern, the one way a destructive action asks.
 - `palette`: the semantic roles as values, for the dark and the light theme.
 - `theme`: `setup({ variant })`, which applies the palette to every group of [DESIGN.md](DESIGN.md); `:DwpTheme`.
 - `statusline`: `render()` over a state table, and `set()`, through which other modules cache their facts in.
@@ -74,7 +76,7 @@ Surfaces:
 Explorer (`lua/dwpvim/explorer/`):
 
 - `init`: the public API: `open`, `close`, `toggle`, `is_open`, `reveal`, `set_mark_provider`; the events for follow, re-root and refresh.
-- `model`: the tree: lazy asynchronous listing (a coroutine over `vim.fs.dir`), the cache per folder, the ignore rule.
+- `model`: the tree: lazy asynchronous listing (`vim.uv.fs_scandir` with a callback, so no folder is read on the main loop), the cache and the watcher per open folder, the ignore rule.
 - `view`: the dock window and its scratch buffer: the rows from the model, the marks, the keys of the explorer.
 - `actions`: the file operations and their confirmations.
 

@@ -23,7 +23,7 @@ local function escape(text)
 end
 
 --- The text of a status line. `view` holds active, mode, branch, path,
---- modified, readonly, errors, warnings and search; what is missing is not
+--- surface (one of our own windows: it has no position), modified, readonly, errors, warnings and search; what is missing is not
 --- drawn. Line, column and position are items of Neovim.
 ---@param view table
 ---@return string
@@ -56,8 +56,10 @@ function statusline.render(view)
 	if view.search then
 		right[#right + 1] = ("%d/%d"):format(view.search[1], view.search[2])
 	end
-	right[#right + 1] = "%l:%c"
-	right[#right + 1] = "%P"
+	if not view.surface then
+		right[#right + 1] = "%l:%c"
+		right[#right + 1] = "%P"
+	end
 	return base .. " " .. table.concat(left, "  ") .. " %=" .. " " .. table.concat(right, "  ") .. " "
 end
 
@@ -91,6 +93,7 @@ function statusline.line()
 		mode = modes[vim.api.nvim_get_mode().mode:sub(1, 1)],
 		branch = not scratch and state.branch or nil,
 		path = label(buf),
+		surface = vim.startswith(vim.api.nvim_buf_get_name(buf), "dwpvim://"),
 		modified = options.modified and not scratch,
 		readonly = options.readonly or (not options.modifiable and not scratch),
 		errors = counts[1],
