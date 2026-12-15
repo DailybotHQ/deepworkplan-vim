@@ -51,14 +51,14 @@ Everything lives under `lua/dwpvim/`. One line on what each module owns.
 Core:
 
 - `init`: the boot chain above and the table of lazy events.
-- `config`: the defaults, the schema, the two JSON files and the merge; `:DwpConfig` with `edit` and `reload`.
+- `config`: the defaults, the schema, the two JSON files and the merge, with the source of each value and the warnings; `:DwpConfig` with `edit` and `reload`. A reload calls `configure()` of every loaded module that has one.
 - `options`: the Neovim options v2 sets: the sane defaults and the performance flags that measured as wins.
 - `keys`: the mapping table and its registration; `index()`, the live mappings through the picker.
 - `health`: `:checkhealth dwpvim`: runtime paths, the tools `git`, `rg` and `fd`, the configuration in effect, the missing servers.
 
 Surfaces:
 
-- `start`: the start page.
+- `start`: the start page, with its chords from the mapping table.
 - `scratch`: the one way to make, fill and paint a scratch buffer, and to shorten a text to its window.
 - `float`: the floating window for text that is read and closed (the keys of the explorer, a report).
 - `confirm`: the confirmation pattern, the one way a destructive action asks.

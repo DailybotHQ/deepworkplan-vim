@@ -10,7 +10,9 @@ end
 
 local dir = vim.uv.fs_realpath(h.scratch())
 vim.fn.writefile({ "a" }, dir .. "/a.txt")
-local child = h.child({ cwd = dir, args = { "a.txt" }, project = { terminal = { shell = "/bin/sh" } } })
+local child = h.child({ cwd = dir, args = { "a.txt" }, project = { terminal = { shell = "/no/such" } } })
+h.eq(child.lua('return require("dwpvim.config").get("terminal.shell")'), "", "a shell that a project file names")
+child.lua('require("dwpvim.config").values.terminal.shell = "/bin/sh"')
 child.lua("_G.notes = {} vim.notify = function(message) notes[#notes + 1] = message end")
 local function facts()
 	return child.lua([[

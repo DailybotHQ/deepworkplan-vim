@@ -127,6 +127,23 @@ function lsp.diagnostics()
 	})
 end
 
+--- The values of a reloaded configuration: the servers that left the setting
+--- stop, the ones that joined it start for the open files.
+function lsp.configure()
+	lsp.diagnostics()
+	local listed = config.get("lsp.servers")
+	for name in pairs(servers) do
+		if vim.lsp.is_enabled(name) and not vim.tbl_contains(listed, name) then
+			vim.lsp.enable(name, false)
+		end
+	end
+	for _, info in ipairs(vim.fn.getbufinfo({ bufloaded = 1 })) do
+		if vim.bo[info.bufnr].buftype == "" then
+			lsp.enable(vim.bo[info.bufnr].filetype)
+		end
+	end
+end
+
 --- The lines of :DwpLsp.
 ---@return string[]
 function lsp.report()

@@ -56,7 +56,27 @@ lazy({ "BufEnter", "BufWritePost" }, "Remember a recent file", false, function(e
 	end)
 end)
 
+lazy("VimEnter", "Draw the start page", true, function()
+	if vim.fn.argc() == 0 then
+		require("dwpvim.start").open()
+	end
+end)
+if #config.warnings > 0 then
+	lazy("VimEnter", "Say what is wrong in the configuration", true, vim.schedule_wrap(config.warn))
+end
+
 -- The commands that belong to a feature; each loads it when it runs.
 vim.api.nvim_create_user_command("DwpLsp", function()
 	require("dwpvim.lsp").show()
 end, { desc = "Show the language servers and how to install the missing ones" })
+local config_actions = { "edit", "reload" }
+vim.api.nvim_create_user_command("DwpConfig", function(command)
+	config.command(command.args)
+end, {
+	desc = "Show, edit or reload the configuration", nargs = "?",
+	complete = function(lead)
+		return vim.tbl_filter(function(action)
+			return vim.startswith(action, lead)
+		end, config_actions)
+	end,
+})

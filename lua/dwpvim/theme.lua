@@ -268,6 +268,11 @@ function theme.colors()
 	return palette[theme.variant or "dark"]
 end
 
+--- The value of a reloaded configuration.
+function theme.configure()
+	theme.setup({ variant = require("dwpvim.config").get("theme.variant") })
+end
+
 --- :DwpTheme, and the theme follows 'background' when something else sets it.
 function theme.register()
 	local choices = { "dark", "light", "toggle" }

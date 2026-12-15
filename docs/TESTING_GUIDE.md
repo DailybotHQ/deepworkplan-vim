@@ -109,6 +109,13 @@ when the diff windows change.
 `lua/dwpvim/git/{commit,log,blame,remote}.lua` ⇄ `tests/smoke/git_history.lua`.
 Its remote is a repository in a scratch directory: no smoke reaches a network.
 
+`lua/dwpvim/config.lua`, the root `dwpvim.json` and `docs/CONFIGURATION.md` ⇄
+`tests/smoke/config.lua`, which also proves that the sample, the example of the
+document and its table of keys agree with the schema. A new key changes all of
+them.
+
+`lua/dwpvim/start.lua` ⇄ `tests/smoke/start.lua`.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

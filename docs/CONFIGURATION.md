@@ -14,7 +14,9 @@ layer wins.
    none exists. What is set here applies to every project.
 3. **`.dwpvim.json` in the project.** The project is the working directory
    Neovim was started in. What is set here applies to that project only;
-   commit the file to share it.
+   commit the file to share it. A project file comes with the repository, so
+   it cannot name a program to run: `terminal.shell` is ignored there, with a
+   warning.
 
 A file that does not exist is not an error. Tables merge key by key at every
 depth. A list, a string, a number or a boolean replaces the value above it as
@@ -26,13 +28,15 @@ without a warning (JSON has no comments).
 Nothing in a configuration file can stop the editor from starting.
 
 - **An invalid value** (a wrong type, or a value outside the allowed ones)
-  falls back to the default, with one warning that names the file, the key
-  and the value.
-- **An unknown key** is warned and ignored.
+  is ignored: the value of the layer below stays, which is the default when
+  no other file sets it. The warning names the file, the key, the value and
+  what the key takes.
+- **An unknown key** is warned and ignored. So is an unknown name in
+  `lsp.servers`; the other names of the list count.
 - **A malformed file** (not valid JSON) is warned and skipped; the layers
   below and above it still apply.
-- A warning is one line through `vim.notify`, once per file, per start or
-  reload.
+- A warning is one line through `vim.notify` with everything that is wrong in
+  a file, once per start or reload.
 
 ## Schema and defaults
 
@@ -52,7 +56,7 @@ Nothing in a configuration file can stop the editor from starting.
 | `lsp.diagnostics.virtual_text` | `true` or `false` | `true` | the diagnostic text after the line |
 | `lsp.diagnostics.underline` | `true` or `false` | `true` | the underline of a diagnostic range |
 | `git.signs` | `true` or `false` | `true` | the change signs in modified buffers; the explorer marks and the review panel stay |
-| `terminal.shell` | a string | empty | the shell of the terminal; empty means `$SHELL` |
+| `terminal.shell` | a string | empty | the shell of the terminal; empty means `$SHELL`; not from a project file |
 
 Whatever `explorer.auto_open` says, the explorer does not open by itself for a
 commit message, a rebase list or a manual page, in diff mode (`nvim -d`), or
@@ -81,8 +85,8 @@ An entry with one of these names is never listed, at any depth, whatever
 ## Commands
 
 - `:DwpConfig` shows every effective value with its source (`default`,
-  `editor` or `project`, with its path when a file gave the value), then the
-  warnings of the last load, in a window that `q` closes.
+  `editor` or `project`), then the path of each file and the warnings of the
+  last load, in a window that `q` closes.
 - `:DwpConfig edit` opens `dwpvim.json` of the editor directory, as a new
   file when it does not exist yet.
 - `:DwpConfig reload` reads and validates the files again without a restart.

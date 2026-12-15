@@ -116,6 +116,7 @@ h.check(child.wait('vim.api.nvim_get_mode().mode == "n"'), "insert mode stays af
 
 -- The cursor of the window behind stays where it was.
 child.lua([[
+	vim.cmd("enew")
 	vim.api.nvim_buf_set_lines(0, 0, -1, false, { "some words here" })
 	vim.api.nvim_win_set_cursor(0, { 1, 5 })
 ]])

@@ -82,7 +82,8 @@ rendered as idle or done.
   the message, the files and the patch; `q` closes it.
 - **Start page.** The scratch buffer `dwpvim://start`, text only, in the
   edit window when Neovim opens with no file: the product name, the most
-  useful chords (each with its description), and the working directory.
+  useful chords (each with its description), and the working directory. It
+  goes when a file opens; `i`, `a` and `o` start an empty buffer in its place.
 - **Status line.** One line per window, in this order: mode, branch,
   relative path, the modified `+` and read-only `-` flags, the diagnostics
   (`E` and `W` counts), the search count, line and column, the position in

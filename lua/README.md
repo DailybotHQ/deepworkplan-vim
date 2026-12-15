@@ -24,7 +24,7 @@ What exists now. One line on what each module owns.
 |---|---|
 | `dwpvim/init` | The boot chain above. |
 | `dwpvim/options` | The Neovim options the editor sets, each with its reason; `apply()`. |
-| `dwpvim/config` | The defaults of [docs/CONFIGURATION.md](../docs/CONFIGURATION.md), the two JSON files and their merge; `load()`, `get("explorer.width")`, `all()`, and the `files` and `project` of the last load. |
+| `dwpvim/config` | The defaults of [docs/CONFIGURATION.md](../docs/CONFIGURATION.md), the two JSON files and their merge; `load()`, `reload()`, `get("explorer.width")`, `all()`, `report()`; the `files`, `sources`, `warnings` and `project` of the last load. A module that keeps something of a value has a `configure()`, which a reload calls. |
 | `dwpvim/keys` | The mapping table `rows`, registered by `register()`; `registered()`, the live mappings of the editor; `index()`, the same through the picker. |
 | `dwpvim/palette` | Every color of the editor, by semantic role, for both themes, with its fallback on 16 colors. |
 | `dwpvim/theme` | The highlight groups by role; `setup({ variant })`, `toggle()`, `colors()`; `:DwpTheme`; the theme follows `background`. `colors/dwp.lua` and `colors/dwp-light.lua` make both reachable through `:colorscheme`. |
@@ -55,6 +55,7 @@ What exists now. One line on what each module owns.
 | `dwpvim/git/log` | `open()`, `show(root, id, how)`. |
 | `dwpvim/git/blame` | `show()`, `parse(text)`. |
 | `dwpvim/git/remote` | `pull()`, `push()`; `run`, replaceable by a test. |
+| `dwpvim/start` | `open()`, the start page. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

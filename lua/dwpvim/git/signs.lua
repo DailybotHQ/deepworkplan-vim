@@ -178,4 +178,6 @@ function signs.jump(step)
 	vim.cmd("normal! zv")
 end
 
+signs.configure = signs.update_visible
+
 return signs
