@@ -52,9 +52,18 @@ rendered as idle or done.
 - **Picker.** One floating window, centered: 80 % of the width and 60 % of
   the height of the editor, at most 120 columns and 30 rows. Its first row
   is the prompt, where the cursor stays; the rows below are the results, the
-  current one highlighted, at most `picker.max_results` of them. With the
-  preview on, a second float of the same height sits to the right and shows
-  the candidate through the preview callback.
+  current one highlighted and marked with `>`, at most `picker.max_results` of
+  them; the right end of the first row counts the matches. With the preview
+  on, the two floats share up to 90 % of the width (180 columns at most): the
+  second, of the same height, sits to the right and shows the candidate
+  through the preview callback. Under 90 columns there is no preview. A list
+  without rows says why: `Searching`, `Nothing to choose from` or `No match`.
+
+  A query is one or more words; each must match, in any order, its characters
+  in sequence. A match is better when its characters are consecutive, start
+  words, or are in the file name, best at its start; between equals the
+  shorter text wins, then the alphabet. A capital letter makes its word
+  respect the case.
 - **Commit buffer.** A plain buffer in the edit window: the message area on
   top, a separator, and the staged files as comment lines below. Writing and
   closing it commits; an empty message aborts and removes the file.

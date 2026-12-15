@@ -56,6 +56,7 @@ Core:
 Surfaces:
 
 - `start`: the start page.
+- `scratch`: the one way to make and fill a scratch buffer.
 - `float`: the floating window for text that is read and closed (the keys of the explorer, a report).
 - `confirm`: the confirmation pattern, the one way a destructive action asks.
 - `palette`: the semantic roles as values, for the dark and the light theme.
@@ -63,7 +64,7 @@ Surfaces:
 - `statusline`: `render()` over a state table, and `set()`, through which other modules cache their facts in.
 - `tabline`: the buffer tab line.
 - `layout`: which window is the dock, a float or part of the edit area; `edit_window()`, where files open.
-- `picker`: `pick({ items, prompt, preview, on_choice, format })`: the scoring, the floating window and its keys.
+- `picker`: `pick({ items, prompt, preview, on_choice, format, quickfix })`: the scoring (`rank()`, pure), the floating window and its keys; items may arrive later.
 - `find`: the sources over the picker: files (one search tool per repository: `rg`, `fd`, or a `vim.fs` walk), the live grep, the buffers, the help tags.
 - `recent`: the ordered, deduplicated store of recent files under the state directory.
 - `buffers`: switch, close, close the others, the alternate file, previous and next; the empty-buffer helper.

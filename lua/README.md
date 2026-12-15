@@ -34,6 +34,8 @@ What exists now. One line on what each module owns.
 | `dwpvim/explorer/actions` | Create, rename, delete, cut, copy, paste and yank, with their confirmations. |
 | `dwpvim/confirm` | The confirmation pattern: the safe choice first, anything but the destructive choice is safe. |
 | `dwpvim/float` | One float for text that is read and closed. |
+| `dwpvim/picker` | `pick(opts)`: prompt, ranked list, preview; `rank(query, texts, limit)`, the pure ranking. |
+| `dwpvim/scratch` | `new(opts)` and `write(buf, lines)`: every scratch buffer is made and filled here. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

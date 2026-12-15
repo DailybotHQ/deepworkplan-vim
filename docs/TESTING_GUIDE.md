@@ -75,6 +75,10 @@ redraw starts a process or reads a file.
 `tests/smoke/explorer.lua`: each file operation is checked on disk with the
 confirmation answered both ways; a new operation ships with both answers.
 
+`lua/dwpvim/picker.lua` ⇄ `tests/smoke/picker.lua`: a change of the score adds
+the case that motivated it. Time it by hand on 20,000 candidates; no smoke
+asserts a time.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

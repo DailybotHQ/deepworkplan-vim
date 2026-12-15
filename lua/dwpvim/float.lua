@@ -2,6 +2,8 @@
 -- surface, the blame of a line, a report. `q` and `Esc` close it, and so
 -- does leaving it.
 
+local scratch = require("dwpvim.scratch")
+
 local float = {}
 
 --- Show lines in a float and focus it. `opts` holds title, name (the surface,
@@ -12,15 +14,8 @@ local float = {}
 ---@return integer, integer
 function float.open(lines, opts)
 	local given = opts or {}
-	local buf = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_lines(buf, 0, 1, false, lines)
-	local settings = { modifiable = false, bufhidden = "wipe", filetype = given.filetype or "dwpvim" }
-	for name, value in pairs(settings) do
-		vim.bo[buf][name] = value
-	end
-	if given.name then
-		pcall(vim.api.nvim_buf_set_name, buf, "dwpvim://" .. given.name)
-	end
+	local buf = scratch.new({ surface = given.name, filetype = given.filetype or "dwpvim" })
+	scratch.write(buf, lines)
 
 	local width = vim.fn.strdisplaywidth(given.title or "") + 2
 	for _, line in ipairs(lines) do

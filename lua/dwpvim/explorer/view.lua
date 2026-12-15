@@ -3,10 +3,10 @@
 -- listed, and a provider decides the mark of a row.
 
 local layout = require("dwpvim.layout")
+local scratch = require("dwpvim.scratch")
 
 local view = {}
 
-local NAME = "dwpvim://explorer"
 local namespace = vim.api.nvim_create_namespace("dwpvim_explorer")
 
 --- The rows on screen, by line.
@@ -27,14 +27,9 @@ function view.buffer(keymap)
 	if view.buf and vim.api.nvim_buf_is_valid(view.buf) then
 		return view.buf
 	end
-	local buf = vim.api.nvim_create_buf(false, true)
-	vim.api.nvim_buf_set_name(buf, NAME)
-	vim.api.nvim_set_option_value("modifiable", false, { buf = buf })
-	vim.bo[buf].bufhidden = "hide"
-	vim.bo[buf].filetype = "dwpvim-explorer"
-	view.buf = buf
-	keymap(buf)
-	return buf
+	view.buf = scratch.new({ surface = "explorer", filetype = "dwpvim-explorer", keep = true })
+	keymap(view.buf)
+	return view.buf
 end
 
 --- Open the dock with the buffer in it. The focus stays where it is.
@@ -112,9 +107,7 @@ function view.render(rows, mark_of, cut)
 	end
 	view.rows = rows
 	local top = vim.api.nvim_win_call(win, vim.fn.winsaveview)
-	vim.bo[view.buf].modifiable = true
-	vim.api.nvim_buf_set_lines(view.buf, 0, -1, false, lines)
-	vim.bo[view.buf].modifiable = false
+	scratch.write(view.buf, lines)
 	vim.api.nvim_buf_clear_namespace(view.buf, namespace, 0, -1)
 	for i, spans in ipairs(parts) do
 		for _, span in ipairs(spans) do

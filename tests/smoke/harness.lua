@@ -116,7 +116,8 @@ local children = {}
 ---   opts.project  a table written as the .dwpvim.json of that directory
 ---   opts.env      extra environment variables
 --- The child has: lua(code, ...) runs Lua in it and returns the value;
---- keys(text) types keys in the notation of mappings and waits for them;
+--- type(text) types keys as a terminal does and returns at once, for what
+--- stays in insert mode; keys(text) types keys in the notation of mappings and waits for them;
 --- wait(code, ms) waits until the Lua expression is true; screen() the rows
 --- of the grid; messages(); exits(code) whether Neovim quits after that Lua;
 --- stop().
@@ -138,6 +139,9 @@ function harness.child(given)
 	end
 	function child.keys(text)
 		vim.rpcrequest(job, "nvim_feedkeys", vim.keycode(text), "xt", false)
+	end
+	function child.type(text)
+		vim.rpcrequest(job, "nvim_input", text)
 	end
 	function child.wait(code, timeout_ms)
 		return harness.wait(function()
