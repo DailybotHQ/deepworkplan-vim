@@ -94,6 +94,11 @@ which also proves the table of the language server keys in
 `docs/KEYBINDINGS.md`. The fake server needs `python3`; without it that part is
 printed as skipped.
 
+`lua/dwpvim/git/{init,runner,status,signs}.lua` ⇄ `tests/smoke/git_status.lua`
+with `explorer` and `statusline`, whose seams they feed. A change of
+`runner.lua` runs every `git_*` smoke. They work in scratch repositories that
+ignore the git settings of the person who runs them.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

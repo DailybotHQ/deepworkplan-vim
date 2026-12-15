@@ -142,7 +142,9 @@ Every group of v2 starts with one of five prefixes. The role is in parentheses.
 The mark of the explorer is one cell before the name: `?` untracked, `A`
 added, `R` renamed, `M` modified, `D` deleted. A path with unstaged changes
 paints its mark in `ExplorerMarkChanged`, or `ExplorerMarkDeleted` when it is
-a deletion; a path that is only staged paints it in `ExplorerMarkStaged`. The
+a deletion; a path that is only staged paints it in `ExplorerMarkStaged`. `U`
+is a conflict. A folder that holds changes carries `*`, as staged only when all
+of them are. The
 status line and the tab line use only the groups of Neovim: `StatusLine`,
 `StatusLineNC`, `TabLine`, `TabLineSel`, `TabLineFill`, and `Directory`,
 `ErrorMsg` and `WarningMsg` for the branch and the diagnostics.

@@ -61,6 +61,8 @@ h.done()
 - A chord that ends in insert mode (every picker) is typed with
   `child.type()`; the synchronous `child.keys()` would wait for ever. A smoke
   that still runs after three minutes fails.
+- `h.repository(files)` gives a git repository with one commit that ignores
+  the git settings of the person who runs the smoke.
 - `h.done()` is the last line. Everything green, it prints
   `OK <name>: <N> assertions` and quits; otherwise it prints every failure
   and exits with a non-zero status.
@@ -78,6 +80,7 @@ the smoke is about that feature.
 |---|---|
 | `boot.lua` | The editor boots headless with nothing besides the own runtime of Neovim: no runtime path lies outside `$VIMRUNTIME` (with its `pack/dist`), its parser directory, the configuration directory, the scratch stdpath directories and the directories Neovim lists by itself from `$XDG_CONFIG_DIRS` and `$XDG_DATA_DIRS`; nothing is sourced from a pack directory other than the own `pack/dist`; no error message was produced; the options of `lua/dwpvim/options.lua` are applied; no module beyond the boot chain and no Lua module outside Neovim and `dwpvim` is loaded; the health module agrees. |
 | `find.lua` | The files by `rg`, `fd` and the walk, each under its own `PATH`, with what each leaves out; the kept listing; the text search with `rg` and with the built-in reader; the recent store over two sessions, its limit and a broken file; the buffers; the help tags. |
+| `git_status.lua` | The parser over a real repository (renames, spaces, non-ASCII, deletions, a name that is a pattern) and over conflicts; the marks of files and folders; the signs, the hunk jumps, the branch; a stage, an edit and a branch switch made outside; silence outside a repository and without git. |
 | `keys.lua` | The Live table of `docs/KEYBINDINGS.md` and the live global mappings of the editor are the same, mode by mode, with exactly the documented descriptions; every chord is registered through the table of `lua/dwpvim/keys.lua`; `SPC h h` and `SPC ?` list every live mapping through the picker, and choosing one runs it. |
 | `buffers.lua` | Closing keeps the windows and the unsaved changes; the modified buffers that stay are named; the moves go around the list; the chords act on the edit window from the dock; a terminal asks before its job ends. |
 | `edit.lua` | The comment toggle on a line, a count, a motion, a selection and an embedded language, with the dot and undo; every toggle and its message; the yank to a fake clipboard; select all; the format without a client and through a fake one. |

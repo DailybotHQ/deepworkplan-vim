@@ -7,6 +7,7 @@
 --   h.check(cond, fmt, ...)   one assertion; fmt formats the failure message
 --   h.eq(got, want, label)    one assertion: got equals want (deeply, for tables)
 --   h.scratch()               a fresh temporary directory, removed at exit
+--   h.repository(files)       a fresh git repository with one commit
 --   h.wait(fn, timeout_ms)    waits until fn() is true; true when it happened
 --   h.child(opts)             the real configuration in a second, fully started
 --                             editor, driven from the smoke (see below)
@@ -92,6 +93,46 @@ function harness.scratch()
 	vim.fn.mkdir(dir, "p", "0o700")
 	scratches[#scratches + 1] = dir
 	return dir
+end
+
+--- A fresh git repository, apart from the settings of the person who runs the
+--- smoke: { dir, git(...), write(path, lines), read(path) }. git(...) runs a
+--- command there and returns its output; a failure fails the smoke. `files`,
+--- path -> lines, are the first commit.
+---@param files? table<string, string[]>
+---@return table
+function harness.repository(files)
+	for name, value in pairs({
+		GIT_CONFIG_GLOBAL = "/dev/null", GIT_CONFIG_SYSTEM = "/dev/null",
+		GIT_AUTHOR_NAME = "Smoke", GIT_AUTHOR_EMAIL = "smoke@example.com",
+		GIT_COMMITTER_NAME = "Smoke", GIT_COMMITTER_EMAIL = "smoke@example.com",
+	}) do
+		vim.env[name] = value
+	end
+	local repository = { dir = vim.uv.fs_realpath(harness.scratch()) }
+	function repository.git(...)
+		local result = vim.system({ "git", ... }, { cwd = repository.dir, text = true }):wait()
+		harness.check(result.code == 0, "git %s: %s", table.concat({ ... }, " "), result.stderr)
+		return result.stdout
+	end
+	function repository.write(path, lines)
+		local full = repository.dir .. "/" .. path
+		vim.fn.mkdir(vim.fs.dirname(full), "p")
+		vim.fn.writefile(lines, full)
+	end
+	function repository.read(path)
+		local full = repository.dir .. "/" .. path
+		return vim.fn.filereadable(full) == 1 and vim.fn.readfile(full) or nil
+	end
+	repository.git("init", "-q", "-b", "main")
+	if files then
+		for path, lines in pairs(files) do
+			repository.write(path, lines)
+		end
+		repository.git("add", "-A")
+		repository.git("commit", "-q", "-m", "the first commit")
+	end
+	return repository
 end
 
 local function remove_scratches()

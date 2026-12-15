@@ -17,14 +17,15 @@ local Tree = {}
 Tree.__index = Tree
 
 --- A tree over a folder. `opts` holds root, show_hidden, ignore (a list of
---- glob patterns for names) and on_change, a function called in the main
---- loop after the tree changed.
+--- glob patterns for names), on_change, a function called in the main loop
+--- after the tree changed, and on_disk, called when a watched folder did.
 ---@param opts table
 function model.new(opts)
 	local tree = setmetatable({
 		root = opts.root,
 		show_hidden = opts.show_hidden or false,
 		on_change = opts.on_change or function() end,
+		on_disk = opts.on_disk or function() end,
 		expanded = {}, -- path -> true
 		cache = {}, -- path -> the sorted entries of that folder
 		waiting = {}, -- path -> the callbacks of a listing in flight
@@ -286,6 +287,7 @@ function Tree:watch(path)
 		self.timer:start(120, 0, vim.schedule_wrap(function()
 			local paths = self.changed
 			self.changed = {}
+			self.on_disk()
 			for changed in pairs(paths) do
 				if self.expanded[changed] then
 					self:load(changed)

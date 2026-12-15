@@ -38,9 +38,11 @@ The lazy events: `VimEnter` loads `explorer` (when `explorer.auto_open`
 allows it) and `start` (when there is no file), each drawing after the first
 frame; `FileType` loads `lsp` after the event, for a
 file and never for a surface, so a server starts only for its filetypes;
-`BufReadPost`, `BufWritePost` and `FocusGained` load `git` for the marks, the
-signs and the branch; `BufWinEnter` loads `recent`, which records a file when
-it first appears in a window.
+`VimEnter` loads `git` after the first frame, for the marks, the signs and the
+branch, and `git` then listens by itself (a save, `FocusGained`, another
+working directory, its own folder, the folders the explorer watches);
+`BufEnter` and `BufWritePost` load `recent`, which records a file once it is
+shown.
 
 ## Module map
 
@@ -84,12 +86,12 @@ Explorer (`lua/dwpvim/explorer/`):
 
 Git (`lua/dwpvim/git/`):
 
-- `init`: the public API and the wiring: the mark provider of the explorer, the branch in the status line, the events that refresh.
-- `runner`: the asynchronous runner over `vim.system`: a timeout, a callback contract, errors as messages.
+- `init`: what is known about the current repository (`current`, `refresh()`, `entry()`, `with()`, `run()`) and the wiring: the mark provider of the explorer, the branch in the status line, the events and the watcher that refresh. `User DwpvimGitChanged` fires after each refresh.
+- `runner`: the asynchronous runner over `vim.system`: a timeout, literal file names, no lock for a read, no password prompt in the terminal, one callback, errors as messages.
 - `status`: repository detection and the parser of `git status --porcelain=v1 -z --untracked-files=all`.
-- `signs`: the changed lines of a buffer through `vim.diff`, the signs, and the hunks that `]c` and `[c` jump.
+- `signs`: the changed lines of a buffer against the index through `vim.text.diff`, the signs, and the jumps between hunks.
 - `review`: the review panel: the groups, the list, its keys, and the stage, unstage and discard of one file.
-- `diff`: the two diff windows and their highlights, computed with `vim.diff`.
+- `diff`: the two diff windows and their highlights, computed with `vim.text.diff`.
 - `hunks`: the hunk that covers a line, staged or discarded with the patch from git.
 - `commit`: the commit buffer and the amend.
 - `log`: the commit log through the picker.

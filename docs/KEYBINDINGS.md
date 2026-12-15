@@ -70,6 +70,8 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n v | `SPC y` | Yank to the system clipboard | edit |
 | n | `<C-a>` | Select all | edit |
 | n | `SPC =` | Format the buffer through the LSP client | edit |
+| n | `]c` | Jump to the next hunk | git.signs |
+| n | `[c` | Jump to the previous hunk | git.signs |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -95,8 +97,6 @@ live table, it is not registered.
 | n | `SPC g h r` | Discard the hunk under the cursor (asks first) | git.hunks |
 | n | `SPC g f` | Pull, fast-forward only | git.remote |
 | n | `SPC g P` | Push the current branch | git.remote |
-| n | `]c` | Jump to the next hunk | git.signs |
-| n | `[c` | Jump to the previous hunk | git.signs |
 
 ## Language server keys
 

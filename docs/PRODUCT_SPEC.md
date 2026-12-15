@@ -7,7 +7,7 @@ Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
 DeepWorkPlan Vim v2 is a Neovim configuration rebuilt from scratch: native
 Lua on Neovim 0.12 or newer, with **zero plugins at startup**. Every feature
 is our own Lua over the built-in APIs of Neovim (`vim.lsp` with
-`vim.lsp.completion`, `vim.snippet`, `vim.diff`, `vim.system`, `vim.fs`, the
+`vim.lsp.completion`, `vim.snippet`, `vim.text.diff`, `vim.system`, `vim.fs`, the
 tree-sitter highlighter with the parsers Neovim bundles, `vim.ui` and
 `vim.notify`); starting the editor installs, clones and bootstraps nothing.
 

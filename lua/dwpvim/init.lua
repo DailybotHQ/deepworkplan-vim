@@ -35,6 +35,12 @@ end)
 lazy("VimEnter", "Open the explorer", true, function()
 	require("dwpvim.explorer").start()
 end)
+-- After the first frame: it starts a process.
+lazy("VimEnter", "Read the git status", true, function()
+	vim.schedule(function()
+		require("dwpvim.git")
+	end)
+end)
 -- After the event and not in it: the client of Neovim is not cheap to load,
 -- and the file should show first.
 lazy("FileType", "Start the language servers of a filetype", false, function(event)

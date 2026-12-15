@@ -44,6 +44,10 @@ What exists now. One line on what each module owns.
 | `dwpvim/edit` | `comment()`, the comment operator; `toggle()` and the other toggles; `yank()`, `select_all()`, `format()`. |
 | `dwpvim/lsp` | `enable(filetype)`, `status()`, `report()`, `show()` for `:DwpLsp`; `keys`, the buffer-local rows. |
 | `dwpvim/lsp/servers` | The registry of language servers. |
+| `dwpvim/git` | `current`, `refresh(done)`, `entry(path)`, `with(run)`, `run(arguments, opts, done)`; `User DwpvimGitChanged`. |
+| `dwpvim/git/runner` | `run(arguments, opts, done)`, the one way to start git; `report(what, result)`. |
+| `dwpvim/git/status` | `parse(text)`, `locate(folder, done)`, `read(root, done)`. |
+| `dwpvim/git/signs` | `update(buf)`, `hunks(buf)`, `compare(old, new)`, `jump(step)`. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

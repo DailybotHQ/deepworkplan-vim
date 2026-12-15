@@ -8,6 +8,7 @@
 --   render()                 draw again, such as after the marks changed
 --   set_mark_provider(fn)    fn(path, folder) returns { text, group } or nil;
 --                            the explorer asks and never knows who answers
+--   User DwpvimTreeChanged   fires when a file changed in an open folder
 --   start()                  what VimEnter does, by explorer.auto_open
 
 local config = require("dwpvim.config")
@@ -345,6 +346,9 @@ function explorer.open()
 			show_hidden = config.get("explorer.show_hidden"),
 			ignore = config.get("explorer.ignore"),
 			on_change = draw_soon,
+			on_disk = function()
+				vim.api.nvim_exec_autocmds("User", { pattern = "DwpvimTreeChanged", modeline = false })
+			end,
 		})
 		wire()
 	elseif config.get("explorer.follow") then
