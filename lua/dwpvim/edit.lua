@@ -155,6 +155,7 @@ end
 
 --- Toggle the text of the diagnostics after their lines.
 function edit.toggle_diagnostic_text()
+	require("dwpvim.lsp") -- which applies the settings when it loads
 	local on = not vim.diagnostic.config().virtual_text
 	vim.diagnostic.config({ virtual_text = on })
 	say("Diagnostic text", on)

@@ -11,8 +11,8 @@ on the selection in visual mode. Module is the module under `lua/dwpvim/`
 that owns the callback ([ARCHITECTURE.md](ARCHITECTURE.md)).
 
 Global rows are registered at boot from one table, with a callback that
-loads its module on the first press. The LSP rows are buffer-local and exist
-once a language client is attached to the buffer. This document is the
+loads its module on the first press. The keys of a language server are
+buffer-local and have a section of their own. This document is the
 contract: [DESIGN.md](DESIGN.md#keybinding-style) fixes the style of a row,
 and `tests/smoke/keys.lua` proves the live table against the editor.
 
@@ -85,17 +85,6 @@ live table, it is not registered.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `gd` | Go to definition | lsp |
-| n | `gr` | List references | lsp |
-| n | `gi` | Go to implementation | lsp |
-| n | `K` | Show hover documentation | lsp |
-| n | `gK` | Show signature help | lsp |
-| i | `<C-s>` | Show signature help | lsp |
-| n | `SPC c r` | Rename the symbol under the cursor | lsp |
-| n | `SPC c a` | Run a code action | lsp |
-| n | `gl` | Show the diagnostics of the current line | lsp |
-| n | `[d` | Go to the previous diagnostic | lsp |
-| n | `]d` | Go to the next diagnostic | lsp |
 | n | `SPC g s` | Open the review panel | git.review |
 | n | `SPC g d` | Open the review panel on the first changed file | git.review |
 | n | `SPC g c` | Commit the staged files | git.commit |
@@ -108,6 +97,31 @@ live table, it is not registered.
 | n | `SPC g P` | Push the current branch | git.remote |
 | n | `]c` | Jump to the next hunk | git.signs |
 | n | `[c` | Jump to the previous hunk | git.signs |
+
+## Language server keys
+
+Buffer-local: they exist while a language client is attached to the buffer
+and go with the last one. `tests/smoke/lsp.lua` proves this table.
+
+| Mode | Keys | Action |
+|---|---|---|
+| n | `gd` | Go to definition |
+| n | `gr` | List references |
+| n | `gi` | Go to implementation |
+| n | `K` | Show hover documentation |
+| n | `gK` | Show signature help |
+| i | `<C-s>` | Show signature help |
+| n | `SPC c r` | Rename the symbol under the cursor |
+| n | `SPC c a` | Run a code action |
+| n | `gl` | Show the diagnostics of the current line |
+| n | `[d` | Go to the previous diagnostic |
+| n | `]d` | Go to the next diagnostic |
+
+The completion opens while a word is typed and after the trigger characters of
+the server, with nothing selected: `<C-n>` and `<C-p>` select, `<C-y>`
+accepts, `<C-e>` closes, and `Enter` stays a new line until an entry is
+selected. `<Tab>` and `<S-Tab>` jump between the fields of a snippet. These
+are the keys of Neovim itself.
 
 ## Explorer keys
 

@@ -36,7 +36,8 @@ them, so those two load on the first redraw.
 
 The lazy events: `VimEnter` loads `explorer` (when `explorer.auto_open`
 allows it) and `start` (when there is no file), each drawing after the first
-frame; `FileType` loads `lsp`, so a server starts only for its filetypes;
+frame; `FileType` loads `lsp` after the event, for a
+file and never for a surface, so a server starts only for its filetypes;
 `BufReadPost`, `BufWritePost` and `FocusGained` load `git` for the marks, the
 signs and the branch; `BufWinEnter` loads `recent`, which records a file when
 it first appears in a window.
@@ -71,7 +72,7 @@ Surfaces:
 - `windows`: moves, splits, close, close the others, equalize, zoom, resize.
 - `terminal`: the terminal in a split and the floating one, each toggled by its chord.
 - `edit`: the comment toggle, the toggles, the clipboard, select all, format on demand.
-- `lsp`: one `vim.lsp.config` per enabled server, enabled on `FileType`; the keys on attach; `:DwpLsp`.
+- `lsp`: one `vim.lsp.config` per server of the setting, enabled the first time one of its filetypes shows up and only when its command exists; the keys and the completion on attach, gone with the last client; the diagnostics settings; `status()` and `report()`, which the health report and `:DwpLsp` show.
 - `lsp/servers`: the registry: name, command, filetypes, root markers, install hint.
 
 Explorer (`lua/dwpvim/explorer/`):

@@ -98,7 +98,6 @@ for _, case in ipairs({
 	local words = start and { "off", "on" } or { "on", "off" }
 	h.eq(child.lua("return notes"), { label .. " " .. words[1], label .. " " .. words[2] }, "the messages of " .. chord)
 end
-child.lua("vim.diagnostic.config({ virtual_text = true })")
 child.keys("<Space>td")
 h.eq(child.lua("return vim.diagnostic.config().virtual_text"), false, "the diagnostic text after SPC t d")
 child.keys("<Space>td")

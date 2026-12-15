@@ -89,6 +89,11 @@ smokes `buffers`, `windows` and `terminal`; a change of `layout.lua` also runs
 
 `lua/dwpvim/edit.lua` ⇄ `tests/smoke/edit.lua`.
 
+`lua/dwpvim/lsp.lua`, `lua/dwpvim/lsp/servers.lua` ⇄ `tests/smoke/lsp.lua`,
+which also proves the table of the language server keys in
+`docs/KEYBINDINGS.md`. The fake server needs `python3`; without it that part is
+printed as skipped.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

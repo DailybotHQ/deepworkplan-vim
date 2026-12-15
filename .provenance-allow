@@ -32,3 +32,4 @@ return nil, err	a Lua statement: the standard way to hand an error on
 return false	a Lua statement
 while true do	a Lua statement
 local buf = vim.api.nvim_create_buf(false, true)	the one Neovim call that makes a scratch buffer
+marksman = {	the public name of a language server as a table key; the row below it is ours

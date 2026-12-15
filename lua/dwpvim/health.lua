@@ -148,6 +148,18 @@ local function report_tools()
 	end
 end
 
+local function report_servers()
+	vim.health.start("language servers")
+	for _, server in ipairs(require("dwpvim.lsp").status()) do
+		local command = server.row.command[1]
+		if server.found then
+			vim.health.ok(("%s: %s"):format(server.name, vim.fn.exepath(command)))
+		else
+			vim.health.info(("%s: `%s` not found; install it with: %s"):format(server.name, command, server.row.install))
+		end
+	end
+end
+
 -- Every dotted key of a table of tables, with its value. A list is a leaf.
 local function flatten(prefix, table_, out)
 	local names = {}
@@ -191,6 +203,7 @@ end
 function health.check()
 	report_runtime()
 	report_tools()
+	report_servers()
 	report_config()
 end
 

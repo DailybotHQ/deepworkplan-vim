@@ -35,8 +35,22 @@ end)
 lazy("VimEnter", "Open the explorer", true, function()
 	require("dwpvim.explorer").start()
 end)
+-- After the event and not in it: the client of Neovim is not cheap to load,
+-- and the file should show first.
+lazy("FileType", "Start the language servers of a filetype", false, function(event)
+	if vim.bo[event.buf].buftype == "" then
+		vim.schedule(function()
+			require("dwpvim.lsp").enable(event.match)
+		end)
+	end
+end)
 lazy({ "BufEnter", "BufWritePost" }, "Remember a recent file", false, function(event)
 	vim.schedule(function()
 		require("dwpvim.recent").add(event.buf)
 	end)
 end)
+
+-- The commands that belong to a feature; each loads it when it runs.
+vim.api.nvim_create_user_command("DwpLsp", function()
+	require("dwpvim.lsp").show()
+end, { desc = "Show the language servers and how to install the missing ones" })

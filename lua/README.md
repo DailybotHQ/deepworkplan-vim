@@ -42,6 +42,8 @@ What exists now. One line on what each module owns.
 | `dwpvim/windows` | `move()`, `split()`, `close()`, `others()`, `equalize()`, `zoom()`, `resize()`; the dock is never touched. |
 | `dwpvim/terminal` | `toggle("split")` and `toggle("float")`. |
 | `dwpvim/edit` | `comment()`, the comment operator; `toggle()` and the other toggles; `yank()`, `select_all()`, `format()`. |
+| `dwpvim/lsp` | `enable(filetype)`, `status()`, `report()`, `show()` for `:DwpLsp`; `keys`, the buffer-local rows. |
+| `dwpvim/lsp/servers` | The registry of language servers. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |
