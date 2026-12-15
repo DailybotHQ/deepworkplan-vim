@@ -57,6 +57,19 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC w +` | Make the window taller | windows |
 | n | `SPC t t` | Toggle a terminal in a split below | terminal |
 | n | `SPC t f` | Toggle a floating terminal | terminal |
+| n | `SPC t n` | Toggle line numbers | edit |
+| n | `SPC t r` | Toggle relative line numbers | edit |
+| n | `SPC t w` | Toggle line wrap | edit |
+| n | `SPC t s` | Toggle spell checking | edit |
+| n | `SPC t i` | Toggle inlay hints | edit |
+| n | `SPC t d` | Toggle diagnostic virtual text | edit |
+| n | `SPC t c` | Toggle the color column | edit |
+| n | `gcc` | Toggle a comment on the current line | edit |
+| n | `gc` | Toggle a comment over a motion | edit |
+| v | `gc` | Toggle a comment on the selection | edit |
+| n v | `SPC y` | Yank to the system clipboard | edit |
+| n | `<C-a>` | Select all | edit |
+| n | `SPC =` | Format the buffer through the LSP client | edit |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -72,19 +85,6 @@ live table, it is not registered.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `SPC t n` | Toggle line numbers | edit |
-| n | `SPC t r` | Toggle relative line numbers | edit |
-| n | `SPC t w` | Toggle line wrap | edit |
-| n | `SPC t s` | Toggle spell checking | edit |
-| n | `SPC t i` | Toggle inlay hints | edit |
-| n | `SPC t d` | Toggle diagnostic virtual text | edit |
-| n | `SPC t c` | Toggle the color column | edit |
-| n | `gcc` | Toggle a comment on the current line | edit |
-| n | `gc` | Toggle a comment over a motion | edit |
-| v | `gc` | Toggle a comment on the selection | edit |
-| n v | `SPC y` | Yank to the system clipboard | edit |
-| n | `<C-a>` | Select all | edit |
-| n | `SPC =` | Format the buffer through the LSP client | edit |
 | n | `gd` | Go to definition | lsp |
 | n | `gr` | List references | lsp |
 | n | `gi` | Go to implementation | lsp |

@@ -8,6 +8,7 @@
 --   keys  the left-hand side in the key notation of Neovim; the leader is
 --         <Space>
 --   desc  the description: a short verb phrase (docs/DESIGN.md)
+--   expr  true when the callback returns the keys to type, as an operator does
 
 local keys = {}
 
@@ -21,7 +22,7 @@ end
 local function on(module, action, ...)
 	local arguments = { ... }
 	return function()
-		require("dwpvim." .. module)[action](unpack(arguments))
+		return require("dwpvim." .. module)[action](unpack(arguments))
 	end
 end
 
@@ -63,6 +64,19 @@ keys.rows = {
 	{ mode = "n", keys = "<Space>w+", desc = "Make the window taller", callback = on("windows", "resize", "height", 2) },
 	{ mode = "n", keys = "<Space>tt", desc = "Toggle a terminal in a split below", callback = on("terminal", "toggle", "split") },
 	{ mode = "n", keys = "<Space>tf", desc = "Toggle a floating terminal", callback = on("terminal", "toggle", "float") },
+	{ mode = "n", keys = "<Space>tn", desc = "Toggle line numbers", callback = on("edit", "toggle", "number") },
+	{ mode = "n", keys = "<Space>tr", desc = "Toggle relative line numbers", callback = on("edit", "toggle", "relativenumber") },
+	{ mode = "n", keys = "<Space>tw", desc = "Toggle line wrap", callback = on("edit", "toggle", "wrap") },
+	{ mode = "n", keys = "<Space>ts", desc = "Toggle spell checking", callback = on("edit", "toggle", "spell") },
+	{ mode = "n", keys = "<Space>ti", desc = "Toggle inlay hints", callback = on("edit", "toggle_hints") },
+	{ mode = "n", keys = "<Space>td", desc = "Toggle diagnostic virtual text", callback = on("edit", "toggle_diagnostic_text") },
+	{ mode = "n", keys = "<Space>tc", desc = "Toggle the color column", callback = on("edit", "toggle_column") },
+	{ mode = "n", keys = "gcc", desc = "Toggle a comment on the current line", callback = on("edit", "comment", "_"), expr = true },
+	{ mode = "n", keys = "gc", desc = "Toggle a comment over a motion", callback = on("edit", "comment"), expr = true },
+	{ mode = "v", keys = "gc", desc = "Toggle a comment on the selection", callback = on("edit", "comment"), expr = true },
+	{ mode = "n v", keys = "<Space>y", desc = "Yank to the system clipboard", callback = on("edit", "yank"), expr = true },
+	{ mode = "n", keys = "<C-a>", desc = "Select all", callback = on("edit", "select_all"), expr = true },
+	{ mode = "n", keys = "<Space>=", desc = "Format the buffer through the LSP client", callback = on("edit", "format") },
 	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },
 }
 
@@ -147,7 +161,7 @@ function keys.register()
 		keys.builtin = builtin
 	end
 	for _, row in ipairs(keys.rows) do
-		vim.keymap.set(vim.split(row.mode, "%s+"), row.keys, row.callback, { desc = row.desc })
+		vim.keymap.set(vim.split(row.mode, "%s+"), row.keys, row.callback, { desc = row.desc, expr = row.expr })
 	end
 end
 

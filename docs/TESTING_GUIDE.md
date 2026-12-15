@@ -87,6 +87,8 @@ installed is printed as skipped, so run it where `rg` and `fd` both exist.
 smokes `buffers`, `windows` and `terminal`; a change of `layout.lua` also runs
 `explorer`, `find` and `tabline`, which open files through it.
 
+`lua/dwpvim/edit.lua` ⇄ `tests/smoke/edit.lua`.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 
