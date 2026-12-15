@@ -38,6 +38,31 @@ keys.rows = {
 	{ mode = "n", keys = "<Space>fb", desc = "Find an open buffer", callback = on("find", "buffers") },
 	{ mode = "n", keys = "<Space>fh", desc = "Search the help tags", callback = on("find", "help") },
 	{ mode = "n", keys = "<Space>bb", desc = "Switch to an open buffer", callback = on("find", "buffers") },
+	{ mode = "n", keys = "<Space>bd", desc = "Close the current buffer", callback = on("buffers", "close") },
+	{ mode = "n", keys = "<Space>bo", desc = "Close the other buffers (modified ones stay)", callback = on("buffers", "others") },
+	{ mode = "n", keys = "<Space><Tab>", desc = "Jump to the alternate file", callback = on("buffers", "alternate") },
+	{ mode = "n", keys = "[b", desc = "Go to the previous listed buffer", callback = on("buffers", "step", -1) },
+	{ mode = "n", keys = "]b", desc = "Go to the next listed buffer", callback = on("buffers", "step", 1) },
+	{ mode = "n", keys = "<Space>wh", desc = "Move to the window on the left", callback = on("windows", "move", "h") },
+	{ mode = "n", keys = "<Space>wj", desc = "Move to the window below", callback = on("windows", "move", "j") },
+	{ mode = "n", keys = "<Space>wk", desc = "Move to the window above", callback = on("windows", "move", "k") },
+	{ mode = "n", keys = "<Space>wl", desc = "Move to the window on the right", callback = on("windows", "move", "l") },
+	{ mode = "n", keys = "<C-h>", desc = "Move to the window on the left", callback = on("windows", "move", "h") },
+	{ mode = "n", keys = "<C-j>", desc = "Move to the window below", callback = on("windows", "move", "j") },
+	{ mode = "n", keys = "<C-k>", desc = "Move to the window above", callback = on("windows", "move", "k") },
+	{ mode = "n", keys = "<C-l>", desc = "Move to the window on the right", callback = on("windows", "move", "l") },
+	{ mode = "n", keys = "<Space>wv", desc = "Split vertically", callback = on("windows", "split", "vsplit") },
+	{ mode = "n", keys = "<Space>ws", desc = "Split horizontally", callback = on("windows", "split", "split") },
+	{ mode = "n", keys = "<Space>wc", desc = "Close the window", callback = on("windows", "close") },
+	{ mode = "n", keys = "<Space>wo", desc = "Close the other windows (the left dock stays)", callback = on("windows", "others") },
+	{ mode = "n", keys = "<Space>w=", desc = "Equalize the window sizes", callback = on("windows", "equalize") },
+	{ mode = "n", keys = "<Space>wz", desc = "Toggle the zoom of the current window", callback = on("windows", "zoom") },
+	{ mode = "n", keys = "<Space>w<lt>", desc = "Make the window narrower", callback = on("windows", "resize", "width", -4) },
+	{ mode = "n", keys = "<Space>w>", desc = "Make the window wider", callback = on("windows", "resize", "width", 4) },
+	{ mode = "n", keys = "<Space>w-", desc = "Make the window shorter", callback = on("windows", "resize", "height", -2) },
+	{ mode = "n", keys = "<Space>w+", desc = "Make the window taller", callback = on("windows", "resize", "height", 2) },
+	{ mode = "n", keys = "<Space>tt", desc = "Toggle a terminal in a split below", callback = on("terminal", "toggle", "split") },
+	{ mode = "n", keys = "<Space>tf", desc = "Toggle a floating terminal", callback = on("terminal", "toggle", "float") },
 	{ mode = "n", keys = "<Space>Tt", desc = "Toggle the theme variant", callback = on("theme", "toggle") },
 }
 
@@ -85,9 +110,12 @@ local function key_list(lhs)
 	return out
 end
 
--- Ctrl with a letter in lower case, as the document writes it: <C-P> is <C-p>
--- and <C-S-A> is <C-S-a>.
-local function lower_ctrl(key)
+-- A key as the document writes it: Ctrl with a letter in lower case (<C-P> is
+-- <C-p>, <C-S-A> is <C-S-a>), and <lt> as the character it is.
+local function documented(key)
+	if key == "<lt>" then
+		return "<"
+	end
 	return (key:gsub("<([^<>]-C%-[^<>]-)(%a)>", function(prefix, letter)
 		return "<" .. prefix .. letter:lower() .. ">"
 	end))
@@ -99,11 +127,11 @@ end
 local function notation(lhs)
 	local parts = key_list(lhs)
 	if parts[1] ~= "<Space>" then
-		return lower_ctrl(table.concat(parts))
+		return documented(table.concat(parts))
 	end
 	local out = { "SPC" }
 	for i = 2, #parts do
-		out[#out + 1] = lower_ctrl(parts[i])
+		out[#out + 1] = documented(parts[i])
 	end
 	return table.concat(out, " ")
 end

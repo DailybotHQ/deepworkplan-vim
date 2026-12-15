@@ -83,6 +83,10 @@ asserts a time.
 source runs under a `PATH` that holds only its tool; a tool that is not
 installed is printed as skipped, so run it where `rg` and `fd` both exist.
 
+`lua/dwpvim/buffers.lua`, `windows.lua`, `terminal.lua` and `layout.lua` ⇄ the
+smokes `buffers`, `windows` and `terminal`; a change of `layout.lua` also runs
+`explorer`, `find` and `tabline`, which open files through it.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

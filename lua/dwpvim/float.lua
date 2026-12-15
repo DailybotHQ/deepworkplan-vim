@@ -6,6 +6,22 @@ local scratch = require("dwpvim.scratch")
 
 local float = {}
 
+--- The window options of a framed float in the middle of the editor, cut to
+--- what fits.
+---@param width integer
+---@param height integer
+---@param title? string
+---@return table
+function float.centered(width, height, title)
+	local columns, lines = vim.o.columns, vim.o.lines
+	local w, h = math.max(1, math.min(width, columns - 4)), math.max(1, math.min(height, lines - 6))
+	return {
+		relative = "editor", border = "single", style = "minimal", width = w, height = h,
+		row = math.max(0, math.floor((lines - h) / 2) - 1), col = math.floor((columns - w) / 2),
+		title = title and (" " .. title .. " ") or nil,
+	}
+end
+
 --- Show lines in a float and focus it. `opts` holds title, name (the surface,
 --- for the buffer name), relative ("editor" by default, or "cursor"), and
 --- filetype. Returns the window and the buffer.
@@ -21,17 +37,11 @@ function float.open(lines, opts)
 	for _, line in ipairs(lines) do
 		width = math.max(width, vim.fn.strdisplaywidth(line))
 	end
-	width = math.max(1, math.min(width, vim.o.columns - 4))
-	local height = math.max(1, math.min(#lines, vim.o.lines - 6))
-	local at_cursor = given.relative == "cursor"
-	local win = vim.api.nvim_open_win(buf, true, {
-		relative = at_cursor and "cursor" or "editor",
-		row = at_cursor and 1 or math.floor((vim.o.lines - height) / 2) - 1,
-		col = at_cursor and 0 or math.floor((vim.o.columns - width) / 2),
-		width = width, height = height,
-		border = "single", style = "minimal",
-		title = given.title and (" " .. given.title .. " ") or nil,
-	})
+	local box = float.centered(width, #lines, given.title)
+	if given.relative == "cursor" then
+		box.relative, box.row, box.col = "cursor", 1, 0
+	end
+	local win = vim.api.nvim_open_win(buf, true, box)
 
 	local function leave()
 		return pcall(vim.api.nvim_win_close, win, true)

@@ -64,6 +64,10 @@ rendered as idle or done.
   words, or are in the file name, best at its start; between equals the
   shorter text wins, then the alphabet. A capital letter makes its word
   respect the case.
+- **Terminals.** One in a split below the edit window, about a third of its
+  height, and one floating, 80 % by 70 % of the editor. Hiding one keeps its
+  job; it goes when its shell ends. `Esc` belongs to the program in the
+  split; in the float it goes to normal mode, and a second one hides it.
 - **Commit buffer.** A plain buffer in the edit window: the message area on
   top, a separator, and the staged files as comment lines below. Writing and
   closing it commits; an empty message aborts and removes the file.

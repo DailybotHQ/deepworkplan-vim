@@ -67,7 +67,7 @@ Surfaces:
 - `picker`: `pick({ items, prompt, preview, on_choice, format, quickfix })`: the scoring (`rank()`, pure), the floating window and its keys; items may arrive later.
 - `find`: the sources over the picker: files (one tool per working directory: `rg`, `fd`, or an asynchronous walk), the live text search (`rg`, or a reader of our own), the recent files, the buffers, the help tags.
 - `recent`: the ordered, deduplicated store of recent files under the state directory, merged with what other open editors wrote.
-- `buffers`: switch, close, close the others, the alternate file, previous and next; the empty-buffer helper.
+- `buffers`: close, close the others, the alternate file, previous and next; the buffer used last and the empty buffer, for a window that needs one.
 - `windows`: moves, splits, close, close the others, equalize, zoom, resize.
 - `terminal`: the terminal in a split and the floating one, each toggled by its chord.
 - `edit`: the comment toggle, the toggles, the clipboard, select all, format on demand.

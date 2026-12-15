@@ -38,6 +38,9 @@ What exists now. One line on what each module owns.
 | `dwpvim/scratch` | `new(opts)` and `write(buf, lines)`: every scratch buffer is made and filled here. |
 | `dwpvim/find` | The sources over the picker: `files()`, `recent()`, `grep()`, `buffers()`, `help()`; `sources`, the replaceable list of file tools; `search(root, query, done)`. |
 | `dwpvim/recent` | The recent files: `add(buf)`, `list()`, the JSON store. |
+| `dwpvim/buffers` | `close()`, `others()`, `alternate()`, `step(n)`; `recent()` and `empty()`, what a window shows when its buffer goes. |
+| `dwpvim/windows` | `move()`, `split()`, `close()`, `others()`, `equalize()`, `zoom()`, `resize()`; the dock is never touched. |
+| `dwpvim/terminal` | `toggle("split")` and `toggle("float")`. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

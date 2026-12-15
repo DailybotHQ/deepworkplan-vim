@@ -32,21 +32,6 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC f b` | Find an open buffer | find |
 | n | `SPC f h` | Search the help tags | find |
 | n | `SPC b b` | Switch to an open buffer | find |
-
-**Status.** Every row above is a live global mapping with exactly this
-description, and every live global mapping of the editor with a description
-is a row above; `tests/smoke/keys.lua` proves both ways after every change.
-The bootable core registers the two help rows. Each later task moves its own
-rows from the table below to this one as it ships, and the keys smoke stays
-green after every move. Until a chord is a row above, it is not registered.
-
-## Planned in this build
-
-Every mapping v2 ships when the plan is complete. Until a chord moves to the
-live table, it is not registered.
-
-| Mode | Keys | Action | Module |
-|---|---|---|---|
 | n | `SPC b d` | Close the current buffer | buffers |
 | n | `SPC b o` | Close the other buffers (modified ones stay) | buffers |
 | n | `SPC <Tab>` | Jump to the alternate file | buffers |
@@ -66,8 +51,27 @@ live table, it is not registered.
 | n | `SPC w o` | Close the other windows (the left dock stays) | windows |
 | n | `SPC w =` | Equalize the window sizes | windows |
 | n | `SPC w z` | Toggle the zoom of the current window | windows |
+| n | `SPC w <` | Make the window narrower | windows |
+| n | `SPC w >` | Make the window wider | windows |
+| n | `SPC w -` | Make the window shorter | windows |
+| n | `SPC w +` | Make the window taller | windows |
 | n | `SPC t t` | Toggle a terminal in a split below | terminal |
 | n | `SPC t f` | Toggle a floating terminal | terminal |
+
+**Status.** Every row above is a live global mapping with exactly this
+description, and every live global mapping of the editor with a description
+is a row above; `tests/smoke/keys.lua` proves both ways after every change.
+The bootable core registers the two help rows. Each later task moves its own
+rows from the table below to this one as it ships, and the keys smoke stays
+green after every move. Until a chord is a row above, it is not registered.
+
+## Planned in this build
+
+Every mapping v2 ships when the plan is complete. Until a chord moves to the
+live table, it is not registered.
+
+| Mode | Keys | Action | Module |
+|---|---|---|---|
 | n | `SPC t n` | Toggle line numbers | edit |
 | n | `SPC t r` | Toggle relative line numbers | edit |
 | n | `SPC t w` | Toggle line wrap | edit |

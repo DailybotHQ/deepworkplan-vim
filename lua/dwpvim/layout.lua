@@ -41,17 +41,6 @@ local function takes_files(win)
 		and vim.bo[vim.api.nvim_win_get_buf(win)].buftype ~= "terminal"
 end
 
--- What a new edit window shows: the listed buffer used last, or an empty one.
-local function recent_buffer()
-	local best = nil
-	for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
-		if vim.bo[info.bufnr].buftype == "" and (not best or info.lastused > best.lastused) then
-			best = info
-		end
-	end
-	return best and best.bufnr or vim.api.nvim_create_buf(true, false)
-end
-
 --- The edit window: the current one, else the one that was current before,
 --- else the first of the edit area, else a new one right of the dock.
 ---@return integer
@@ -68,7 +57,9 @@ function layout.edit_window()
 			return win
 		end
 	end
-	local buf = recent_buffer()
+	-- What was used last, or an empty buffer.
+	local buffers = require("dwpvim.buffers")
+	local buf = buffers.recent() or buffers.empty()
 	local anchor = layout.edit_windows()[1]
 	if anchor then
 		return vim.api.nvim_open_win(buf, false, { split = "above", win = anchor })
@@ -100,7 +91,18 @@ end
 ---@param how? "edit"|"vsplit"|"split"|"tab"
 function layout.show_buffer(buf, how)
 	focus_target(how)
+	local before = vim.api.nvim_get_current_buf()
 	vim.api.nvim_win_set_buf(0, buf)
+	-- An empty buffer that only filled the window goes with it.
+	local filler = before ~= buf
+		and vim.api.nvim_buf_is_valid(before)
+		and vim.api.nvim_buf_get_name(before) == ""
+		and vim.bo[before].buftype == ""
+		and not vim.bo[before].modified
+		and #vim.fn.win_findbuf(before) == 0
+	if filler then
+		vim.api.nvim_buf_delete(before, {})
+	end
 end
 
 --- Open a file in the edit window and focus it. `how` is "edit" (the

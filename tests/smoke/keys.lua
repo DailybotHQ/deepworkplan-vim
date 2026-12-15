@@ -14,7 +14,7 @@ end
 -- <Space>, and lower-case inside every <...>, so that `SPC h h`, <Space>hh,
 -- <C-p> and <C-P> agree.
 local function norm(notation)
-	local compact = notation:gsub("%s+", "")
+	local compact = notation:gsub("%s+", ""):gsub("<lt>", "<")
 	return (compact:gsub("^SPC", "<Space>"):gsub("<([^<>]*)>", function(inner)
 		return "<" .. inner:lower() .. ">"
 	end))
