@@ -76,6 +76,12 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC g d` | Open the review panel on the first changed file | git.review |
 | n | `SPC g h s` | Stage the hunk under the cursor | git.hunks |
 | n | `SPC g h r` | Discard the hunk under the cursor (asks first) | git.hunks |
+| n | `SPC g c` | Commit the staged files | git.commit |
+| n | `SPC g C` | Amend the last commit | git.commit |
+| n | `SPC g l` | Browse the commit log | git.log |
+| n | `SPC g b` | Show the blame of the current line | git.blame |
+| n | `SPC g f` | Pull, fast-forward only | git.remote |
+| n | `SPC g P` | Push the current branch | git.remote |
 
 **Status.** Every row above is a live global mapping with exactly this
 description, and every live global mapping of the editor with a description
@@ -91,12 +97,6 @@ live table, it is not registered.
 
 | Mode | Keys | Action | Module |
 |---|---|---|---|
-| n | `SPC g c` | Commit the staged files | git.commit |
-| n | `SPC g C` | Amend the last commit | git.commit |
-| n | `SPC g l` | Browse the commit log | git.log |
-| n | `SPC g b` | Show the blame of the current line | git.blame |
-| n | `SPC g f` | Pull, fast-forward only | git.remote |
-| n | `SPC g P` | Push the current branch | git.remote |
 
 ## Language server keys
 
@@ -172,6 +172,21 @@ Buffer-local, inside the review list:
 Inside a review diff window, `q` closes the two diff windows and returns to
 the list, and `SPC g h s` and `SPC g h r` act on the hunk under the cursor, on
 either side.
+
+## Commit, log, blame, pull and push
+
+- `SPC g c` and `SPC g C` open the commit buffer. Write and close it (`:wq`) to
+  commit; close it without a message to stop. A message that was not used
+  comes back the next time.
+- In the log, typing filters by id, date, subject and author, and `Enter`
+  opens the commit; `q` closes it.
+- `SPC g b` shows who changed the line last, also while the file has unsaved
+  changes; `q` or `Esc` closes it.
+- `SPC g f` only moves the branch forward and never merges. `SPC g P` pushes
+  the current branch to the branch of the same name and never forces; without
+  an upstream it creates that branch on the remote. Neither asks for a
+  password: without stored credentials the command fails with the message of
+  git.
 
 ## Hunks
 

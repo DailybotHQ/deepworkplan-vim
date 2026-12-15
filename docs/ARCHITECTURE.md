@@ -93,10 +93,10 @@ Git (`lua/dwpvim/git/`):
 - `review`: the review panel: the groups, the list, its keys, and the stage, unstage and discard of one file.
 - `diff`: the two diff windows and their highlights, computed with `vim.text.diff`.
 - `hunks`: the one change that covers a line, staged or discarded with the patch that `git diff` printed, through `git apply`; `parse()` and `at()` are pure.
-- `commit`: the commit buffer and the amend.
+- `commit`: the commit buffer and the amend, with the message that was not used.
 - `log`: the commit log through the picker.
 - `blame`: the blame of the current line in a floating window.
-- `remote`: pull, fast-forward only; push of the current branch.
+- `remote`: pull, fast-forward only; push of the current branch to the branch of the same name; the only module that reaches the network.
 
 ## Dependency rule
 

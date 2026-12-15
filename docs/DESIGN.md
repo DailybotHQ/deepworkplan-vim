@@ -72,9 +72,14 @@ rendered as idle or done.
   height, and one floating, 80 % by 70 % of the editor. Hiding one keeps its
   job; it goes when its shell ends. `Esc` belongs to the program in the
   split; in the float it goes to normal mode, and a second one hides it.
-- **Commit buffer.** A plain buffer in the edit window: the message area on
-  top, a separator, and the staged files as comment lines below. Writing and
-  closing it commits; an empty message aborts and removes the file.
+- **Commit buffer.** The buffer `dwpvim://commit` in a split above the edit
+  window: the message area on top, a line that cuts it off, and below it the
+  branch and the staged files. Writing and closing it commits; an empty
+  message does nothing. A message that was not written, or that git or a hook
+  refused, is there the next time. A line that starts with `#` above the cut
+  is part of the message.
+- **One commit.** The scratch buffer `dwpvim://commit/<id>` in the edit window:
+  the message, the files and the patch; `q` closes it.
 - **Start page.** The scratch buffer `dwpvim://start`, text only, in the
   edit window when Neovim opens with no file: the product name, the most
   useful chords (each with its description), and the working directory.

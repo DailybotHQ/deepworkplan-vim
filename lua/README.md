@@ -51,6 +51,10 @@ What exists now. One line on what each module owns.
 | `dwpvim/git/review` | `open(first)`, `close()`, `is_open()`. |
 | `dwpvim/git/diff` | `show(entry, staged, opts, done)`, `current()`, `close()`. |
 | `dwpvim/git/hunks` | `stage()`, `discard()`; `parse(text)`, `at(parsed, line, side)`. |
+| `dwpvim/git/commit` | `open(amend)`. |
+| `dwpvim/git/log` | `open()`, `show(root, id, how)`. |
+| `dwpvim/git/blame` | `show()`, `parse(text)`. |
+| `dwpvim/git/remote` | `pull()`, `push()`; `run`, replaceable by a test. |
 | `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
 | `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
 | `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |

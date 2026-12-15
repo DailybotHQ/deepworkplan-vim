@@ -106,6 +106,9 @@ ignore the git settings of the person who runs them.
 `lua/dwpvim/git/hunks.lua` ⇄ `tests/smoke/git_hunks.lua`, with `git_review`
 when the diff windows change.
 
+`lua/dwpvim/git/{commit,log,blame,remote}.lua` ⇄ `tests/smoke/git_history.lua`.
+Its remote is a repository in a scratch directory: no smoke reaches a network.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

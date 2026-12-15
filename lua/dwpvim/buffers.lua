@@ -48,7 +48,9 @@ local function drop(buf)
 			vim.api.nvim_win_set_buf(win, other)
 		end
 	end
-	vim.api.nvim_buf_delete(buf, { force = true })
+	if vim.api.nvim_buf_is_valid(buf) then -- a scratch buffer went with its window
+		vim.api.nvim_buf_delete(buf, { force = true })
+	end
 end
 
 --- Close a buffer and keep its windows. A modified buffer stays, with a
