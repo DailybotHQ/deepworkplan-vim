@@ -43,6 +43,8 @@ in this release.
 
 ### Changed
 
+- **License:** MIT. Version 2 shares no code with mu-vim, which inspired it; the
+  versions up to v1.1.4 stay under GPL-3.0 at their tags.
 - **Breaking:** every mapping was defined anew. `SPC h h` lists them all.
 - **Breaking:** the settings of version 1 are not read. An update keeps your
   `dwpvim.json` and says which keys are unknown.

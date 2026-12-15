@@ -6,7 +6,7 @@
 #                 and as the install.sh asset (with SHA256SUMS) of each
 #                 release: https://github.com/DailybotHQ/deepworkplan-vim/releases
 # Repository    : https://github.com/DailybotHQ/deepworkplan-vim
-# License       : GPL-3.0 (the configuration it installs is GPL-3.0)
+# License       : MIT (the configuration it installs as well)
 #
 # Usage — download, verify, then run:
 #   curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh

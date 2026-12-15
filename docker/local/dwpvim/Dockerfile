@@ -73,6 +73,7 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash --password '*' dev; \
 COPY entrypoint.sh /usr/local/bin/dwpvim-entrypoint
 RUN chmod 755 /usr/local/bin/dwpvim-entrypoint
 
+LABEL org.opencontainers.image.licenses="MIT"
 USER dev
 ENV EDITOR=nvim \
 	CLAUDE_CONFIG_DIR=/home/dev/.persist/claude \

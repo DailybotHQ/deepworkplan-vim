@@ -3,7 +3,7 @@
   "interface": 2,
   "version": "v2.0.0",
   "repository": "https://github.com/DailybotHQ/deepworkplan-vim",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "requires": {
     "neovim": ">=0.12",
     "git": "for the git features"
@@ -41,7 +41,7 @@
       "mirror_url": "https://deepworkplan.com/vim/install.sh",
       "mirror_note": "the copy of the website; use it only when its sha256 equals script.sha256",
       "sha256_file": "install.sh.sha256 (next to install.sh on the website and on the release)",
-      "sha256": "4827e0304bd9581b64f91d909787d4d4963e45a1611522d03c9ecc88fdc626fe"
+      "sha256": "c3b30ce67387a0725d19858c245fe52794c332de56d902c1c27ba3df087a0dec"
     },
     "steps": [
       "download script.url (or release_asset_url, or mirror_url) to a local file named install.sh",

@@ -82,8 +82,8 @@ h.eq(install.uninstall:match("<config_dir>/(.+)$"), "uninstall.sh", "the uninsta
 h.check(uninstaller ~= "", "uninstall.sh is not here")
 
 -- 5. The license and the minimum of Neovim.
-local license = { ["GPL-3.0"] = "GNU GENERAL PUBLIC LICENSE", ["MIT"] = "MIT License" }
-h.check(text("LICENSE"):find(license[surface.license] or "\0", 1, true) ~= nil, "LICENSE is not %s", surface.license)
+h.eq(surface.license, "MIT", "the license")
+h.check(vim.startswith(text("LICENSE"), "MIT License\n"), "LICENSE is not the MIT text")
 h.check(installer:find("version_gt " .. surface.requires.neovim:match("[%d.]+$") .. ".0 ", 1, true) ~= nil, "install.sh wants another Neovim")
 
 -- 6. Every feature ships: its keys are mapped, its commands are defined.

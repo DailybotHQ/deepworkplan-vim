@@ -13,7 +13,7 @@ coding agents reviewing files, changes and plans in a terminal.**
 
 [![CI](https://github.com/DailybotHQ/deepworkplan-vim/actions/workflows/ci.yml/badge.svg)](https://github.com/DailybotHQ/deepworkplan-vim/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/DailybotHQ/deepworkplan-vim)](https://github.com/DailybotHQ/deepworkplan-vim/releases)
-[![License: GPL-3.0](https://img.shields.io/github/license/DailybotHQ/deepworkplan-vim)](./LICENSE)
+[![License: MIT](https://img.shields.io/github/license/DailybotHQ/deepworkplan-vim)](./LICENSE)
 
 When agents work across repositories and terminal panes, you need to inspect
 what changed and see which plans and lanes need attention. DeepWorkPlan Vim
@@ -220,7 +220,7 @@ only when the tree declares a new version.
 
 ## License
 
-[GPL-3.0](LICENSE). Derived from
-[AndresMpa/mu-vim](https://github.com/AndresMpa/mu-vim) by Andrés M Prieto;
-[CREDITS.md](CREDITS.md) preserves the lineage. Keep the license and credit in
-copies and derivatives.
+[MIT](LICENSE). Inspired by
+[mu-vim](https://github.com/AndresMpa/mu-vim) and rebuilt from scratch; the
+versions up to v1.1.4 were derived from it and stay under GPL-3.0 at their tags
+([CREDITS.md](CREDITS.md)).

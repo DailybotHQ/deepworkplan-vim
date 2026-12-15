@@ -1,6 +1,6 @@
 # AGENTS.md — DeepWorkPlan Vim
 
-Public Neovim configuration. Language: English. Conventional commits. GPL-3.0.
+Public Neovim configuration. Language: English. Conventional commits. MIT.
 
 DWP standard: 8.0.0 (onboarded 2026-10-03; upgraded 2026-10-03, 2026-10-09, 2026-10-11, 2026-10-12, 2026-10-13, 2026-10-25, 2026-11-15, 2026-11-16, 2026-11-17, 2026-11-19 and 2026-12-06; skill 8.1.4, vendored 2026-12-06; herdr-peers skill v2.4.2 vendored 2026-12-06)
 
@@ -199,5 +199,5 @@ enforcement: [docs/BRANCH_PROTECTION.md](docs/BRANCH_PROTECTION.md).
 - Bake SSH host private keys into the image
 - Require Dailybot-only paths or internal-only tooling
 - Commit private context (internal repo or tool names, personal paths, non-public emails) — `scripts/check-public-hygiene.sh` enforces it
-- Change `LICENSE` away from GPL-3.0
-- Drop [CREDITS.md](./CREDITS.md)
+- Change `LICENSE` (MIT), or drop the mention of mu-vim in [CREDITS.md](./CREDITS.md)
+- Copy a line of version 1 or of mu-vim: `scripts/check-provenance.sh` fails, and the license rests on it

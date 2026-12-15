@@ -1,8 +1,11 @@
+// Copy this folder to .devcontainer/ to open the contributor container in
+// VS Code or Cursor. docker/README.md describes the container.
 {
-  "name": "deepworkplan-vim",
-  "dockerComposeFile": ["../docker/local/docker-compose.yaml"],
-  "service": "dwpvim",
-  "workspaceFolder": "/workspace",
-  "remoteUser": "dev",
-  "shutdownAction": "none"
+	"name": "DeepWorkPlan Vim",
+	"dockerComposeFile": "../docker/local/docker-compose.yaml",
+	"service": "dwpvim",
+	"remoteUser": "dev",
+	"workspaceFolder": "/workspace",
+	// The container keeps running: Herdr may be attached to it.
+	"shutdownAction": "none"
 }

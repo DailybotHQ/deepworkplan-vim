@@ -67,8 +67,8 @@
   placeholders only.
 - Never bake SSH **private** host keys into any image.
 - `~/.ssh` stays mounted read-only; SSH publishes on loopback only.
-- Keep `LICENSE` (GPL-3.0) and `CREDITS.md` (mu-vim lineage) intact in every
-  change.
+- Keep `LICENSE` (MIT) and `CREDITS.md` (the mention of mu-vim) intact in every
+  change, and the provenance gate green: the license rests on it.
 - Do not require Dailybot-only paths or internal-only tooling; do not flip coding-CLI build
   args away from default `false`.
 

@@ -1,7 +1,7 @@
 # Contributing to DeepWorkPlan Vim
 
-Thanks for helping. This is one curated Neovim configuration (GPL-3.0,
-derived from mu-vim — see [CREDITS.md](CREDITS.md)); changes are welcome
+Thanks for helping. This is one curated Neovim configuration (MIT; its
+history is in [CREDITS.md](CREDITS.md)); changes are welcome
 when they keep it fast, consent-first and usable by both people and coding
 agents. AI agents start at [AGENTS.md](AGENTS.md), which links every guide.
 
@@ -165,4 +165,4 @@ Actions tab it only reports, unless `publish` is ticked.
 ## License
 
 By contributing you agree that your contributions are licensed under
-[GPL-3.0](LICENSE), the license of this project.
+[MIT](LICENSE), the license of this project.

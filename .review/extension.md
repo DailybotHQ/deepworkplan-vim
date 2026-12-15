@@ -61,8 +61,10 @@ secrets, and SSH surfaces; relaxed about stylistic Lua choices inside `lua/`.
 
 - **Language:** all code, comments, and docs in English; commit messages
   conventional (`feat:`, `fix:`, `perf:`, …) — the release workflow parses them.
-- **License lineage:** GPL-3.0 and the `CREDITS.md` attribution to
-  `AndresMpa/mu-vim` must survive every change. Dropping either is `critical`.
+- **License and provenance:** the MIT `LICENSE` and the mention of mu-vim in
+  `CREDITS.md` survive every change, and `scripts/check-provenance.sh` stays
+  green. Dropping either, weakening the gate, or an entry of
+  `.provenance-allow` that is no generic idiom is `critical`.
 - **Shell style:** `.editorconfig` — 2-space indent, LF, final newline,
   max line 100 (120 for Vim files). Shell entry points keep
   `set -euo pipefail` and the `die()`/usage pattern of `dev.sh`.
