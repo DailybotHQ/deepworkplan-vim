@@ -132,8 +132,10 @@ commit that reaches `main`: with a squash merge that is the title or the body of
 the pull request. The workflow then creates an annotated tag, publishes the
 CHANGELOG section as the notes and attaches the source archive, `install.sh`,
 `install.sh.sha256`, `surface.json` and `SHA256SUMS`. Only `main` publishes;
-re-running a run whose publish step failed finishes the same release. From the
-Actions tab it only reports, unless `publish` is ticked.
+re-running a run whose publish step failed finishes the same release. When `main`
+has moved on since, a push only warns about the tag without a release: run the
+workflow from the Actions tab with `publish` ticked to finish it. Without that tick
+a run by hand only reports.
 
 ## License
 

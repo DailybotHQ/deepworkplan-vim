@@ -51,7 +51,8 @@ also include `install.sh.sha256`, `surface.json` and the source archive.
 The website's [installer mirror](https://deepworkplan.com/vim/install.sh) is usable
 when its checksum matches the pinned release.
 
-The installer clones the configuration to `~/.config/nvim`; it needs git and curl,
+The installer clones the configuration to `~/.config/nvim`, or to the `nvim` folder
+of `XDG_CONFIG_HOME` when that is set, as Neovim reads it. It needs git and curl,
 and there are no plugins to download. It closes with a health check of the
 installed editor. `--tools` also installs ripgrep and `fd`, and `--lsp` the
 language servers your package manager knows.
