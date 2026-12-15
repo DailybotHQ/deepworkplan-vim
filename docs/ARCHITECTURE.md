@@ -60,6 +60,7 @@ Surfaces:
 - `theme`: `setup({ variant })`, which applies the palette to every group of [DESIGN.md](DESIGN.md); `:DwpTheme`.
 - `statusline`: `render()` over a state table, and `set()`, through which other modules cache their facts in.
 - `tabline`: the buffer tab line.
+- `layout`: which window is the dock, a float or part of the edit area; `edit_window()`, where files open.
 - `picker`: `pick({ items, prompt, preview, on_choice, format })`: the scoring, the floating window and its keys.
 - `find`: the sources over the picker: files (one search tool per repository: `rg`, `fd`, or a `vim.fs` walk), the live grep, the buffers, the help tags.
 - `recent`: the ordered, deduplicated store of recent files under the state directory.

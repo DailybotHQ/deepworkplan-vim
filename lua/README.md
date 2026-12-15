@@ -1,7 +1,7 @@
 # lua/ - the modules of DeepWorkPlan Vim
 
 The `init.lua` at the root of the repository requires `dwpvim` and does
-nothing else. The editor lives under `lua/dwpvim/`. Its boot chain is four
+nothing else. The editor lives under `lua/dwpvim/`. Its boot chain is five
 steps, in this order, and nothing else runs at boot: no feature module is
 loaded, no process is started and no file is read besides the configuration.
 
@@ -11,6 +11,7 @@ loaded, no process is started and no file is read besides the configuration.
 3. `keys.register()` - the mapping table; a callback loads its module on the
    first press.
 4. `theme.setup()` - the color scheme of the first frame.
+5. The lazy events - the autocommands that load a feature when its event fires.
 
 The target architecture, with every module of the finished editor, is
 [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
@@ -27,6 +28,9 @@ What exists now. One line on what each module owns.
 | `dwpvim/keys` | The mapping table `rows`, registered by `register()`; `registered()`, the live mappings of the editor; `index()`, the mapping index that `SPC h h` and `SPC ?` open. |
 | `dwpvim/palette` | Every color of the editor, by semantic role, for both themes, with its fallback on 16 colors. |
 | `dwpvim/theme` | The highlight groups by role; `setup({ variant })`, `toggle()`, `colors()`; `:DwpTheme`; the theme follows `background`. `colors/dwp.lua` and `colors/dwp-light.lua` make both reachable through `:colorscheme`. |
+| `dwpvim/layout` | The windows by their part: the dock, the floats, the edit area; `edit_window()`, where files open. |
+| `dwpvim/statusline` | `render(view)`, pure over a table of facts; `set(facts)`, how the owner of a fact hands it over; the events that count diagnostics and search matches. |
+| `dwpvim/tabline` | The listed buffers as tabs; `start()` shows the line while there is more than one. |
 | `dwpvim/health` | `:checkhealth dwpvim`: the runtime paths, the tools `git`, `rg` and `fd`, and the configuration in effect. |
 
 ## Dependency rule

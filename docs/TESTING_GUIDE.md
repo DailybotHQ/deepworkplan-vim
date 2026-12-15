@@ -67,6 +67,10 @@ smoke fails when the table and the editor disagree.
 [DESIGN.md](DESIGN.md) ⇄ `tests/smoke/theme.lua`: a new group goes into the
 document and the theme together, and every role keeps its contrast.
 
+`lua/dwpvim/statusline.lua`, `lua/dwpvim/tabline.lua` ⇄ the smokes of the same
+names: the render over given facts, the live grid, and a spy that fails when a
+redraw starts a process or reads a file.
+
 `install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
 harness green in the same change once the harness is adapted.
 

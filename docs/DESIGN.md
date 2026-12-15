@@ -64,9 +64,14 @@ rendered as idle or done.
 - **Status line.** One line per window, in this order: mode, branch,
   relative path, the modified `+` and read-only `-` flags, the diagnostics
   (`E` and `W` counts), the search count, line and column, the position in
-  the file. An inactive window draws the same segments without the mode.
+  the file. An inactive window draws the same segments without the mode. The
+  groups of the branch and the diagnostics have no background, so the line
+  keeps its own.
 - **Tab line.** The listed buffers as tabs, each its name and `+` when
-  modified, the active one highlighted. A click on a tab switches to it.
+  modified, the active one highlighted; its folder goes in front when two
+  buffers share a name. Tabs that do not fit are dropped from the sides, with
+  `<` or `>` in their place, and the active one always stays. A click on a tab
+  shows its buffer in the edit window.
 
 ## Semantic highlight roles
 

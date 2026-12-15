@@ -115,6 +115,10 @@ local options = {
 	smartcase = true,
 	swapfile = false,
 	writebackup = false,
+	statusline = "%!v:lua.require'dwpvim.statusline'.line()",
+	tabline = "%!v:lua.require'dwpvim.tabline'.line()",
+	showtabline = 0,
+	showmode = false,
 	signcolumn = "yes"
 }
 for name, want in pairs(options) do

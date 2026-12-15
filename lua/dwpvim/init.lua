@@ -9,6 +9,7 @@
 --   3. keys.register()  the mapping table; a callback loads its module on
 --                       the first press
 --   4. theme.setup()    the color scheme of the first frame
+--   5. lazy events      autocommands that load a feature when its event fires
 
 local options = require("dwpvim.options")
 local config = require("dwpvim.config")
@@ -20,3 +21,14 @@ config.load()
 keys.register()
 theme.setup({ variant = config.get("theme.variant") })
 theme.register()
+
+-- The lazy events. `once` drops the autocommand after its first run; the
+-- feature registers what it needs from then on.
+local group = vim.api.nvim_create_augroup("dwpvim", { clear = true })
+local function lazy(events, desc, once, run)
+	vim.api.nvim_create_autocmd(events, { group = group, desc = desc, once = once, callback = run })
+end
+
+lazy("VimEnter", "Start the tab line", true, function()
+	require("dwpvim.tabline").start()
+end)

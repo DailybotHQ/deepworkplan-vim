@@ -25,6 +25,13 @@ local values = {
 	-- `name~` file appears in the tree meanwhile (Neovim writes that copy
 	-- next to the file).
 	writebackup = false,
+	-- Both lines are expressions: the module that renders one loads on the
+	-- first redraw. The tab line stays hidden until lua/dwpvim/tabline.lua
+	-- sees a second listed buffer. The mode is a part of the status line.
+	statusline = "%!v:lua.require'dwpvim.statusline'.line()",
+	tabline = "%!v:lua.require'dwpvim.tabline'.line()",
+	showtabline = 0,
+	showmode = false,
 	-- The sign column is always there, so the change signs and the
 	-- diagnostics never shift the text when they appear.
 	signcolumn = "yes"
