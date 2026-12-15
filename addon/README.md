@@ -20,11 +20,11 @@ interface. Pin the editor by tag (`v2.0.0`), never by branch.
 
 | Interface 1 (v0.4.0 to v1.1.4) | Interface 2 |
 |---|---|
-| `identity_files` are `install.lua` and `lua/plugins.lua` | `lua/dwpvim/init.lua` and `install.sh`; the old pair is `version_1_identity_files` |
+| `identity_files` are the pair of v1, `install.lua` and `lua/plugins.lua` | `lua/dwpvim/init.lua` and `install.sh`; the old pair is `version_1_identity_files` |
 | `detect.marker` and `legacy_marker` | gone: there is no bootstrap, so there is no marker |
 | `install.skip_packages_env` and its note | `install.options`, every option with its environment twin |
 | `capabilities.plan_reader`, `orchestra_lanes` | `capabilities` is empty: version 2 reads no plan |
-| `uninstall` runs `delete.lua` with Lua | runs `uninstall.sh` with bash, on a terminal |
+| `uninstall` runs `delete.lua` of v1 with Lua | runs `uninstall.sh` with bash, on a terminal |
 
 ## Sections
 

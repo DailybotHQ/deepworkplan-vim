@@ -2,11 +2,11 @@
 
 ## Posture
 
-The test layer is being rebuilt on this branch for v2, the editor without
-plugins. Verified now: the provenance gate and its self-test, the public
-hygiene check and its self-test, the lint script, the startup gate, the smoke
-suite, the installer harness, the container installation and the contributor
-container.
+The tests run the real configuration in a headless Neovim, the real installer in
+synthetic homes, and the gates on planted faults. There are no mocks of the editor
+and no test framework: bash, git, Neovim 0.12+ and python3 are enough. CI runs
+every command below except the contributor container, of which it runs the mesh
+part.
 
 ## Commands (current)
 
@@ -18,7 +18,9 @@ Every command runs from the repository root.
 | `bash scripts/check-provenance.sh` | full — the clean-room gate: no tracked text file (except vendored `.agents/skills/` and `LICENSE`) shares a non-trivial line with the mu-vim import at commit `794cdd8`; exceptions in `.provenance-allow`, a stale one fails; needs the history of the repository | **verified on host** |
 | `bash tests/hygiene/run.sh` | full — self-test of the public-hygiene check: planted fakes in throwaway repositories prove every rule | **verified on host** |
 | `bash scripts/check-public-hygiene.sh` | full — no personal paths, private names, non-public emails or secret shapes in tracked files except vendored `.agents/skills/`; exceptions in `.public-hygiene-allow`, a stale one fails | **verified on host** |
-| `bash scripts/lint.sh` | full — every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`; no Lua interpreter and no `luac`), and every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` | **verified on host** |
+| `bash scripts/check-docs.sh` | full — relative links and their headings resolve, no placeholder remains, nothing that only v1 had is presented as current; needs python3 | **verified on host** |
+| `bash tests/docs/run.sh` | full — self-test of the docs check: each rule with a planted fault; 10 assertions | **verified on host** |
+| `bash scripts/lint.sh` | full — every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`; no Lua interpreter), and every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` | **verified on host** |
 | `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories; one smoke per area, listed in [tests/smoke/README.md](../tests/smoke/README.md); scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
 | `bash tests/perf/startup.sh` | full — the startup budgets of [PERFORMANCE.md](PERFORMANCE.md): the median overhead over bare Neovim, opening a file (30 ms) and with no argument (45 ms); `--runs N`, `--json`; needs python3 | **verified on host** |
 | `bash tests/installer/run.sh` | full — the real `install.sh` and `uninstall.sh` of the working tree in synthetic homes, with shims for the package managers and Neovim: [tests/installer/README.md](../tests/installer/README.md); needs bash, git, coreutils, curl, tar and `script`; scoped by a name pattern: `bash tests/installer/run.sh 'update*'` | **verified on host** |
@@ -54,6 +56,9 @@ with its reason.
 with a planted case in the self-test in the same change. Every tracked file ⇄
 the hygiene check: run it after adding or renaming files, not only after
 editing them.
+
+`scripts/check-docs.sh` ⇄ `tests/docs/run.sh`. Every Markdown file ⇄ the docs
+check.
 
 `init.lua` ⇄ `tests/smoke/boot.lua`: the boot chain, the options of
 `lua/dwpvim/options.lua` and the loaded modules are asserted after boot; a new
@@ -148,6 +153,7 @@ command.
 - Any change to `install.sh`, `uninstall.sh` or under `tests/installer/` → the
   installer harness; a change to `--nvim`, `--strict` or the self-check also →
   `bash tests/installer/container.sh`.
+- Any Markdown file, or a file that is renamed → `bash scripts/check-docs.sh`.
 - Any Lua file or shell script → `bash scripts/lint.sh`.
 - Any change to `init.lua`, under `lua/`, or to `docs/KEYBINDINGS.md` →
   `bash tests/smoke/run.sh` (the whole suite: a mapping or an option touches

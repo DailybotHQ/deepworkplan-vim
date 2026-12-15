@@ -1,7 +1,5 @@
 # Keybindings: the mapping contract of v2
 
-Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
-
 The leader is `<Space>`, written `SPC` in the tables. A chord such as
 `SPC f f` is the leader, then `f`, then `f`. `<C-p>` is Ctrl-p, `]c` is `]`
 then `c`, and a capital letter is typed as written (`SPC T t`, `SPC g C`).
@@ -83,20 +81,9 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC g f` | Pull, fast-forward only | git.remote |
 | n | `SPC g P` | Push the current branch | git.remote |
 
-**Status.** Every row above is a live global mapping with exactly this
-description, and every live global mapping of the editor with a description
-is a row above; `tests/smoke/keys.lua` proves both ways after every change.
-The bootable core registers the two help rows. Each later task moves its own
-rows from the table below to this one as it ships, and the keys smoke stays
-green after every move. Until a chord is a row above, it is not registered.
-
-## Planned in this build
-
-Every mapping v2 ships when the plan is complete. Until a chord moves to the
-live table, it is not registered.
-
-| Mode | Keys | Action | Module |
-|---|---|---|---|
+Every row above is a live global mapping with exactly this description, and
+every live global mapping of the editor with a description is a row above;
+`tests/smoke/keys.lua` proves both ways.
 
 ## Language server keys
 

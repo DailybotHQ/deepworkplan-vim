@@ -1,7 +1,5 @@
 # Performance: the startup budgets of v2
 
-Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
-
 Speed is the first requirement of v2. This document states the budgets, how
 they are measured, what each path of the editor may do, and when a change
 must run the startup gate.
@@ -56,6 +54,19 @@ Measured on 2026-12-07, headless, on the installed v1 with its 40 plugins
 Most of it was code loaded eagerly: about 182 ms of Lua modules required by
 the plugins and 32 ms of their VimScript. The language was not the cost; the
 amount of code loaded before the first file opened was. v2 loads none of it.
+
+## The numbers of v2
+
+Measured on 2026-12-15 with `bash tests/perf/startup.sh`; medians of 10 runs, in
+milliseconds:
+
+| Case | Bare Neovim | v2 | Overhead of v2 | Budget |
+|---|---|---|---|---|
+| Opening a file (Neovim 0.12.6, macOS) | 22.0 | 24.8 | +2.9 | 30 |
+| With no argument (Neovim 0.12.6, macOS) | 7.2 | 10.3 | +3.1 | 45 |
+
+In the contributor container (Neovim 0.12.5, Linux) the overheads were +5.7 and
++4.4 ms.
 
 ## What is forbidden where
 

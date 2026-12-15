@@ -1,7 +1,5 @@
 # DeepWorkPlan Vim v2: product specification
 
-Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
-
 ## What v2 is
 
 DeepWorkPlan Vim v2 is a Neovim configuration rebuilt from scratch: native
@@ -150,10 +148,9 @@ Grouped by pillar. Each capability names the module that owns it
 
 ## Deferred: the plan surfaces
 
-v1 showed the plans of a repository inside the editor. v2 does not: by the
-decision of the owner, these surfaces are deferred to a later plan: the plan
-sidebar, the plan reader, the lanes view, the plan segment of the status
-line, and the plans on the start page.
+v1 showed the plans of a repository inside the editor: a sidebar, a reader, a view
+of the lanes, a segment of the status line and a list on the start page. By the
+decision of the owner, v2 does not; they may come back in a later version.
 
 v2 has none of them. It does not read `.dwp/`, shows no empty state for a
 repository without plans, and never fails because a repository has none.
@@ -192,8 +189,7 @@ The v1 modules stay in history at the v1 tags.
   git command and without losing anything that was not confirmed.
 - **Safety.** Every deletion, overwrite, discard and removal asks first; a
   git command that writes acts on one path or one hunk.
-- **The contract.** `docs/KEYBINDINGS.md` equals the live mappings in every
-  task.
+- **The contract.** `docs/KEYBINDINGS.md` equals the live mappings.
 - **Install.** On a fresh machine one verified command produces a working
   editor, and an upgrade from v1 works in place.
 - **Independence.** The editor runs with no plan, no skill and no

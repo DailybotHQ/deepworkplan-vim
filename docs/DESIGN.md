@@ -1,7 +1,5 @@
 # DeepWorkPlan Vim v2: terminal UI design
 
-Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
-
 ## Scope and voice
 
 This document fixes where every surface of v2 sits, which highlight role

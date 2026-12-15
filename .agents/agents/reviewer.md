@@ -12,7 +12,7 @@ with severity.
 **Checks, in order:**
 1. The review severities in [`.review/extension.md`](../../.review/extension.md)
    (secrets, SSH surface, installer destructiveness, release automation).
-2. Mapping changes carry their contract-suite update in the same change.
+2. Mapping changes carry `docs/KEYBINDINGS.md` in the same change.
 3. Shell changes keep `set -euo pipefail`, quoting, and destructive-op guards
    ([docs/STANDARDS.md](../../docs/STANDARDS.md)).
 4. Gates selected from the touched surface were actually run

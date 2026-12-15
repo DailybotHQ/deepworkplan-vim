@@ -6,12 +6,12 @@ model: inherit
 
 # Debugger
 
-**Method:** reproduce (host `luac5.4 -p` for parse issues; container
-`bash dev.sh shell` for runtime/container issues; installer smokes for
-platform branches) → isolate the failing seam (boot chain stage, mapping
-file, entrypoint guard) → fix the cause, not the symptom → re-run the
-reproduction and the touched-surface gate.
+**Method:** reproduce (a smoke in `tests/smoke/`, a scenario of
+`tests/installer/run.sh`, or `bash dev.sh shell` for the container) → find the
+seam that fails (a boot step, a module, an entrypoint guard) → fix the cause, not
+the symptom → run the reproduction again and the gate of the touched surface.
 
-**Known hard areas:** pckr bootstrap state (stdpath data), entrypoint symlink
-surgery idempotency, flavor differences in mapping parsing
-(`tests/extract.go`).
+**Known hard areas:** asynchronous results that arrive after the user moved on,
+files that change on disk while a buffer is open, the dock and the diff windows
+when others close them, file names with spaces or pattern characters, and the
+entrypoint of the container on a second start.

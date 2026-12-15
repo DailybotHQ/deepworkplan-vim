@@ -1,7 +1,5 @@
 # DeepWorkPlan Vim v2: architecture
 
-Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
-
 ## Shape
 
 One product, one repository. The editor is `init.lua` plus `lua/dwpvim/`.
@@ -151,6 +149,8 @@ tests/smoke/             headless Neovim over scratch trees
 tests/perf/startup.sh    the startup budgets
 tests/provenance/run.sh  the self-test of the provenance gate, in throwaway repositories
 tests/installer/         the installer harness: run.sh and container.sh
+tests/docs/run.sh        the self-test of the docs check
+tests/release/run.sh     the release scripts, in throwaway repositories
 tests/hygiene/run.sh     the self-test of the public-hygiene check
 tests/container/run.sh   builds the image and boots the editor inside it
 ```
@@ -160,7 +160,7 @@ gate that selects zero smokes is not a pass. The gate scripts:
 
 - `scripts/lint.sh`: every Lua file under `lua/` and `tests/` parses, through Neovim itself (`loadfile`), and every shell script passes `bash -n`.
 - `scripts/check-provenance.sh`: no tracked file shares a non-trivial line with the import v1 descended from; exceptions are listed verbatim in `.provenance-allow` with a reason.
-- `scripts/check-docs.sh`: every relative link of the Markdown files resolves, no placeholder remains, and no retired v1 term is presented as current.
+- `scripts/check-docs.sh`: every relative link of the Markdown files resolves, no placeholder remains, and nothing that only v1 had is presented as current.
 - `scripts/check-workflows.sh`: every workflow is valid and every `run:` step names a repository script that exists.
 - `scripts/check-public-hygiene.sh`: no tracked file carries a personal path, a private name, a secret shape or a download piped into a shell.
 - `scripts/boot-check.sh`: the installed editor boots headless without errors.
@@ -196,8 +196,8 @@ jobs alone.
 
 `.github/workflows/ci.yml` runs on every pull request and on every push to
 `main`. Its jobs: the hygiene check and the provenance gate, each with its
-self-test; lint, with the workflow check and the self-test of the release
-scripts; the smoke suite; the startup gate; the installer harness; and the
+self-test; lint, with the docs check, the workflow check and the self-test of
+the release scripts; the smoke suite; the startup gate; the installer harness; and the
 container install, which also runs `scripts/boot-check.sh` on the installed
 editor. A last job named `CI gate` depends on all of them and fails unless
 every one succeeded; that single check is what branch protection requires

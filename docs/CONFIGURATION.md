@@ -1,7 +1,5 @@
 # Configuration of DeepWorkPlan Vim v2
 
-Status: v2 target - being implemented by PLAN_020_v2_from_scratch_rebuild.
-
 v2 is configured in JSON. Two files are read at start, in layers; a later
 layer wins.
 

@@ -66,8 +66,8 @@ a non-secret name; a real secret is rotated first, then removed.
   right before the move. Accepted: keys typed ahead on the terminal can
   answer the prompt (the user's own keyboard).
 - "Is this ours" is decided by the contents of the checkout (the boot chain
-  next to `install.sh`; for version 1 its pair `install.lua` +
-  `lua/plugins.lua`; the remote URL as fallback), so clones from mirrors or
+  next to `install.sh`; for version 1 its pair `install.lua` + `lua/plugins.lua`;
+  the remote URL as fallback), so clones from mirrors or
   renamed forks update in place instead of being treated as foreign configs.
 - `dwpvim.json` is tracked and is also the settings file of the user. An
   update moves an edited one into the `.git` directory of the checkout for

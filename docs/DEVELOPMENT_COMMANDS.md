@@ -55,48 +55,29 @@ bash dev.sh ask <machine-id> <pane> "<prompt>"
 ## Validation (gates)
 
 ```bash
-bash -n dev.sh
-bash -n docker/local/dwpvim/entrypoint.sh
-find lua utilities pckr -name '*.lua' -print0 | xargs -0 luac5.4 -p   # full Lua parse
-luac5.4 -p lua/mapping/git.lua                                  # scoped Lua parse
-bash scripts/check-public-hygiene.sh                            # public-hygiene rules (offline)
-bash tests/hygiene/run.sh                                       # hygiene check self-test
-bash scripts/boot-check.sh                                      # real config + plugins boot clean (needs the plugins installed)
-bash tests/run.sh                                               # contract suite — needs Podman/Docker
-cd tests && go test -count=1 -parallel 8 .                      # contract suite — needs Go on host
+bash scripts/lint.sh                    # every Lua file and shell script parses; or the paths given
+bash tests/smoke/run.sh                 # the smoke suite; or the names given: boot keys
+bash tests/perf/startup.sh              # the startup budgets; --runs N, --json
+bash scripts/boot-check.sh              # this checkout boots and saves a file; or the folder given
+bash scripts/check-docs.sh              # links, placeholders, nothing of v1 as current
+bash scripts/check-public-hygiene.sh    # no personal path, private name, secret shape
+bash scripts/check-provenance.sh        # no line of the old import; needs the full history
+bash scripts/check-workflows.sh         # the workflows; needs ruby
+bash tests/docs/run.sh                  # the self-tests of the gates above
+bash tests/hygiene/run.sh
+bash tests/provenance/run.sh
+bash tests/release/run.sh
 ```
 
-Status of each gate on a bare dev host (bash + lua + git): the first six run;
-the last two need a container or Go. See [TESTING_GUIDE.md](TESTING_GUIDE.md)
-for the evidence and the fallback.
+What each one proves, which change needs which, and what to do when one cannot
+run: [TESTING_GUIDE.md](TESTING_GUIDE.md).
 
-## Boot check (host, plugins installed)
+## The editor from this checkout
 
 ```bash
-bash scripts/boot-check.sh
+ln -s "$PWD" ~/.config/dwpvim-dev       # once; next to your own configuration
+NVIM_APPNAME=dwpvim-dev nvim
 ```
-
-Starts the real configuration headless (a throwaway `XDG_CONFIG_HOME` links
-`nvim` to this checkout; plugins and Mason packages come from the data
-directory) and fails on any error message, on a core module that does not
-load (LSP chain, completion, greeter, telescope, nvim-tree, lualine) and on a
-retired plugin that still loads. The smoke suite is hermetic and cannot see a
-stale `require` of a plugin; this can. Exit 2 means it could not run (no nvim
-or no plugins installed). It installs nothing.
-
-## dwp runtime smokes (host)
-
-```bash
-bash tests/smoke/run.sh
-```
-
-Headless Neovim over the repo's `lua/` tree with a minimal runtime — no
-container, no plugin sync, no network. Five sections (model, sidebar,
-reader, statusline, greeter, render, consistency, self-contained, addon surface, plugin lock; 789 assertions) over the committed fixtures
-in `tests/fixtures/dwp_plans/`. Required for any change under `lua/dwp/`;
-per-section scope and honest non-coverage: `tests/smoke/README.md`. Read
-the output for the `assertions OK` sentinel — nvim exits 0 even after a
-mid-script crash, so the exit code alone is not a pass.
 
 ## Installer harness (host)
 
@@ -123,29 +104,16 @@ flows live in `.agents/skills/deepworkplan/`, discovery is local.)
 
 ## Release
 
-Automatic: merge (or push) to `main` triggers
-`.github/workflows/auto-release.yml` — nothing to do while
-`addon/surface.json` names a released version; otherwise semver from commit
-prefixes, refused unless the surface version and a `CHANGELOG.md` section
-name it; annotated tag; release notes from the CHANGELOG; assets +
-`SHA256SUMS`. `[skip release]` in the merge body also suppresses. Only `main`
-publishes; manual dispatch defaults to a dry run; `prerelease: rc.1` cuts
-`vX.Y.Z-rc.1`; a re-run after a failed publish finishes that release.
+Automatic: a push to `main` runs `.github/workflows/auto-release.yml`, which
+publishes only when the tree names a version without a tag. The steps of a
+release pull request: [CONTRIBUTING.md](../CONTRIBUTING.md#releases). From the
+Actions tab the same workflow only reports, unless `publish` is ticked.
 
 ```bash
-bash scripts/release-notes.sh v0.4.0               # the notes a release would carry
-bash scripts/release-assets.sh v0.4.0 /tmp/assets  # rebuild a release's assets + SHA256SUMS from its tag
+bash scripts/release-plan.sh                       # would this commit be a release, and which?
+bash scripts/release-notes.sh v2.0.0               # the notes of a release
+bash scripts/release-assets.sh v2.0.0 tmp/assets   # its assets and SHA256SUMS, from its tag
 ```
 
 Verify a downloaded release: `sha256sum -c SHA256SUMS` (macOS:
 `shasum -a 256 -c SHA256SUMS`) in the directory holding the assets.
-
-## Orchestra view
-
-- `SPC O` / `:DwpLanes`: select an orchestrator plan and open its read-only lanes.
-- `L` in the plans sidebar: lanes for the selected plan.
-- `r` in the lanes view: refresh disk and optional live status; `q` / `Esc`: close.
-- Optional helper on PATH: `herdr-peers lanes --json` (lanes-v1, protocol 1).
-
-See [PLANS_SIDEBAR.md](PLANS_SIDEBAR.md#orchestra-lanes) for the table and snapshot
-contract. No agent CLI, Herdr or helper is required to read recorded lanes.

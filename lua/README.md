@@ -13,12 +13,12 @@ loaded, no process is started and no file is read besides the configuration.
 4. `theme.setup()` - the color scheme of the first frame.
 5. The lazy events - the autocommands that load a feature when its event fires.
 
-The target architecture, with every module of the finished editor, is
+The architecture, with the rules between the modules, is
 [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
 ## Module map
 
-What exists now. One line on what each module owns.
+One line on what each module owns.
 
 | Module | Owns |
 |---|---|

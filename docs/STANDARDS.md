@@ -19,10 +19,8 @@
 
 ## Lua (config tree)
 
-- The config tree is being rebuilt on this branch for v2. The target is
-  [ARCHITECTURE.md](ARCHITECTURE.md): modules under `lua/dwpvim/` that require
-  only `dwpvim.*` and the built-ins of Neovim, with nothing else running at
-  boot.
+- Modules live under `lua/dwpvim/` and require only `dwpvim.*` and the built-ins
+  of Neovim; nothing else runs at boot ([ARCHITECTURE.md](ARCHITECTURE.md)).
 - **Mapping changes are contract changes:** anything that registers a mapping
   keeps `docs/KEYBINDINGS.md` equal to the live mappings in the same change.
 
@@ -74,8 +72,9 @@
 
 ## Docs hygiene
 
-- Update `docs/` when a command, module, or convention changes
-  ([DOCUMENTATION_GUIDE conventions per file in README.md](README.md)).
+- Update `docs/` when a command, module, or convention changes; [README.md](README.md)
+  says what each file covers. `bash scripts/check-docs.sh` checks the links and
+  that nothing of v1 is presented as current.
 - No placeholder text ships (`[TODO]`, `<your command here>`).
 - Cross-link instead of duplicating: commands live in
   [DEVELOPMENT_COMMANDS.md](DEVELOPMENT_COMMANDS.md), gates in

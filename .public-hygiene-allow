@@ -2,7 +2,6 @@
 # One per line:  <path-glob> | <literal the hit line contains> | <reason>
 # Stale entries fail the check; secret-shaped exceptions must be obviously fake.
 
-.review/extension.md | /home/dev | documents the container's read-only SSH mount for user `dev`
 docs/SECURITY.md | /home/dev | documents the container's read-only SSH mount for user `dev`
 tests/installer/container.sh | /home/dev | the throwaway test container's generic user `dev`, not a person
 README.md | /home/dev/.local/bin | Dockerfile example for an image user named `dev` (ENV cannot expand $HOME)

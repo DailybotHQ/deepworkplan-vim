@@ -50,6 +50,10 @@ jobs:
       - uses: ./.github/actions/neovim
       - name: Every Lua file and shell script parses
         run: bash scripts/lint.sh
+      - name: The documentation
+        run: bash scripts/check-docs.sh
+      - name: Self-test of the docs check
+        run: bash tests/docs/run.sh
       - name: The workflows
         run: bash scripts/check-workflows.sh
       - name: Self-test of the release scripts

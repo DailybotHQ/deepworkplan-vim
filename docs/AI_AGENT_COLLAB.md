@@ -18,8 +18,8 @@ other.
 
 - Keep changes scoped to the touched surface ([TESTING_GUIDE.md](TESTING_GUIDE.md)
   escalation paths); do not reformat or "tidy" unrelated files.
-- Mapping files are contract surfaces: coordinate any `lua/mapping/` change
-  with the contract suite update in the same change.
+- The keys are a contract: a change of `lua/dwpvim/keys.lua` updates
+  [KEYBINDINGS.md](KEYBINDINGS.md) in the same change.
 - Conventional commits; small reviewable units; never mix a feature with
   harness churn in one commit.
 
@@ -35,7 +35,7 @@ other.
   reply grant). It is **not** the [herdr-peers](https://github.com/DailybotHQ/herdr-peers)
   protocol (`[herdr-peers] protocol=1` stamps built by a helper, depth and
   fan-out limits, a delegation record). The herdr-peers skill is vendored
-  separately at `.agents/skills/herdr-peers/` (v2.2.1, see
+  separately at `.agents/skills/herdr-peers/` (v2.4.2, see
   [AGENTS.md](../AGENTS.md#installed-dwp-addons)); both run on the Herdr
   0.9.5 the image installs.
 
@@ -57,7 +57,7 @@ unauthenticated, or `.dailybot/disabled` exists: skip silently.
 - Every Deep Work Plan closes with a Final Review whose security pass runs the
   **AI Diff Reviewer** locally (`.agents/skills/ai-diff-reviewer/` +
   [`.review/extension.md`](../.review/extension.md)) over the accumulated
-  change set — driven by the available coding agent (here: the `grok` CLI).
+  change set — driven by the coding agent that runs the plan.
   Verified `critical` findings block completion; an incomplete review is
   never a clean pass.
 - The CI surface (`pr-review.yml`) is not installed for now (declined);
