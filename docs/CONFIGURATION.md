@@ -9,9 +9,9 @@ layer wins.
 
 1. **The built-in defaults**, the table below.
 2. **`dwpvim.json` in the editor directory.** The editor directory is the
-   Neovim configuration directory, which is this repository itself. The
-   installer copies the sample from the root of the repository there when
-   none exists. What is set here applies to every project.
+   Neovim configuration directory, which is this repository itself. So
+   the sample is already there after an installation, and an update keeps
+   the file you edited. What is set here applies to every project.
 3. **`.dwpvim.json` in the project.** The project is the working directory
    Neovim was started in. What is set here applies to that project only;
    commit the file to share it. A project file comes with the repository, so
@@ -127,4 +127,4 @@ its own:
 ```
 
 The file at the root of the repository is this one with every value at its
-default. It is the sample the installer copies.
+default. It is your settings file after an installation.

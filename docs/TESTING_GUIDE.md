@@ -4,9 +4,9 @@
 
 The test layer is being rebuilt on this branch for v2, the editor without
 plugins. Verified now: the provenance gate and its self-test, the public
-hygiene check and its self-test, the lint script, the startup gate, and the
-smoke suite. Being adapted: the installer harness and
-the boot check. Each row below says which.
+hygiene check and its self-test, the lint script, the startup gate, the smoke
+suite, the installer harness and the container installation. Being adapted: the
+boot check. Each row below says which.
 
 ## Commands (current)
 
@@ -21,9 +21,9 @@ Every command runs from the repository root.
 | `bash scripts/lint.sh` | full — every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`; no Lua interpreter and no `luac`), and every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` | **verified on host** |
 | `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories; one smoke per area, listed in [tests/smoke/README.md](../tests/smoke/README.md); scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
 | `bash tests/perf/startup.sh` | full — the startup budgets of [PERFORMANCE.md](PERFORMANCE.md): the median overhead over bare Neovim, opening a file (30 ms) and with no argument (45 ms); `--runs N`, `--json`; needs python3 | **verified on host** |
-| `bash tests/installer/run.sh` | the compatibility harness over the real `install.sh`; its scenarios still reference the removed Lua installer | **being adapted — not verified** |
+| `bash tests/installer/run.sh` | full — the real `install.sh` and `uninstall.sh` of the working tree in synthetic homes, with shims for the package managers and Neovim: [tests/installer/README.md](../tests/installer/README.md); needs bash, git, coreutils, curl, tar and `script`; scoped by a name pattern: `bash tests/installer/run.sh 'update*'` | **verified on host** |
 | `bash scripts/boot-check.sh` | boots the real config with its plugins | **being adapted — not verified** |
-| `bash tests/installer/container.sh` | the image one-liner in Debian as a non-root user; needs Docker and network | **being adapted — not verified** |
+| `bash tests/installer/container.sh` | the installation of an image: Debian, a non-root user, no terminal, `--strict`, with the real Neovim; needs Docker and network | **verified on host** |
 
 Scripts stay compatible with bash 3.2. The provenance gate and the lint
 script need git; the lint script and the smoke suite need Neovim 0.12 or
@@ -116,8 +116,10 @@ them.
 
 `lua/dwpvim/start.lua` ⇄ `tests/smoke/start.lua`.
 
-`install.sh` ⇄ `tests/installer/run.sh`: a change to the installer needs its
-harness green in the same change once the harness is adapted.
+`install.sh` and `uninstall.sh` ⇄ `tests/installer/run.sh`: a change to one of
+them needs the harness green in the same change. The server packages of `--lsp`
+⇄ `lua/dwpvim/lsp/servers.lua`, which the harness compares. `health.self_check`
+⇄ the last step of `install.sh` ⇄ `tests/smoke/boot.lua`.
 
 ## Consumer policy
 
@@ -132,7 +134,9 @@ command.
   provenance self-test and the gate.
 - Any change under `tests/hygiene/` or `scripts/check-public-hygiene.sh` → the
   hygiene self-test and the check.
-- Any change to `install.sh` → the installer harness.
+- Any change to `install.sh`, `uninstall.sh` or under `tests/installer/` → the
+  installer harness; a change to `--nvim`, `--strict` or the self-check also →
+  `bash tests/installer/container.sh`.
 - Any Lua file or shell script → `bash scripts/lint.sh`.
 - Any change to `init.lua`, under `lua/`, or to `docs/KEYBINDINGS.md` →
   `bash tests/smoke/run.sh` (the whole suite: a mapping or an option touches

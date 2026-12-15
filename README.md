@@ -47,60 +47,62 @@ plan views in one editor. It works on its own; DeepWorkPlan and Herdr are option
 
 ## Install and quickstart
 
-The current release is **v1.1.4**, for macOS, Linux or WSL, with
+The current release is **v2.0.0**, for macOS, Linux or WSL, with
 [Neovim 0.12+](https://github.com/neovim/neovim/wiki/Installing-Neovim).
 Download the tag-pinned installer and release checksums, verify the installer,
 then run it from a terminal:
 
 ```bash
-curl -fsSL -o install.sh https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v1.1.4/install.sh
-curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v1.1.4/SHA256SUMS
+curl -fsSL -o install.sh https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/install.sh
+curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/SHA256SUMS
 awk '$2 == "install.sh" { print }' SHA256SUMS | shasum -a 256 -c -
-bash install.sh --version 1.1.4
+bash install.sh --version 2.0.0
 nvim
 ```
 
 The verification prints `install.sh: OK`. On Linux, `sha256sum -c -` can replace
 `shasum -a 256 -c -`. Stop if verification fails. The
-[release assets](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v1.1.4)
+[release assets](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v2.0.0)
 also include `install.sh.sha256`, `surface.json` and the source archive.
 The website's [installer mirror](https://deepworkplan.com/vim/install.sh) is usable
 when its checksum matches the pinned release.
 
-The installer preflights git, curl and Lua, clones the configuration to
-`~/.config/nvim`, runs system setup and installs the pinned plugins headlessly.
+The installer clones the configuration to `~/.config/nvim`; it needs git and curl,
+and there are no plugins to download. It closes with a health check of the
+installed editor. `--tools` also installs ripgrep and `fd`, and `--lsp` the
+language servers your package manager knows.
 It asks before moving an existing foreign configuration to
 `~/.config/previous-deepworkplan-vim`; without a terminal it stops unless backup
 is explicitly authorized with `--yes`. Local edits are preserved through that
-backup path rather than overwritten. Rerunning updates an existing installation.
+backup path rather than overwritten. Rerunning updates an existing installation,
+version 1 included, and keeps your `dwpvim.json`.
 
-For an image or CI environment that already provides git, curl, Lua, a C compiler,
-Node.js and pnpm, run the verified installer as a non-root user:
+For an image or CI environment that already provides git and curl, run the
+verified installer as a non-root user:
 
 ```bash
-bash install.sh --version 1.1.4 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict
 ```
 
 This installs checksum-verified Neovim into `~/.local/opt`, links it under
-`~/.local/bin` and fails on incomplete or unpinned plugin installations. Put
+`~/.local/bin` and fails when the installed editor does not pass its check. Put
 `~/.local/bin` on PATH (`/home/dev/.local/bin` for the contributor image’s `dev`
 user). `bash install.sh --help` lists version selection, offline
 sources and all other options; [development commands](docs/DEVELOPMENT_COMMANDS.md)
 cover the contributor container and mesh.
 
 On Windows, install Neovim with `winget install -e --id Neovim.Neovim`, then use
-Git Bash with git and Lua on PATH:
+Git Bash with git on PATH:
 
 ```bash
-git clone --branch v1.1.4 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
-cd "$LOCALAPPDATA/nvim" && lua install.lua
+git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
 nvim
 ```
 
-For a manual Unix install, clone the same tag into `~/.config/nvim` and run
-`lua install.lua` there. To uninstall, run `lua ~/.config/nvim/delete.lua`
-(Windows: `lua "$LOCALAPPDATA/nvim/delete.lua"` in Git Bash). It lists the paths
-and asks before removal; Neovim itself stays installed.
+For a manual Unix install, clone the same tag into `~/.config/nvim` and start
+`nvim`. To uninstall, run `bash ~/.config/nvim/uninstall.sh`: it lists what it
+removes, asks, and offers to bring your earlier configuration back. Neovim
+itself stays installed.
 
 ## Core usage
 

@@ -40,6 +40,9 @@ local values = {
 -- Set every value. The explorer takes the place of netrw, which would open a
 -- listing of its own for a folder.
 local function apply()
+	-- Only the packages Neovim ships with. What another setup left under the
+	-- data directory (version 1 kept its plugins there) would start by itself.
+	vim.o.packpath = vim.env.VIMRUNTIME
 	vim.g.loaded_netrw = 1
 	vim.g.loaded_netrwPlugin = 1
 	for name, value in pairs(values) do

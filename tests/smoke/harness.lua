@@ -122,7 +122,9 @@ function harness.repository(files)
 	end
 	function repository.read(path)
 		local full = repository.dir .. "/" .. path
-		return vim.fn.filereadable(full) == 1 and vim.fn.readfile(full) or nil
+		-- One step: a child may delete the file between a check and the read.
+		local there, lines = pcall(vim.fn.readfile, full)
+		return there and lines or nil
 	end
 	repository.git("init", "-q", "-b", "main")
 	if files then

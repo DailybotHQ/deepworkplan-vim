@@ -146,7 +146,7 @@ Grouped by pillar. Each capability names the module that owns it
 - **Installer** (`install.sh`, `uninstall.sh`). One command, pinned to a
   release tag and verified by checksum, with consent and a backup before it
   moves an existing configuration; nothing to bootstrap. The uninstaller
-  removes only what the installer created, after listing it and asking.
+  removes the configuration directory, after listing it and asking.
 
 ## Deferred: the plan surfaces
 

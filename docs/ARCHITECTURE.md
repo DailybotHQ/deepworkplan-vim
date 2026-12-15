@@ -52,7 +52,7 @@ Core:
 
 - `init`: the boot chain above and the table of lazy events.
 - `config`: the defaults, the schema, the two JSON files and the merge, with the source of each value and the warnings; `:DwpConfig` with `edit` and `reload`. A reload calls `configure()` of every loaded module that has one.
-- `options`: the Neovim options v2 sets: the sane defaults and the performance flags that measured as wins.
+- `options`: the Neovim options v2 sets: the sane defaults and the performance flags that measured as wins; and the package path, which is the one of Neovim alone.
 - `keys`: the mapping table and its registration; `index()`, the live mappings through the picker.
 - `health`: `:checkhealth dwpvim`: runtime paths, the tools `git`, `rg` and `fd`, the configuration in effect, the missing servers.
 
@@ -179,7 +179,9 @@ jobs alone.
   to bootstrap. Its options: `--version`, `--nvim`, `--yes`,
   `--skip-packages`, `--strict`, `--tools` (ripgrep and `fd`, best effort)
   and `--lsp` (the servers the package manager knows, off by default). A
-  headless self-check closes the install; `--strict` makes it fatal.
+  headless self-check (`health.self_check`) closes the install; `--strict`
+  makes it fatal. It installs 2.0.0 or newer, and an update keeps the
+  `dwpvim.json` of the user.
 - **Manual.** Clone the tag into the Neovim configuration directory and
   start Neovim. There is nothing else to run.
 - **Uninstall.** `uninstall.sh` removes the configuration directory only when

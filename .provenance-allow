@@ -13,7 +13,6 @@ fetch-depth: 0	a checkout option
 docker compose -f docker/local/docker-compose.yaml build \	the documented build command of the contributor container
 --build-arg INSTALL_CLAUDE_CLI=true --build-arg INSTALL_CODEX_CLI=true	the documented build arguments of the contributor container
 # DeepWorkPlan Vim	the product title; the README is rewritten later on this branch
-local installer = require("utilities.installation.installer")	a line of the v1 installer harness; the harness is rewritten with the installer
 charset = utf-8	a standard EditorConfig directive
 end_of_line = lf	a standard EditorConfig directive
 max_line_length = 100	a standard EditorConfig directive

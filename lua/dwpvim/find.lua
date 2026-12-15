@@ -76,10 +76,12 @@ find.sources = {
 	{
 		name = "fd",
 		available = function()
-			return vim.fn.executable("fd") == 1
+			return vim.fn.executable("fd") == 1 or vim.fn.executable("fdfind") == 1
 		end,
 		list = function(root, done)
-			run({ "fd", "--type", "f", "--hidden", "--exclude", ".git", "--color", "never", "--strip-cwd-prefix" }, root, 1, done)
+			-- Debian calls it fdfind.
+			local command = vim.fn.exepath("fd") ~= "" and "fd" or "fdfind"
+			run({ command, "--type", "f", "--hidden", "--exclude", ".git", "--color", "never", "--strip-cwd-prefix" }, root, 1, done)
 		end,
 	},
 	{

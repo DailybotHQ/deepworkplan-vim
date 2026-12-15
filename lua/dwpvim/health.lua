@@ -138,6 +138,9 @@ local function report_tools()
 	vim.health.start("tools")
 	for _, tool in ipairs(tools) do
 		local path = vim.fn.exepath(tool.name)
+		if path == "" and tool.name == "fd" then
+			path = vim.fn.exepath("fdfind") -- its name in Debian
+		end
 		if path ~= "" then
 			vim.health.ok(("%s: %s"):format(tool.name, path))
 		elseif tool.name == "git" then
@@ -205,6 +208,50 @@ function health.check()
 	report_tools()
 	report_servers()
 	report_config()
+end
+
+-- What went wrong in this start: errors in the messages, errors in the report.
+local function problems()
+	local messages = vim.api.nvim_exec2("messages", { output = true }).output
+	local found = vim.tbl_filter(function(line)
+		return line:find("^E%d+:") ~= nil or line:find("^Error ") ~= nil or line:find("stack traceback", 1, true) ~= nil
+	end, vim.split(messages, "\n"))
+	vim.cmd("checkhealth dwpvim")
+	local report = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+	if not vim.iter(report):any(function(line)
+		return line:find("runtime paths", 1, true) ~= nil
+	end) then
+		found[#found + 1] = "the health report is empty"
+	end
+	for _, line in ipairs(report) do
+		if line:find("ERROR", 1, true) then
+			found[#found + 1] = vim.trim(line)
+		end
+	end
+	return found
+end
+
+--- The check that closes an installation: let the editor start to its end,
+--- then leave with status 0, or print what is wrong and leave with status 1.
+--- It is called from the command line of a headless Neovim, before VimEnter.
+function health.self_check()
+	local function finish()
+		local ok, found = pcall(problems)
+		if not ok then
+			found = { tostring(found) }
+		end
+		if #found == 0 then
+			vim.cmd("qall!")
+		end
+		io.stderr:write(table.concat(found, "\n") .. "\n")
+		vim.cmd("cquit 1")
+	end
+	-- The features that start after the first frame get a moment.
+	local function started()
+		vim.defer_fn(finish, 200)
+	end
+	local check = { once = true, desc = "Check this installation and leave", callback = started }
+	vim.api.nvim_create_autocmd("VimEnter", check)
 end
 
 return health

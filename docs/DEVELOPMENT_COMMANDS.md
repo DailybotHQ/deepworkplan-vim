@@ -12,19 +12,21 @@ curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh
 curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256
 shasum -a 256 -c install.sh.sha256      # Linux: sha256sum -c install.sh.sha256
 bash install.sh                         # --help lists the options; --version latest|X.Y.Z|'>=X.Y.Z'
-bash install.sh --version 0.5.0 --nvim 0.12.5 --skip-packages --strict   # images and CI
+bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict   # images and CI
+bash install.sh --tools --lsp           # also ripgrep, fd and the language servers the package manager knows
 ```
 
-Manual:
+Manual (there is nothing else to run):
 
 ```bash
-git clone --branch v0.6.0 https://github.com/DailybotHQ/deepworkplan-vim.git ~/.config/nvim
-cd ~/.config/nvim && lua install.lua      # needs lua / lua5.4 / luajit + git; sudo only for packages
+git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git ~/.config/nvim
 nvim
 ```
 
-Windows: clone into `%LOCALAPPDATA%\nvim`, then `lua install.lua`.
-Uninstall: `lua delete.lua` (from the clone).
+Windows: clone into `%LOCALAPPDATA%\nvim`.
+
+Uninstall: `bash ~/.config/nvim/uninstall.sh` (lists, asks; `--dir <path>` for
+another destination).
 
 ## Contributor container
 
@@ -104,60 +106,19 @@ per-section scope and honest non-coverage: `tests/smoke/README.md`. Read
 the output for the `assertions OK` sentinel — nvim exits 0 even after a
 mid-script crash, so the exit code alone is not a pass.
 
-## Installer smokes (multi-distro)
+## Installer harness (host)
 
 ```bash
-docker compose -f compose.yml run --rm <service>   # root compose.yml — distro installer smokes
+bash tests/installer/run.sh               # all scenarios
+bash tests/installer/run.sh 'uninstall*'  # the ones whose name matches
+bash tests/installer/container.sh         # in a real image; needs Docker and network
 ```
 
-Run from the repo root; consult `compose.yml` for the service names. The
-apk/emerge/zypper legs are smoke-only — outside the supported set
-(brew, pacman, apt-get, dnf; +WSL-as-Linux) the installer is expected to
-refuse, and the legs prove that refusal is clean.
-
-## Installer compatibility harness (host)
-
-```bash
-bash tests/installer/run.sh
-```
-
-Runs the real `install.sh` in synthetic roots against PATH shims — bash,
-git, coreutils, `script` for the one pty scenario (util-linux or BSD/macOS),
-and a real `lua5.4` on PATH for the four `delete.lua`/probe scenarios; no
-container, no network, no Neovim, no real `install.lua` leg. Branch-independent:
-the fixture's `main` is the commit under test and carries the release tag
-baked into `install.sh` (annotated, like real releases); git may use the
-file protocol only and no system gitconfig, so nothing reaches the network
-or reads host config. 58 scenarios: version selection (exact, v-prefix,
-latest through `bash -s --`, floor, missing, conflict, bad strings), options
-(unknown, help), `--strict` (failed bootstrap, missing plugins, empty clones, plugin commits against the lock),
-`--nvim` (checksum mismatch, no checksum, verified install and its rerun),
-`--yes`, install.lua's unattended answers, the update
-path (canonical source with `DWP_VIM_SOURCE` unset, an old-fork origin
-refused without a terminal (also piped) and moved aside on consent, local
-edits refused, an unreadable status refused,
-an unreachable source), the
-release-tag default (fresh, explicit `main`, update from an older commit,
-local commits refused on the tag and branch paths), `DWP_VIM_SKIP_PACKAGES`
-(missing tool, tools present, `0` = off), the pnpm fallback under real Lua
-(npm, never a pipe), the script read through a real pipe (fresh install,
-foreign config untouched), the four
-package-manager legs and their sudo policy, the consent/backup envelope
-(piped abort, pty consent, backup collision, DEST-is-file),
-clone-vs-update (including the diverged-local die), OS refusals
-(MINGW/unknown), the XDG/`NVIM_APPNAME` bootstrap composition, the
-real-Lua uninstaller guards, the failing-setup agent handoff, and the
-uninstall one-liner verification, and the consent-EOF tri-state probes
-(absent input aborts, never auto-answers), and the realpath fallback
-probes (BSD/no-realpath hosts still resolve paths). The three former KNOWN-DEFECT pins (audit
-I-1, I-2, I-19) were flipped to fixed-behavior assertions by the
-remediation; any regression there fails the suite. Success sentinel:
-`INSTALLER HARNESS: OK (58 scenarios)`. The image one-liner in a real
-container (needs Docker and network): `bash tests/installer/container.sh` —
-sentinel `CONTAINER INSTALL: OK`. Scope and bounds:
-[`tests/installer/README.md`](../tests/installer/README.md). Required for
-any change to `install.sh`, `install.lua`, `delete.lua` or
-`utilities/installation/`.
+The first runs the real `install.sh` and `uninstall.sh` of the working tree in
+synthetic homes: no network, no Docker, no Neovim, no Lua interpreter. Success
+sentinel: `INSTALLER HARNESS: OK (36 scenarios)`. The second installs in Debian
+as a non-root user and starts the real editor; sentinel `CONTAINER INSTALL:
+OK`. Scope and bounds: [`tests/installer/README.md`](../tests/installer/README.md).
 
 ## DWP harness (plan work)
 

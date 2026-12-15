@@ -178,4 +178,26 @@ local health = require("dwpvim.health")
 h.eq(health.foreign_paths(), {}, "runtime paths the health module reports as outside")
 h.eq(health.sourced_from_pack(), {}, "files the health module reports as sourced from a pack directory")
 
+-- 7. A package that another setup left in the data directory does not start:
+-- version 1 kept its plugins there.
+local data = h.scratch()
+vim.fn.mkdir(data .. "/nvim/site/pack/pckr/start/old/plugin", "p")
+vim.fn.writefile({ "let g:old_package = 1" }, data .. "/nvim/site/pack/pckr/start/old/plugin/old.vim")
+local child = h.child({ cwd = h.scratch(), env = { XDG_DATA_HOME = data } })
+h.check(child.lua("return vim.g.old_package == nil"), "a package of the data directory started")
+child.stop()
+
+-- 8. The check that closes an installation, in the same words as install.sh.
+local CHECK = [[lua if not pcall(function() require("dwpvim.health").self_check() end) then vim.cmd("cquit 1") end]]
+h.check(table.concat(vim.fn.readfile("install.sh"), "\n"):find(CHECK, 1, true) ~= nil, "install.sh runs another check")
+local function self_check(...)
+	local command = { vim.v.progpath, "--headless", ... }
+	vim.list_extend(command, { "-c", CHECK })
+	return vim.system(command, { cwd = h.scratch(), text = true }):wait(20000)
+end
+h.eq(self_check().code, 0, "the status of the self-check: " .. self_check().stderr)
+local broken = self_check("--cmd", "lua package.preload['dwpvim.tabline'] = function() error('planted') end")
+h.eq(broken.code, 1, "the status of the self-check with a broken module")
+h.check(broken.stderr:find("planted", 1, true) ~= nil, "the self-check does not say what broke: %s", broken.stderr)
+
 h.done()
