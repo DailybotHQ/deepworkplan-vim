@@ -104,6 +104,11 @@ function view.moves()
 	return moves
 end
 
+--- Count a move that a key of the user made through select().
+function view.moved()
+	moves = view.moves() + 1
+end
+
 --- The row under the cursor of the explorer, or nil.
 function view.selected()
 	local win = view.window()

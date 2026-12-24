@@ -10,6 +10,25 @@ section below, and its assets ship with `SHA256SUMS`. Pin by tag.
 
 ## [Unreleased]
 
+## [v2.0.1] - 2026-12-24
+
+### Changed
+
+- The contributor container uses `debian:trixie-20261218-slim`.
+
+### Fixed
+
+- `SPC q w` no longer amends or makes a commit when a commit message is open: it
+  shows the message and stays.
+- `SPC z` in a terminal no longer undoes a change in the file of another window.
+- `SPC s` asks for a name again after one that could not be written.
+- Explorer: `h` counts as a move, so a new file that appears late does not take
+  the cursor back.
+- Git review: a refresh keeps the open diff when the file asked for next is gone.
+- The addon surface and the README say when version 1 is updated in place: a clean
+  checkout whose origin is this project. Any other is handled as an existing
+  configuration, with a question.
+
 ## [v2.0.0] - 2026-12-24
 
 A new editor, written from scratch in Lua for Neovim 0.12, with no plugins.
@@ -702,7 +721,9 @@ only until this tag.
   and the contributor container with the Herdr mesh. Derived from
   [mu-vim](https://github.com/AndresMpa/mu-vim) by Andrés M Prieto; GPL-3.0.
 
-[Unreleased]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.4...HEAD
+[Unreleased]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v2.0.1...HEAD
+[v2.0.1]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v2.0.0...v2.0.1
+[v2.0.0]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.4...v2.0.0
 [v1.1.4]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.3...v1.1.4
 [v1.1.3]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.2...v1.1.3
 [v1.1.2]: https://github.com/DailybotHQ/deepworkplan-vim/compare/v1.1.1...v1.1.2

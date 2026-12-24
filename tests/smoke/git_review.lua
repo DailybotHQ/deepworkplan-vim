@@ -291,6 +291,17 @@ child.lua([[
 	vim.api.nvim_exec_autocmds("User", { pattern = "DwpvimGitChanged", modeline = false })
 ]])
 h.check(child.wait('vim.fn.bufname() == "dwpvim://b/b.txt"'), "a refresh dropped the diff that was asked for")
+-- One whose file is gone before it was read leaves the open diff alone.
+child.lua([[
+	local git = require("dwpvim.git")
+	local current, entry = git.current, git.current.files["a.txt"]
+	require("dwpvim.git.diff").show(entry, false, { root = current.root })
+	current.files["a.txt"] = nil
+	vim.api.nvim_exec_autocmds("User", { pattern = "DwpvimGitChanged", modeline = false })
+	current.files["a.txt"] = entry
+]])
+h.check(child.wait('require("dwpvim.git.diff").latest() == require("dwpvim.git.diff").current()'), "a diff is still being read")
+h.eq(child.lua('return (require("dwpvim.git.diff").current() or { entry = {} }).entry.path'), "b.txt", "the open diff after another was gone")
 child.keys("<Space>gs")
 child.wait('vim.bo.filetype == "dwpvim-review"')
 child.lua('vim.api.nvim_set_current_win(require("dwpvim.layout").edit_window())')

@@ -14,7 +14,7 @@ requires the editor; this file only makes the optional integration exact.
 | `version` | The release tag this tree is (or becomes). It never lags the newest `vX.Y.Z` tag; at a tagged commit it equals that tag. |
 
 Additive changes (a new optional key, a new feature entry) keep the
-interface. Pin the editor by tag (`v2.0.0`), never by branch.
+interface. Pin the editor by tag (`v2.0.1`), never by branch.
 
 ### From interface 1 to 2
 

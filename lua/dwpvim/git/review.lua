@@ -149,21 +149,25 @@ end
 
 -- The repository changed: draw again, and bring the diff up to date. One whose
 -- file left its group has nothing to show anymore. A diff that is still being
--- read is the choice of the user: it is read again, and not the one before it.
+-- read is the choice of the user: it is read again, and the one before it only
+-- when the file of the choice is gone.
 local function follow()
 	draw_list()
-	local now = diff.latest()
-	if not now then
+	local open = diff.current()
+	local function again(now)
+		local entry = git.current and git.current.root == now.root and git.current.files[now.entry.path]
+		local group = now.staged and "Staged" or now.entry.untracked and "Untracked" or "Unstaged"
+		if entry and in_group(entry, group) then
+			diff.show(entry, now.staged, { root = now.root, focus = now.focus == true, on_close = now.on_close })
+			return true
+		end
+	end
+	local latest = diff.latest()
+	if not latest or again(latest) or (open and open ~= latest and again(open)) then
 		return
 	end
-	local entry = git.current and git.current.root == now.root and git.current.files[now.entry.path]
-	local group = now.staged and "Staged" or now.entry.untracked and "Untracked" or "Unstaged"
-	if entry and in_group(entry, group) then
-		diff.show(entry, now.staged, { root = now.root, focus = now.focus == true, on_close = now.on_close })
-	else
-		local open, win = diff.current(), vim.api.nvim_get_current_win()
-		diff.close(open ~= nil and (win == open.left or win == open.right))
-	end
+	local win = vim.api.nvim_get_current_win()
+	diff.close(open ~= nil and (win == open.left or win == open.right))
 end
 
 -- 3. The actions, each on one file.
