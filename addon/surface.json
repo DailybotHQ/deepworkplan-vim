@@ -1,7 +1,7 @@
 {
   "name": "deepworkplan-vim",
   "interface": 2,
-  "version": "v2.0.0",
+  "version": "v2.0.1",
   "repository": "https://github.com/DailybotHQ/deepworkplan-vim",
   "license": "MIT",
   "requires": {
@@ -26,28 +26,28 @@
     "states": {
       "installed": "the config dir holds every identity file and the surface file; read interface and version from the surface file",
       "installed_without_surface": "every identity file and no surface file: a damaged install of version 2; install.sh sees a local edit and handles it as an existing config",
-      "version_1": "the config dir holds both version_1_identity_files: an older release; install.sh updates it in place",
+      "version_1": "the config dir holds both version_1_identity_files: an older release; see install.consent.version_1 for what install.sh does with it",
       "existing_config": "the config dir is not empty and is none of the above: a foreign config; never overwrite it without consent",
       "absent": "the config dir is missing or empty"
     },
     "read_only": true
   },
   "install": {
-    "ref": "v2.0.0",
+    "ref": "v2.0.1",
     "ref_env": "DWP_VIM_REF",
     "version_env": "DWP_VIM_VERSION",
     "script": {
-      "url": "https://raw.githubusercontent.com/DailybotHQ/deepworkplan-vim/v2.0.0/install.sh",
-      "release_asset_url": "https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/install.sh",
+      "url": "https://raw.githubusercontent.com/DailybotHQ/deepworkplan-vim/v2.0.1/install.sh",
+      "release_asset_url": "https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.1/install.sh",
       "mirror_url": "https://deepworkplan.com/vim/install.sh",
       "mirror_note": "the copy of the website; use it only when its sha256 equals script.sha256",
       "sha256_file": "install.sh.sha256 (next to install.sh on the website and on the release)",
-      "sha256": "2bdbea6f7428872c81b0e5933843886d47f9f0cafca2b5c7b103e69cad29c75e"
+      "sha256": "b4343d151f04a94939a648f91eb46a54da5ce7783520c1451eb10720a89153e7"
     },
     "steps": [
       "download script.url (or release_asset_url, or mirror_url) to a local file named install.sh",
       "verify that its sha256 equals script.sha256; stop on a mismatch",
-      "run it: bash install.sh (it installs its own release, v2.0.0)"
+      "run it: bash install.sh (it installs its own release, v2.0.1)"
     ],
     "needs": [
       "git",
@@ -65,21 +65,21 @@
       "--yes": "DWP_VIM_YES"
     },
     "container": {
-      "command": "bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict",
+      "command": "bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict",
       "note": "images and CI: non-root, no terminal; --nvim installs the official Neovim tarball (sha256-verified); --strict fails when the self-check of the installed editor fails; the image provides git, curl and tar",
       "min_neovim": "0.12"
     },
     "manual": [
-      "git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git <config_dir>"
+      "git clone --branch v2.0.1 https://github.com/DailybotHQ/deepworkplan-vim.git <config_dir>"
     ],
     "windows": [
       "winget install -e --id Neovim.Neovim",
-      "git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git \"$env:LOCALAPPDATA\\nvim\""
+      "git clone --branch v2.0.1 https://github.com/DailybotHQ/deepworkplan-vim.git \"$env:LOCALAPPDATA\\nvim\""
     ],
     "windows_shell": "PowerShell; in Git Bash the target is \"$LOCALAPPDATA/nvim\"",
     "consent": {
       "existing_config": "an interactive run asks before it moves the config aside; a run without a terminal stops with instructions and leaves it untouched, unless --yes (DWP_VIM_YES=1) answers for the person and moves it aside",
-      "version_1": "updated in place without a question, also without a terminal: its keys, settings, plugins and plan views are not in version 2, so ask the person first",
+      "version_1": "a clean checkout whose origin is this project is updated in place without a question, also without a terminal: its keys, settings, plugins and plan views are not in version 2, so ask the person first; with local edits to tracked files, or with another origin or none, it is handled as existing_config",
       "packages": "git and curl, when they are missing, are installed with the package manager before the question about an existing config; --skip-packages installs none",
       "backup_dir": "~/.config/previous-deepworkplan-vim"
     },

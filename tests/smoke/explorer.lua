@@ -291,6 +291,16 @@ child.lua([[
 ]])
 h.check(child.wait("vim.iter(" .. ROWS .. [[):any(function(line) return line == "   late.txt" end)]]), "no row late.txt")
 h.eq(child.lua("return " .. SELECTED), "+  docs", "the row the user went to")
+-- `h` is such a move too.
+go(child, "inner.txt")
+answer(child, { type = "later.txt" })
+child.lua('vim.api.nvim_feedkeys("ah", "x", false)')
+child.wait(SELECTED .. ':find("later.txt", 1, true) ~= nil', 600) -- must not happen
+h.eq(child.lua("return " .. SELECTED), "+  new", "the row after h")
+h.check(exists(dir .. "/new/later.txt"), "a before h did not create the file")
+vim.fn.delete(dir .. "/new/later.txt")
+child.keys("l")
+h.check(child.wait("vim.iter(" .. ROWS .. [[):any(function(line) return line:find("inner.txt", 1, true) ~= nil end)]]), "l after h")
 
 -- Rename: free name, taken name refused, taken name confirmed, and an open
 -- buffer that follows.

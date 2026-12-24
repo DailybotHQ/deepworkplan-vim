@@ -12,14 +12,14 @@ curl -fsSL -o install.sh https://deepworkplan.com/vim/install.sh
 curl -fsSL -o install.sh.sha256 https://deepworkplan.com/vim/install.sh.sha256
 shasum -a 256 -c install.sh.sha256      # Linux: sha256sum -c install.sh.sha256
 bash install.sh                         # --help lists the options; --version latest|X.Y.Z|'>=X.Y.Z'
-bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict   # images and CI
+bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict   # images and CI
 bash install.sh --tools --lsp           # also ripgrep, fd and the language servers the package manager knows
 ```
 
 Manual (there is nothing else to run):
 
 ```bash
-git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git ~/.config/nvim
+git clone --branch v2.0.1 https://github.com/DailybotHQ/deepworkplan-vim.git ~/.config/nvim
 nvim
 ```
 
@@ -111,8 +111,8 @@ Actions tab the same workflow only reports, unless `publish` is ticked.
 
 ```bash
 bash scripts/release-plan.sh                       # would this commit be a release, and which?
-bash scripts/release-notes.sh v2.0.0               # the notes of a release
-bash scripts/release-assets.sh v2.0.0 tmp/assets   # its assets and SHA256SUMS, from its tag
+bash scripts/release-notes.sh v2.0.1               # the notes of a release
+bash scripts/release-assets.sh v2.0.1 tmp/assets   # its assets and SHA256SUMS, from its tag
 ```
 
 Verify a downloaded release: `sha256sum -c SHA256SUMS` (macOS:

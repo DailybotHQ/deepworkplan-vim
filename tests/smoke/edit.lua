@@ -143,6 +143,16 @@ child.lua('vim.api.nvim_set_current_win(require("dwpvim.layout").dock())')
 child.keys("<Space>z")
 child.keys("<C-l>")
 h.eq(child.lua("return vim.fn.getline(1)"), "first", "SPC z in the dock")
+child.keys("<C-r>")
+child.lua([[
+	notes, file = {}, vim.api.nvim_get_current_buf()
+	vim.cmd("new")
+	vim.fn.jobstart({ "sh" }, { term = true })
+]])
+child.keys("<Space>z")
+h.eq(child.lua("return vim.api.nvim_buf_get_lines(file, 0, 1, false)"), { "second" }, "SPC z in a terminal changed a file")
+h.eq(child.lua("return notes"), { "This buffer cannot be changed" }, "the message of SPC z in a terminal")
+child.lua('vim.cmd("bwipeout!")')
 set("", { "one two", "three" })
 
 -- 4. Format: without a client a message, with one its edit.

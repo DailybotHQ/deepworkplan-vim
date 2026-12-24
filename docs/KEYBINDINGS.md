@@ -98,7 +98,8 @@ a count; `<C-r>`, a key of Neovim, brings an undone change back.
 
 `SPC s` asks for a name when the file has none, and never replaces another
 file. `SPC q q` names the files with unsaved changes and stays; it asks before it
-ends a terminal that still runs. `SPC q w` stays when a file cannot be saved.
+ends a terminal that still runs. `SPC q w` stays when a file cannot be saved, and
+while a commit message is open and not written, since writing it would commit.
 
 ## Language server keys
 

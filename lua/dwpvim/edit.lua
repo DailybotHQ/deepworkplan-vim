@@ -177,10 +177,12 @@ function edit.paste()
 	return vim.fn.mode():find("^[vV\22]") and '"+P' or '"+p'
 end
 
---- Undo the last change of the edit window, or as many as the count says.
+--- Undo the last change of the edit window, or as many as the count says. In a
+--- terminal there is nothing to undo, and no other window changes.
 function edit.undo()
 	local count = vim.v.count1
-	vim.api.nvim_win_call(layout.edit_window(), function()
+	local current = vim.api.nvim_get_current_win()
+	vim.api.nvim_win_call(layout.is_edit(current) and current or layout.edit_window(), function()
 		if not vim.bo.modifiable then
 			return vim.notify("This buffer cannot be changed", vim.log.levels.WARN)
 		end

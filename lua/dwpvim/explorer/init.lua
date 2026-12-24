@@ -216,6 +216,7 @@ local function keymap(buf)
 			if row.root then
 				return
 			end
+			view.moved()
 			if not (row.folder and row.expanded) then
 				local parent = vim.fs.dirname(row.path)
 				view.select(parent)

@@ -116,7 +116,10 @@ function buffers.save()
 	end
 	local function write(arguments)
 		vim.api.nvim_win_call(win, function()
-			written({ cmd = "write", args = arguments, magic = { file = false, bar = false } })
+			local unnamed = vim.api.nvim_buf_get_name(target) == ""
+			if not written({ cmd = "write", args = arguments, magic = { file = false, bar = false } }) and unnamed then
+				vim.cmd("keepalt 0file") -- a name that failed is not kept: the next save asks again
+			end
 		end)
 	end
 	if vim.api.nvim_buf_get_name(target) ~= "" then
@@ -164,8 +167,17 @@ function buffers.quit()
 	end)
 end
 
---- Save every file and quit. It stays when one of them cannot be saved.
+--- Save every file and quit. It stays when one of them cannot be saved, and
+--- when a commit message is open: writing that one would commit.
 function buffers.save_and_quit()
+	for _, info in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
+		if vim.bo[info.bufnr].buftype == "acwrite" then
+			if info.windows[1] then
+				vim.api.nvim_set_current_win(info.windows[1])
+			end
+			return vim.notify("A commit message is open: finish it or close it first", vim.log.levels.WARN)
+		end
+	end
 	if written({ cmd = "wall" }) then
 		buffers.quit()
 	end

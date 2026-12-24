@@ -174,7 +174,7 @@ jobs alone.
 
 - **Hosted installer.** `install.sh` is a release asset, pinned to its tag.
   The user downloads it and `SHA256SUMS`, verifies the installer against
-  them, and only then runs `bash install.sh --version v2.0.0`. It keeps the
+  them, and only then runs `bash install.sh --version v2.0.1`. It keeps the
   consent and backup envelope: an existing foreign configuration is moved
   aside, never destroyed, and rerunning it updates in place. It has nothing
   to bootstrap. Its options: `--version`, `--nvim`, `--yes`,

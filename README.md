@@ -31,22 +31,22 @@ tool of the ecosystem is needed.
 
 ## Install and quickstart
 
-The current release is **v2.0.0**, for macOS, Linux or WSL, with
+The current release is **v2.0.1**, for macOS, Linux or WSL, with
 [Neovim 0.12+](https://github.com/neovim/neovim/wiki/Installing-Neovim).
 Download the tag-pinned installer and release checksums, verify the installer,
 then run it from a terminal:
 
 ```bash
-curl -fsSL -o install.sh https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/install.sh
-curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/SHA256SUMS
+curl -fsSL -o install.sh https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.1/install.sh
+curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.1/SHA256SUMS
 awk '$2 == "install.sh" { print }' SHA256SUMS | shasum -a 256 -c -
-bash install.sh --version 2.0.0
+bash install.sh --version 2.0.1
 nvim
 ```
 
 The verification prints `install.sh: OK`. On Linux, `sha256sum -c -` can replace
 `shasum -a 256 -c -`. Stop if verification fails. The
-[release assets](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v2.0.0)
+[release assets](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v2.0.1)
 also include `install.sh.sha256`, `surface.json` and the source archive.
 The website's [installer mirror](https://deepworkplan.com/vim/install.sh) is usable
 when its checksum matches the pinned release.
@@ -66,7 +66,7 @@ For an image or CI environment that already provides git and curl, run the
 verified installer as a non-root user:
 
 ```bash
-bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.1 --nvim 0.12.5 --skip-packages --strict
 ```
 
 This installs checksum-verified Neovim into `~/.local/opt`, links it under
@@ -80,7 +80,7 @@ On Windows, install Neovim with `winget install -e --id Neovim.Neovim`, then use
 Git Bash with git on PATH (in PowerShell the folder is `"$env:LOCALAPPDATA\nvim"`):
 
 ```bash
-git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
+git clone --branch v2.0.1 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
 nvim
 ```
 
@@ -122,10 +122,11 @@ each value comes from ([all settings](docs/CONFIGURATION.md)).
 
 ### Coming from version 1
 
-`install.sh` updates version 1 in place and keeps your `dwpvim.json`. The keys are
-new, and the plan views of version 1 are not in this release. The plugins it
-downloaded stay in the data directory, unused; the installer says where. The
-[changelog](CHANGELOG.md) lists what changed.
+`install.sh` updates a clean checkout of version 1 in place and keeps your
+`dwpvim.json`. With local edits, or another origin, it asks before it moves the
+configuration aside. The keys are new, and the plan views of version 1 are not in
+this release. The plugins it downloaded stay in the data directory, unused; the
+installer says where. The [changelog](CHANGELOG.md) lists what changed.
 
 ## How it fits with DeepWorkPlan
 
