@@ -8,164 +8,132 @@
 
 # DeepWorkPlan Vim
 
-**The terminal editor for DeepWorkPlan: a Neovim configuration for people and
-coding agents reviewing files, changes and plans in a terminal.**
+**A fast terminal editor to walk a repository, see what changed, read each diff
+and keep or discard it. Neovim 0.12, native Lua, zero plugins.**
 
 [![CI](https://github.com/DailybotHQ/deepworkplan-vim/actions/workflows/ci.yml/badge.svg)](https://github.com/DailybotHQ/deepworkplan-vim/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/DailybotHQ/deepworkplan-vim)](https://github.com/DailybotHQ/deepworkplan-vim/releases)
-[![License: GPL-3.0](https://img.shields.io/github/license/DailybotHQ/deepworkplan-vim)](./LICENSE)
+[![License: MIT](https://img.shields.io/github/license/DailybotHQ/deepworkplan-vim)](./LICENSE)
 
-When agents work across repositories and terminal panes, you need to inspect
-what changed and see which plans and lanes need attention. DeepWorkPlan Vim
-combines file navigation, Git diffs, a searchable command index and read-only
-plan views in one editor. It works on its own; DeepWorkPlan and Herdr are optional.
+Coding agents change many files at once, and somebody has to read the result.
+DeepWorkPlan Vim puts the file tree, the changed files and a side-by-side diff
+one or two keys apart. It works on its own: no plugin, no account and no other
+tool of the ecosystem is needed.
 
-## Screenshots
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img alt="The start screen: shortcuts and the progress of your plans" src="assets/screenshots/start-screen.png">
-      <p align="center"><b>Start screen</b>: shortcuts and your plans' progress</p>
-    </td>
-    <td width="50%" valign="top">
-      <img alt="The file tree beside the start screen" src="assets/screenshots/file-tree.png">
-      <p align="center"><b>File tree</b> (<code>SPC n</code>) beside the start screen</p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <img alt="Markdown rendered in the buffer, with tabs and the file tree" src="assets/screenshots/markdown.png">
-      <p align="center"><b>Rendered Markdown</b> (<code>SPC m r</code>) with tabs</p>
-    </td>
-    <td width="50%" valign="top">
-      <img alt="The list of changed files beside a side-by-side Git diff" src="assets/screenshots/review-changes.png">
-      <p align="center"><b>Review changes</b> (<code>SPC g d</code>): changed files and a side-by-side diff</p>
-    </td>
-  </tr>
-</table>
+- **Fast.** The configuration adds a few milliseconds to bare Neovim (about 3 in CI),
+  and CI refuses a change above 30 ms ([how it is measured](docs/PERFORMANCE.md)).
+- **Nothing to download at start.** Every feature is Lua in this repository over
+  the built-in APIs of Neovim.
+- **Safe.** A deletion, an overwrite and a discard ask first, and a git write
+  touches one file or one hunk.
+- **Predictable.** [Every key](docs/KEYBINDINGS.md) is a tested contract, for
+  people and for agents.
 
 ## Install and quickstart
 
-The current release is **v1.1.4**, for macOS, Linux or WSL, with
+The current release is **v2.0.0**, for macOS, Linux or WSL, with
 [Neovim 0.12+](https://github.com/neovim/neovim/wiki/Installing-Neovim).
 Download the tag-pinned installer and release checksums, verify the installer,
 then run it from a terminal:
 
 ```bash
-curl -fsSL -o install.sh https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v1.1.4/install.sh
-curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v1.1.4/SHA256SUMS
+curl -fsSL -o install.sh https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/install.sh
+curl -fsSL -o SHA256SUMS https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/SHA256SUMS
 awk '$2 == "install.sh" { print }' SHA256SUMS | shasum -a 256 -c -
-bash install.sh --version 1.1.4
+bash install.sh --version 2.0.0
 nvim
 ```
 
 The verification prints `install.sh: OK`. On Linux, `sha256sum -c -` can replace
 `shasum -a 256 -c -`. Stop if verification fails. The
-[release assets](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v1.1.4)
+[release assets](https://github.com/DailybotHQ/deepworkplan-vim/releases/tag/v2.0.0)
 also include `install.sh.sha256`, `surface.json` and the source archive.
 The website's [installer mirror](https://deepworkplan.com/vim/install.sh) is usable
 when its checksum matches the pinned release.
 
-The installer preflights git, curl and Lua, clones the configuration to
-`~/.config/nvim`, runs system setup and installs the pinned plugins headlessly.
+The installer clones the configuration to `~/.config/nvim`, or to the `nvim` folder
+of `XDG_CONFIG_HOME` when that is set, as Neovim reads it. It needs git and curl,
+and there are no plugins to download. It closes with a health check of the
+installed editor. `--tools` also installs ripgrep and `fd`, and `--lsp` the
+language servers your package manager knows.
 It asks before moving an existing foreign configuration to
 `~/.config/previous-deepworkplan-vim`; without a terminal it stops unless backup
 is explicitly authorized with `--yes`. Local edits are preserved through that
-backup path rather than overwritten. Rerunning updates an existing installation.
+backup path rather than overwritten. Rerunning updates an existing installation,
+version 1 included, and keeps your `dwpvim.json`.
 
-For an image or CI environment that already provides git, curl, Lua, a C compiler,
-Node.js and pnpm, run the verified installer as a non-root user:
+For an image or CI environment that already provides git and curl, run the
+verified installer as a non-root user:
 
 ```bash
-bash install.sh --version 1.1.4 --nvim 0.12.5 --skip-packages --strict
+bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict
 ```
 
 This installs checksum-verified Neovim into `~/.local/opt`, links it under
-`~/.local/bin` and fails on incomplete or unpinned plugin installations. Put
+`~/.local/bin` and fails when the installed editor does not pass its check. Put
 `~/.local/bin` on PATH (`/home/dev/.local/bin` for the contributor image’s `dev`
 user). `bash install.sh --help` lists version selection, offline
 sources and all other options; [development commands](docs/DEVELOPMENT_COMMANDS.md)
 cover the contributor container and mesh.
 
 On Windows, install Neovim with `winget install -e --id Neovim.Neovim`, then use
-Git Bash with git and Lua on PATH:
+Git Bash with git on PATH (in PowerShell the folder is `"$env:LOCALAPPDATA\nvim"`):
 
 ```bash
-git clone --branch v1.1.4 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
-cd "$LOCALAPPDATA/nvim" && lua install.lua
+git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
 nvim
 ```
 
-For a manual Unix install, clone the same tag into `~/.config/nvim` and run
-`lua install.lua` there. To uninstall, run `lua ~/.config/nvim/delete.lua`
-(Windows: `lua "$LOCALAPPDATA/nvim/delete.lua"` in Git Bash). It lists the paths
-and asks before removal; Neovim itself stays installed.
+For a manual Unix install, clone the same tag into `~/.config/nvim` and start
+`nvim`. To uninstall, run `bash ~/.config/nvim/uninstall.sh`: it lists what it
+removes, asks, and offers to bring your earlier configuration back. Neovim
+itself stays installed.
 
 ## Core usage
 
-`SPC` means the leader key, Space by default. Start with `SPC h h`:
-its searchable command index is generated from the live mappings.
+`SPC` is the leader key, Space. The explorer is on the left when the editor
+opens. `SPC h h` lists every key, searchable, and runs the one you choose.
 
-| Action | Keys or command | What you see |
+| Do this | Keys | What you see |
 | --- | --- | --- |
-| Find files | `SPC f f` / `SPC n` | A file finder or the file tree. |
-| Review changes | `SPC g d` | A side-by-side Git diff; repeat to close it. |
-| Browse plans | `SPC P` / `:DwpPlans` | Plans grouped by status with progress; Enter opens the plan reader and Tab expands tasks and files. |
-| Inspect the orchestra | `SPC O` / `:DwpLanes`, or `L` on a plan in the browser | Recorded lanes and child plans with optional live peer state. |
-| Preview Markdown | `SPC m p` / `SPC m r` | A browser preview or rendered Markdown in the buffer. |
-| Discover commands | `SPC h h` / `:DwpCommands` | Every live mapping, grouped and searchable. |
+| Walk the folders | `SPC e` | The explorer, opened or folded; `?` inside it lists its keys. |
+| Find a file | `SPC f f` or `Ctrl-p` | A fuzzy picker with a preview; `SPC f o` has the recent files. |
+| Search the text | `SPC f w` | Matches as you type. |
+| Review changes | `SPC g s` | The changed files; Enter opens the side-by-side diff. |
+| Keep or discard | `s`, `u`, `d` in that list | Stage, unstage or discard the file; a discard asks first. |
+| One hunk only | `]c`, `SPC g h s`, `SPC g h r` | Jump to a change, stage it or discard it. |
+| Commit | `SPC g c` | A commit buffer; `SPC g P` pushes, `SPC g f` pulls fast-forward. |
+| Code | `gd`, `gr`, `K`, `SPC c a` | Definition, references, documentation and code actions, with a language server. |
+| Terminal | `SPC t t`, `SPC t f` | A terminal in a split or floating. |
+| Copy, paste | `SPC c`, `SPC v` | The system clipboard; `SPC c` copies the selection. |
+| Undo, redo | `SPC z`, `Ctrl-r` | One change at a time. |
+| Save, quit | `SPC s`, `SPC q q` | `SPC q q` stays when a change is unsaved; `SPC q w` saves all and quits. |
+| Light or dark | `SPC T t` | The other theme. |
 
-The plan browser reads `.dwp/plans` in the current repository and the editor's
-configuration directory. The reader explains the goal, task checklist and plan
-files; the statusline and start screen also expose plan progress. These surfaces
-never write your plans. Clipboard shortcuts include `Ctrl-a` to select all and
-`SPC y` to copy in normal or visual mode.
+**Language servers** come from your system. `:DwpLsp` shows the nine the editor
+knows, which of them you have and how to install the rest; `install.sh --lsp`
+asks your package manager for them.
 
-### Orchestra lanes in v0.7.0
+**Settings** live in `dwpvim.json` in the configuration directory, and in
+`.dwpvim.json` for one project. `:DwpConfig` shows what is in effect and where
+each value comes from ([all settings](docs/CONFIGURATION.md)).
 
-The lanes view reads `ORCHESTRATOR_MANIFEST.md` and README lane/child-plan tables,
-with manifest fields taking precedence. It shows repository, peer address,
-account, branch, child plan, recorded status and dependencies when present.
-For example, a recorded lane with no helper installed appears as:
+**Trouble?** `:checkhealth dwpvim` reports the tools, the settings and the servers.
 
-```text
-Orchestra — Example plan
+### Coming from version 1
 
-Live status unavailable: herdr-peers is not installed.
-
-vim · unavailable
-  Repository: deepworkplan-vim
-  Peer: local:w1:p2
-  Branch: feat/example
-
-r refresh · q / Esc close · read-only
-```
-
-With `herdr-peers` on PATH, the editor asynchronously runs the read-only
-`herdr-peers lanes --json` command and accepts `herdr-peers/lanes-v1`, protocol 1.
-Matching peer addresses gain a timestamped snapshot: `working`, `idle`,
-`blocked`, `done`, `unknown`, `no_agent` or `unreachable`, plus agent/profile,
-attention screen and open ask count. `r` refreshes disk and live status;
-`q` / `Esc` closes the view. Missing helpers, timeouts and unsupported JSON keep
-recorded lanes visible with explicit unavailable status. This is a snapshot,
-not continuous monitoring. [View contract and keys](docs/PLANS_SIDEBAR.md#orchestra-lanes).
+`install.sh` updates version 1 in place and keeps your `dwpvim.json`. The keys are
+new, and the plan views of version 1 are not in this release. The plugins it
+downloaded stay in the data directory, unused; the installer says where. The
+[changelog](CHANGELOG.md) lists what changed.
 
 ## How it fits with DeepWorkPlan
 
-The optional [vim addon](https://deepworkplan.com/kit/vim) installs or detects this
-editor using its tag-pinned, machine-readable [addon surface](addon/surface.json).
-The [DeepWorkPlan pack](https://github.com/DailybotHQ/deepworkplan-skill) manages
-repository onboarding and durable plans; the editor lets a person or agent read
-those plans and review the resulting changes.
-
-[herdr-peers](https://deepworkplan.com/kit/herdr) supplies optional lane snapshots;
-[coding-agents-kit](https://deepworkplan.com/kit/agentkit) manages the coding agents
-and their profiles; [devcontainer-kit](https://deepworkplan.com/kit/devcontainer)
-provides a container environment for the tools. The lanes view displays recorded
-accounts and optional runtime profiles; it does not launch agents, pick accounts,
-send messages or change child repositories. Adoption starts at
-[the quickstart](https://deepworkplan.com/quickstart).
+DeepWorkPlan offers this editor as its optional
+[vim addon](https://deepworkplan.com/kit/vim), pinned by tag; the
+[addon surface](addon/surface.json) describes it to machines. Neither needs the
+other: the methodology works with any editor, and this editor reads no plans.
+Adoption starts at [the quickstart](https://deepworkplan.com/quickstart).
 
 ## Part of the DeepWorkPlan ecosystem
 
@@ -178,37 +146,35 @@ agent-pilotable codebase. These projects ship together; every addon is optional.
 | [coding-agents-kit](https://github.com/DailybotHQ/coding-agents-kit) | Addon: agentkit | One command for every coding agent: accounts, quota, `ak pick`, headless runs |
 | [devcontainer-kit](https://github.com/DailybotHQ/devcontainer-kit) | Addon: devcontainer | A reproducible dev container per repository, wired to Herdr and the host's accounts |
 | [herdr-peers](https://github.com/DailybotHQ/herdr-peers) | Addon: Herdr | Ask an agent in another Herdr pane, on any machine, and get one authorized reply |
-| [deepworkplan-vim](https://github.com/DailybotHQ/deepworkplan-vim) (this repository) | Addon: DeepWorkPlan Vim | The terminal editor for plans: plan browser, lanes view, Markdown viewer |
+| [deepworkplan-vim](https://github.com/DailybotHQ/deepworkplan-vim) (this repository) | Addon: DeepWorkPlan Vim | The terminal editor: file explorer, change review, side-by-side diff |
 | [ai-diff-reviewer](https://github.com/DailybotHQ/ai-diff-reviewer) | Required local review | Reviews a change set locally and in CI; every Final Review runs it |
 | [agent-skill](https://github.com/DailybotHQ/agent-skill) | Addon: Dailybot | The Dailybot agent skill: progress reports, check-ins, chat and more |
 | [deepworkplan.com](https://deepworkplan.com) ([source](https://github.com/DailybotHQ/deepworkplan-website)) | Site and hub | The methodology, specification, kit catalog and `/init.md`; coordinates the ecosystem |
 
 ## Security and trust
 
-Verify release assets before execution. The installer can install system
-prerequisites and run plugin setup; read it before granting those actions.
-Plugins and pckr are pinned by commit in [the lockfile](pckr/lockfile.lua);
-Mason language servers and Treesitter parsers are fetched at runtime and are not
-covered by that lock. Keep credentials outside committed configuration and plans.
-Plan and lane views are read-only, and live lookup uses a fixed command with a
-three-second timeout. The contributor container publishes SSH on loopback and
-mounts host SSH files read-only. Report vulnerabilities privately through
-[SECURITY.md](SECURITY.md); the [security guide](docs/SECURITY.md) covers the details.
+Verify a release asset before you run it. The installer uses `sudo` for packages
+only, and moves a configuration aside only after a yes. The editor downloads
+nothing; it reaches a network only when you pull or push. A project's
+`.dwpvim.json` cannot name a program to run. The contributor container publishes
+SSH on loopback and mounts the SSH files of the host read-only. Report
+vulnerabilities privately through [SECURITY.md](SECURITY.md); the
+[security guide](docs/SECURITY.md) has the details.
 
 ## Documentation and contributing
 
 | Topic | Guide |
 | --- | --- |
-| Product scope and editor capabilities | [Product specification](docs/PRODUCT_SPEC.md) |
+| Every key | [Keybindings](docs/KEYBINDINGS.md) |
+| Settings | [Configuration](docs/CONFIGURATION.md) |
+| What the editor is, and is not | [Product specification](docs/PRODUCT_SPEC.md) |
+| Why there are no plugins, and how to add one | [Plugins and tools](docs/PLUGINS.md) |
 | Boot chain, modules and releases | [Architecture](docs/ARCHITECTURE.md) |
-| Installation, container, mesh and validation commands | [Development commands](docs/DEVELOPMENT_COMMANDS.md) |
-| Plans and orchestra view | [Plans sidebar](docs/PLANS_SIDEBAR.md) |
-| Plugins and language tools | [Plugin guide](docs/PLUGINS.md) |
-| Sidebar settings and user overrides | [Configuration](docs/CONFIGURATION.md) |
-| Key reference | [Cheat sheet](CheatSheet.md) |
-| Addon integration contract | [Addon guide](addon/README.md) |
-| Contributor container | [Container guide](docker/README.md), [local image](docker/local/README.md) |
+| Startup budgets | [Performance](docs/PERFORMANCE.md) |
 | Tests and required gates | [Testing guide](docs/TESTING_GUIDE.md) |
+| Every command | [Development commands](docs/DEVELOPMENT_COMMANDS.md) |
+| Contributor container | [Container guide](docker/README.md) |
+| Addon integration contract | [Addon guide](addon/README.md) |
 | Agent instructions | [AGENTS.md](AGENTS.md) |
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, gates and the pull-request
@@ -218,7 +184,7 @@ only when the tree declares a new version.
 
 ## License
 
-[GPL-3.0](LICENSE). Derived from
-[AndresMpa/mu-vim](https://github.com/AndresMpa/mu-vim) by Andrés M Prieto;
-[CREDITS.md](CREDITS.md) preserves the lineage. Keep the license and credit in
-copies and derivatives.
+[MIT](LICENSE). Inspired by
+[mu-vim](https://github.com/AndresMpa/mu-vim) and rebuilt from scratch; the
+versions up to v1.1.4 were derived from it and stay under GPL-3.0 at their tags
+([CREDITS.md](CREDITS.md)).

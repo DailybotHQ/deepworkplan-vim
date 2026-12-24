@@ -12,26 +12,23 @@ Ten minutes from zero to productive in this repo. Read
 
 ## 2. Get a runnable environment
 
-Host (lightest — enough for most tasks):
+Host (enough for almost every task):
 
-- [ ] Verify toolchain: `bash`, `lua5.4`/`luac5.4`, `git` are present (Go,
-  Podman/Docker usually are not — that is expected; see the guide's fallback).
+- [ ] `nvim --version` is 0.12 or newer; `bash`, `git` and `python3` are present.
 
-Container (for contract tests, installer smokes, mesh work):
+Container (for work on the image, the mesh, or a machine without Neovim):
 
-- [ ] `cp docker/local/dwpvim/.env.example docker/local/dwpvim/.env`
-- [ ] `bash dev.sh build && bash dev.sh up && bash dev.sh shell`
+- [ ] `bash dev.sh up && bash dev.sh shell` ([docker/README.md](../docker/README.md))
 
 ## 3. Verify you can validate (run the cheap gates once)
 
 ```bash
-bash -n dev.sh
-bash -n docker/local/dwpvim/entrypoint.sh
-find lua utilities pckr -name '*.lua' -print0 | xargs -0 luac5.4 -p
+bash scripts/lint.sh
+bash tests/smoke/run.sh
+bash scripts/check-provenance.sh
 ```
 
-All three must pass before you touch anything. If you have the container:
-`bash tests/run.sh` (mapping contracts).
+All three must pass before you touch anything.
 
 ## 4. Know where things live
 
@@ -39,6 +36,8 @@ All three must pass before you touch anything. If you have the container:
 |---|---|
 | Rules / commands | [AGENTS.md](../AGENTS.md), [DEVELOPMENT_COMMANDS.md](DEVELOPMENT_COMMANDS.md) |
 | Gates | [TESTING_GUIDE.md](TESTING_GUIDE.md) |
+| Keys and settings | [KEYBINDINGS.md](KEYBINDINGS.md), [CONFIGURATION.md](CONFIGURATION.md) |
+| UI rules | [DESIGN.md](DESIGN.md), before any interface |
 | Security surface | [SECURITY.md](SECURITY.md) |
 | Plan work | `/dwp-*` flows (`.agents/commands/`), output in `.dwp/` (gitignored) |
 | Scratch (never plan output) | `tmp/` (gitignored) |

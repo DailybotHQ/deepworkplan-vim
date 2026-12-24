@@ -13,6 +13,6 @@ in [docs/TESTING_GUIDE.md](../../docs/TESTING_GUIDE.md); scoped commands are
 either verified (non-empty selection recorded) or labeled proposed with a
 fallback; a gate that "passed" by selecting nothing is called out.
 
-**Blind-spot watch:** runtime Neovim behavior and installer platform branches
-have no unit layer — flag changes there for container/smoke coverage instead
-of pretending the contract suite covers them.
+**Blind-spot watch:** how a real terminal paints, real package managers and
+real language servers have no test — say so in the report instead of pretending
+that the smokes and the shims cover them.

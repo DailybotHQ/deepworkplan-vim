@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| v0.4.x (latest release) | yes |
-| < v0.4.0 | no — upgrade to the latest release |
+| v2.x (latest release) | yes |
+| < v2.0.0 | no — upgrade to the latest release |
 
 Fixes ship in a new release; pin by tag and upgrade.
 
@@ -35,11 +35,11 @@ release is available.
 
 ## Scope
 
-In scope: the installer (`install.sh`, `install.lua`, `delete.lua`,
-`utilities/installation/`), the editor configuration (`lua/`), the
+In scope: the installer and the uninstaller (`install.sh`,
+`uninstall.sh`), the editor (`init.lua`, `lua/`), the
 contributor container (`docker/`, `dev.sh`; SSH surface and Herdr mesh), and
-the CI and release workflows. Out of scope: vulnerabilities in Neovim, its
-plugins or third-party tools themselves — report those upstream.
+the CI and release workflows. Out of scope: vulnerabilities in Neovim,
+language servers or other third-party tools themselves — report those upstream.
 
 How these surfaces are kept safe is documented in
 [docs/SECURITY.md](docs/SECURITY.md).

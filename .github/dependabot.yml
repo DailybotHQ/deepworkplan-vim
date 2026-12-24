@@ -1,6 +1,6 @@
 # Weekly update PRs for pinned dependencies. Each PR runs CI; nothing merges
 # without review. The contributor image's tool pins (versions + sha256 ARGs)
-# are bumped by hand — docker/local/README.md → "Bumping a pin".
+# are bumped by hand — docker/README.md → "Pinned tools".
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -10,9 +10,7 @@ updates:
     commit-message:
       prefix: ci
   - package-ecosystem: docker
-    directories:
-      - /docker/local/dwpvim
-      - /tests
+    directory: /docker/local/dwpvim
     schedule:
       interval: weekly
     commit-message:

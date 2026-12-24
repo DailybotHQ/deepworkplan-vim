@@ -1,71 +1,32 @@
-name: dwpvimlocal
-
-volumes:
-  claude_data: {}
-  codex_data: {}
-  cursor_data: {}
-  gh_data: {}
-  chelper_data: {}
-  cline_data: {}
-  opencode_data: {}
-  pi_data: {}
-  dwpvim_herdr_data: {}
-  grok_data: {}
+# The contributor container. `bash dev.sh` is the launcher; see
+# docker/README.md. Values come from docker/local/.env (.env.example).
+name: deepworkplan-vim
 
 services:
   dwpvim:
-    container_name: deepworkplan-vim
-    init: true
+    image: ${DWP_DEV_IMAGE:-deepworkplan-vim-dev}
     build:
-      context: ../..
-      dockerfile: ./docker/local/dwpvim/Dockerfile
-      args:
-        INSTALL_CLAUDE_CLI: ${INSTALL_CLAUDE_CLI:-false}
-        INSTALL_CURSOR_CLI: ${INSTALL_CURSOR_CLI:-false}
-        INSTALL_CODEX_CLI: ${INSTALL_CODEX_CLI:-false}
-        INSTALL_PI_CLI: ${INSTALL_PI_CLI:-false}
-        INSTALL_OPENCODE_CLI: ${INSTALL_OPENCODE_CLI:-false}
-        INSTALL_CLINE_CLI: ${INSTALL_CLINE_CLI:-false}
-        INSTALL_GROK_CLI: ${INSTALL_GROK_CLI:-false}
-      # Optional: authenticates the DeepWorkPlan Vim installer's Neovim
-      # checksum lookup (GitHub API rate limits). Empty when GITHUB_TOKEN is
-      # unset; never stored in an image layer.
-      secrets:
-        - github_token
-    working_dir: /workspace
-    user: "1000:1000"
-    environment:
-      DOCKER_DEV_ENV: vscode
-      GIT_CONFIG_COUNT: "1"
-      GIT_CONFIG_KEY_0: safe.directory
-      GIT_CONFIG_VALUE_0: "*"
+      context: ./dwpvim
+      # From .env or the environment; one that is not set keeps the default of
+      # the Dockerfile, which is false.
+      args: [INSTALL_CLAUDE_CLI, INSTALL_CODEX_CLI, INSTALL_OPENCODE_CLI, INSTALL_PI_CLI]
+    init: true
     volumes:
-      - ../..:/workspace
-      - claude_data:/home/dev/.claude_data
-      - codex_data:/home/dev/.codex_data
-      - cursor_data:/home/dev/.cursor_data
-      - gh_data:/home/dev/.gh_data
-      - chelper_data:/home/dev/.chelper_data
-      - cline_data:/home/dev/.cline
-      - opencode_data:/home/dev/.opencode_data
-      - pi_data:/home/dev/.pi_data
-      - dwpvim_herdr_data:/home/dev/.herdr_data
-      - grok_data:/home/dev/.grok_data
-      - ${HOME}/.ssh:/home/dev/.ssh_host:ro
-      - ${HOME}/.local/state/herdr/client:/home/dev/.herdr_client_host:ro
-      - ${HOME}/.gitconfig:/home/dev/.gitconfig:ro
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      # This checkout is the configuration of the editor.
+      - type: bind
+        source: ../..
+        target: /workspace
+      # The logins of the coding CLIs and the SSH host key.
+      - persist:/home/dev/.persist
+      # The SSH folder of the host, read-only.
+      - ${DWP_SSH_DIR:-~/.ssh}:/home/dev/.ssh_host:ro
     ports:
-      - '127.0.0.1:${HERDR_SSH_HOST_PORT:-22035}:22'
-    env_file:
-      - dwpvim/.env
-    command:
-      - /bin/sh
-      - -c
-      - |
-        sleep infinity
+      # Herdr over SSH, for this machine only.
+      - "127.0.0.1:${HERDR_SSH_HOST_PORT:-22035}:2222"
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
 
-secrets:
-  github_token:
-    environment: GITHUB_TOKEN
+volumes:
+  persist:

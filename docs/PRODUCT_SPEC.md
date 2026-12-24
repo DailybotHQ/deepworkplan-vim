@@ -1,205 +1,198 @@
-# Product spec — DeepWorkPlan Vim
+# DeepWorkPlan Vim v2: product specification
 
-## What this is
+## What v2 is
 
-The official **terminal editor** for [Deep Work Plan](https://deepworkplan.com):
-a very good editor to **navigate files**, **see which files changed**, **read
-the diff** and **approve or discard changes easily** — as friendly and
-lightweight as possible, **agent-first**, and wired to Deep Work Plan so the
-status of the plans is always in view.
+DeepWorkPlan Vim v2 is a Neovim configuration rebuilt from scratch: native
+Lua on Neovim 0.12 or newer, with **zero plugins at startup**. Every feature
+is our own Lua over the built-in APIs of Neovim (`vim.lsp` with
+`vim.lsp.completion`, `vim.snippet`, `vim.text.diff`, `vim.system`, `vim.fs`, the
+tree-sitter highlighter with the parsers Neovim bundles, `vim.ui` and
+`vim.notify`); starting the editor installs, clones and bootstraps nothing.
 
-It serves two users at once: **a person** working in a terminal — most often
-reviewing what a coding agent just did — and **a coding agent** living in a
-terminal pane (including Herdr mesh panes on other machines). It is a
-git repository that *is* the product: clone it to `~/.config/nvim`, run
-`lua install.lua`, and Neovim becomes the DeepWorkPlan editor.
+Performance is the first requirement, stated as a budget: at most 30 ms of
+median startup overhead over bare Neovim when opening a file, at most 45 ms
+with no argument ([PERFORMANCE.md](PERFORMANCE.md)). The file explorer is
+the center of the editor: on screen from the first frame, docked on the
+left, folded with one key, `SPC e`. The rest stays minimal, by the decision
+of the owner: v2 opens files, walks the folder structure and reviews
+changes, with no plugin and no Deep Work Plan surface.
+
+v2 is an independent implementation: it shares no line with the editor it
+replaces, which descended from a third-party configuration. It is licensed
+MIT, and `CREDITS.md` keeps a short mention of the editor that inspired it.
 
 ## Positioning
 
-DeepWorkPlan Vim **is DeepWorkPlan's editor**. DeepWorkPlan v7 offers it as
-the optional `vim` addon during onboarding, pinned by tag; the addon reads
-this repository's machine-readable surface instead of guessing. Two
-directions of independence hold at all times:
+DeepWorkPlan Vim is the terminal editor for
+[Deep Work Plan](https://deepworkplan.com), which offers it as its optional
+`vim` addon, pinned by tag; the addon reads the machine-readable surface in
+`addon/` instead of guessing. The independence holds in both directions:
 
-- **DeepWorkPlan never requires it.** The methodology works with any editor,
-  or none; declining the addon leaves a repository fully conformant.
-- **It never requires DeepWorkPlan.** The editor installs and runs without
-  the DeepWorkPlan skill; when a repository has no `.dwp/plans/`, the
-  plan surfaces show an empty state ("No plans yet") and the statusline
-  segment stays hidden.
+- **Deep Work Plan never requires the editor.** The methodology is complete
+  with any other editor, and with none; a repository that declines the addon
+  is as conformant as one that takes it.
+- **The editor never requires Deep Work Plan.** It needs no skill to install
+  or run. It reads no plans, so a repository without them is no special case
+  and nothing fails for their absence.
 
 ## Product focus
 
-> A very good **terminal editor** to **navigate files**, **see which files
-> have changes**, **see the diff** and **approve or discard changes easily** —
-> as **friendly** and **lightweight** as possible, **agent-first**, and
-> **integrated with Deep Work Plan** so the status of the plans is always in
-> view.
+> A fast, friendly terminal editor for walking a repository, seeing what
+> changed, reading each diff and approving or discarding it - with zero
+> plugins at startup, the file explorer always at hand, and a keyboard
+> contract that a person and a coding agent can both rely on.
 
-The feeling to aim for is a **mini VS Code inside the terminal**: an explorer,
-quick open, a source-control view of what changed, a diff editor, tabs and a
-status bar, completion and go-to-definition, an integrated terminal and a
-welcome page — one familiar surface, with the plans of the work next to the
-code. ([PLUGINS.md](PLUGINS.md) maps each of those to what provides it.)
+Every change is judged against this sentence: a feature that serves none of
+the six pillars below needs a reason to exist.
 
-Every decision — a plugin added or dropped, a mapping, a default — is judged
-against this sentence. If a feature does not help one of the six pillars, it
-needs a reason to exist.
-
-| Pillar | You can | Done when |
+| Pillar | What it lets the user do | Done when |
 |---|---|---|
-| **Navigate** | open the tree, find a file by name, search text, jump to recent files and bookmarks | any file in a project is two keystrokes away, from the dashboard too |
-| **See what changed** | tell at a glance which files changed (tree marks, margin signs, status, the diff panel's file list) | a changed file is never hidden from view |
-| **Review the diff** | open a side-by-side diff of every change, per file | reviewing an agent's work takes one chord and no commands |
-| **Approve or discard** | stage or discard a file or a hunk, then commit — with a confirmation wherever work would be lost | accepting or throwing away a change is one obvious action, never a git incantation |
-| **Agent-first** | rely on pinned mappings, a self-generated command index and a headless-testable config; read an agent's changes as easily as a human's | an agent in a terminal pane has the same surface a person has |
-| **Deep Work Plan in view** | see plan status in the sidebar, the reader, the statusline and the dashboard | the state of every plan is visible without leaving the editor (read-only, never required) |
-
-Two properties cut across all six. **Friendly**: discoverable (the dashboard,
-`SPC h h`), plain language, safe by default. **Lightweight**: a small, pinned
-plugin set, a startup budget and no feature that costs time at the dashboard
-for something the user has not asked for. Both are enforced by tests and CI,
-and every change reaches `main` through a reviewed pull request.
-
-Architecture mapping of each pillar to modules and tests:
-[ARCHITECTURE.md → Capability map](ARCHITECTURE.md#capability-map).
+| Navigate | Walk the folder tree, find a file by name, reopen a recent file, search the project text, move between buffers, windows and a terminal | any file of a project is two or three keystrokes away, and the explorer is on screen from the first frame |
+| See what changed | Tell which files changed (marks in the explorer), which lines changed (signs in the margin) and which branch is checked out | a change made by an agent is visible without running a command |
+| Review the diff | Open the changed files by group and read each one as a side-by-side diff | reading a change set takes one chord and no git command |
+| Approve or discard | Stage, unstage or discard a whole file or one hunk, then commit | each of these is one obvious action, and nothing is lost without an explicit yes |
+| Agent-first | Rely on a documented mapping contract, a headless smoke suite and a validated JSON configuration | the keybinding document equals the live mappings, proven by a smoke, and an agent in a terminal pane gets the same surface as a person |
+| Friendly and lightweight | Start fast, read every word, lose nothing by accident | both startup budgets hold in CI and every text meets its contrast rule |
 
 ## Who it is for
 
-- **The person reviewing agent work** — the central user. An agent changes
-  files; the person needs to see *what* changed, read the diff, and accept or
-  throw away each change in a few obvious keystrokes, without leaving the
-  terminal or remembering git incantations.
-- **Coding agents** that need a stable, predictable editing environment:
-  deterministic mappings (a documented contract, not vibes), LSP and
-  formatting wired, and a config that survives agent-driven churn — and whose
-  own changes are as easy to review as a human's.
-- **Deep Work Plan practitioners** who want the state of their plans next to
-  the code (status, progress, the current task) during the long, structured
-  sessions the methodology prescribes.
-- **Contributors** developing the editor itself — the Docker + Herdr
-  environment in this repo exists for them.
+- **The person reviewing agent work.** The central user: sees what an agent
+  changed, reads each diff and keeps or discards each change in a few
+  keystrokes.
+- **Coding agents.** A predictable editor: a mapping contract that is
+  written down and tested, and a configuration a machine can check.
+- **Contributors.** They build the editor inside the contributor container,
+  with headless gates that need only bash, Neovim, git and python3.
 
 ## Key capabilities
 
-Grouped by the pillars of the product focus. Where a pillar is only partly
-delivered, the last list says so.
+Grouped by pillar. Each capability names the module that owns it
+([ARCHITECTURE.md](ARCHITECTURE.md#capability-map)); the chords are in
+[KEYBINDINGS.md](KEYBINDINGS.md).
 
 ### Navigate
-- **File tree and fuzzy finding** — `SPC n` opens the tree on the left, like the
-  plans sidebar; both sidebars' side and width are set in `dwpvim.json`
-  ([CONFIGURATION.md](CONFIGURATION.md)); `SPC f f` finds a file by name, `SPC f o` jumps to recent files, `SPC f w` searches text,
-  `SPC b m` lists bookmarks; the dashboard offers the same shortcuts and Enter
-  runs them.
-- **VS Code gestures** — the familiar chords work where they cost one key:
-  `<C-a>` selects all (normal mode; visual keeps the native increment), and
-  `SPC y` yanks to the system clipboard in normal and visual mode.
+
+- **Explorer** (`explorer`). Docked on the left, visible from the first
+  frame, collapsible with `SPC e`. It lists lazily and asynchronously,
+  follows the current file, and creates, renames, moves and deletes files
+  and folders after a confirmation.
+- **Find** (`find`, `recent`, `picker`). `SPC f f` and `<C-p>` find a file
+  by name, `SPC f o` a recent file, `SPC f w` and `SPC /` the project text,
+  `SPC f b` and `SPC b b` a buffer, `SPC f h` the help tags. One floating
+  picker serves them all.
+- **Buffers, windows and terminal** (`buffers`, `windows`, `terminal`).
+  Switch, close, split, move, zoom and resize; a terminal in a split
+  (`SPC t t`) and a floating one (`SPC t f`), each toggled by its chord.
+- **Native LSP** (`lsp`, `lsp/servers`). Definition, references, hover,
+  signature help, rename, code actions and diagnostics on the built-in LSP
+  client, with completion and snippets from Neovim. A server starts only for
+  its filetypes and only when its command exists.
+- **Start page** (`start`). A small text-only page with the most useful
+  chords, drawn when Neovim opens with no file, after the first frame.
 
 ### See what changed
-- The tree marks changed files in the sign column (`M A D U R`), margin signs
-  mark changed lines with hunk jumps (`]c` / `[c`), `SPC g s t` opens the git
-  status, and the diff panel lists every changed file.
+
+- **Git status** (`git/status`, `git/signs`). Changed files carry a mark in
+  the explorer, changed lines carry signs with `]c` and `[c` to jump between
+  hunks, and the status line shows the branch. All asynchronous; outside a
+  repository nothing is marked and nothing errors.
 
 ### Review the diff
-- `SPC g d` opens a side-by-side diff of every change (themed to the active
-  palette), with blame (`SPC g b l`) and the last commit (`SPC g s h`) one
-  chord away.
+
+- **Review panel** (`git/review`, `git/diff`). `SPC g s` lists the changed
+  files as Staged, Unstaged and Untracked; `Enter` shows one as two windows
+  side by side; `SPC g d` opens the panel on the first changed file.
+- **History** (`git/log`, `git/blame`). `SPC g l` browses the commits and
+  `SPC g b` shows the blame of the current line.
 
 ### Approve or discard
-- In the diff panel a file is staged with `-` or `s` and discarded with `d`
-  or a right-click, after a "Discard / Keep" confirmation (`X` still restores
-  without one — see the roadmap); `SPC g a p` stages a file hunk by hunk;
-  `SPC g c` commits.
+
+- **Stage, unstage, discard** (`git/review`, `git/hunks`). `s`, `u` and `d`
+  in the panel act on one file; `SPC g h s` and `SPC g h r` on the hunk
+  under the cursor. A discard asks first, and a git command that writes acts
+  on one path or one hunk, never on the whole tree.
+- **Commit, pull, push** (`git/commit`, `git/remote`). `SPC g c` commits
+  from a status buffer, `SPC g C` amends, `SPC g f` pulls fast-forward only
+  and `SPC g P` pushes the current branch.
 
 ### Agent-first
-- **A stable mapping contract** — the keybindings are pinned by Go contract
-  tests (`tests/`), shared across the mu-vim flavor family, so muscle memory
-  and agent expectations both survive updates.
-- **A self-generated command index** — `SPC h h` renders every live
-  mapping from `nvim_get_keymap` with human descriptions, so it can never
-  drift: a mapping defined anywhere appears with zero registration.
-- **Headless-testable by construction** — a hermetic smoke suite and a boot
-  check run the real config without a UI; the contributor container and Herdr
-  mesh (`dev.sh`) put an agent in the same editor a person uses.
 
-### Deep Work Plan in view
-- **DWP-aware navigation, in plain language** — `SPC P` opens a plans
-  sidebar over every `.dwp/plans/` root (working directory and config
-  directory), grouped most-attention-first (Working, Needs attention,
-  Ready, Not started, Done) with progress bars; Enter on a plan opens a
-  one-page reader (goal in one sentence, status, progress, the task
-  checklist with the current task marked, plain-language jumps into the
-  plan's own files); the statusline carries the live active plan as a
-  clickable segment; the dashboard lists the top three plans and opens
-  any of them in the reader. Read-only: the surfaces
-  explain plans, they never write under `.dwp/` (`lua/dwp/`, smoke-covered
-  in `tests/smoke/`). The sidebar and the file tree toggle for each other
-  (one at a time), and the sidebar is built for a glance: live plans stand
-  out, finished ones recede ([PLANS_SIDEBAR.md](PLANS_SIDEBAR.md)).
+- **A mapping contract.** [KEYBINDINGS.md](KEYBINDINGS.md) is the contract;
+  a smoke proves that every documented row is a live mapping with that
+  description and that every live leader mapping with a description is a
+  row. `SPC h h` and `SPC ?` show that index.
+- **A headless-testable configuration.** The real `init.lua` boots under a
+  hermetic harness, and every behavior has a smoke over a scratch tree.
+- **A checked configuration.** `dwpvim.json` and `.dwpvim.json` are
+  validated: bad input warns and falls back, never crashes
+  ([CONFIGURATION.md](CONFIGURATION.md)). `:checkhealth dwpvim` reports the
+  runtime paths, the tools and the missing servers.
+- **A contributor container.** A small image with a pinned Neovim and Herdr
+  runs the working tree as the configuration (`docker/local/`, `dev.sh`).
 
 ### Friendly and lightweight
-- **A dashboard that orients** — the shortcuts and the top plans on one
-  screen; the command index is one chord away.
-- **A small, pinned plugin set** — every plugin is pinned to a commit
-  (`pckr/lockfile.lua`); language servers install on first start; formatting
-  runs through biome, black, shfmt and stylua. There are no linters and no
-  plugin that serves none of the pillars.
-- **A first-class markdown viewer** — `SPC m p` previews the buffer in a
-  browser, `SPC m r` renders it in place (render-markdown.nvim, loaded only
-  for markdown buffers); both share the implementation behind `SPC x`.
 
-### Foundations
-- **One-command install/uninstall** across Linux (pacman/apt/dnf), macOS
-  (Homebrew), and Windows (winget), with the user's previous config backed
-  up, never destroyed (`install.lua` / `delete.lua`).
-- **Contributor dev container** — Docker environment with Neovim pinned,
-  Herdr mesh connectivity, opt-in coding CLIs, and persistence volumes for
-  CLI auth (`dev.sh`, `docker/local/`).
-- **Reviewed delivery** — every change reaches `main` through a pull request
-  that CI validates; merging publishes a versioned GitHub Release driven by
-  conventional-commit prefixes.
+- **Theme** (`palette`, `theme`). Two own color schemes, `dwp` (dark) and
+  `dwp-light`, switched with `SPC T t` ([DESIGN.md](DESIGN.md)).
+- **Status line and tab line** (`statusline`, `tabline`). Mode, branch,
+  path, flags, diagnostics, search count and position; the open buffers as
+  tabs. Both render from cached facts: no process and no disk read during a
+  redraw.
+- **Comment toggle and toggles** (`edit`). `gcc` and `gc` toggle comments;
+  the chords under `SPC t` switch line numbers, wrap, spell, inlay hints and
+  diagnostic text; `SPC y`, `SPC c`, `SPC v`, `SPC z`, `<C-a>` and `SPC =` are the small editing chords.
+- **Installer** (`install.sh`, `uninstall.sh`). One command, pinned to a
+  release tag and verified by checksum, with consent and a backup before it
+  moves an existing configuration; nothing to bootstrap. The uninstaller
+  removes the configuration directory, after listing it and asking.
 
-### Partly delivered (the roadmap, by pillar)
-- **See / Review / Approve:** a one-chord "changed files" list, hunk-level
-  discard with the same confirmation as the file discard, the same
-  confirmation on every destructive key in the diff panel, file and branch
-  history chords, and friendlier verbs for the review chords.
-- **Agent-first:** a guided "review what this plan changed" jump from the plan
-  reader to the diff (read-only toward `.dwp/`).
-- **Lightweight:** the startup budget (byte-code cache, deferred LSP and
-  completion, command-driven loading of rarely used plugins).
+## Deferred: the plan surfaces
 
-## Success criteria
+v1 showed the plans of a repository inside the editor: a sidebar, a reader, a view
+of the lanes, a segment of the status line and a list on the start page. By the
+decision of the owner, v2 does not; they may come back in a later version.
 
-- A fresh machine goes from `git clone` to a working editor with one command,
-  on all three platform families, idempotently.
-- A person can go from "the agent says it is done" to *every changed file
-  seen, each diff read, each change accepted or discarded* without typing a
-  git command, and nothing is discarded without a confirmation.
-- The mapping contract suite stays green across flavors; keybindings never
-  change silently.
-- The state of every plan in a repository is visible without leaving the
-  editor, and the editor never fails because there are no plans.
-- Agents can sit in this editor (or a mesh pane) and edit code with the same
-  LSP and formatting surface a human gets.
-- The editor stays light: a pinned plugin set, a measured startup, and no
-  feature that costs time at the dashboard for something not asked for.
-- Every change lands through a pull request whose CI gate — hygiene, lint,
-  the smoke suite, the installer harness, the mapping contracts, a container
-  install and the boot check — passes.
-- Nothing private ever ships: no secrets, no private hostnames, no baked SSH
-  keys.
+v2 has none of them. It does not read `.dwp/`, shows no empty state for a
+repository without plans, and never fails because a repository has none.
+The v1 modules stay in history at the v1 tags.
 
 ## Non-goals
 
-- **Not a requirement of DeepWorkPlan, and not dependent on it.** The
-  editor is an optional addon (see Positioning); it does not install or
-  require the DeepWorkPlan skill to function as an editor, and the
-  methodology never requires the editor.
-- Not a framework, distro, or plugin marketplace — one curated config.
-- Not an IDE: no debugger, no project scaffolding, no feature that does not
-  serve the six pillars of the product focus.
-- Not a wrapper around any single coding CLI: agent CLIs are opt-in build
-  args, and no path requires a specific vendor (no Dailybot-only flows, no
-  internal-only tooling).
-- No support for Neovim < 0.12.
+- **No plugin manager and no marketplace.** Nothing loads from a `pack/`
+  path at startup, and v2 ships no mechanism to add a plugin.
+- **No dashboard art, no snippet library, no server-installer plugin, no
+  formatter plugins, no tree-sitter parser manager.** Servers and search
+  tools come from the system; snippets and highlighting come from Neovim.
+- **No Deep Work Plan surface in v2.** The editor is an optional addon in
+  both directions: it does not install the skill, and the methodology does
+  not require the editor.
+- **No support for Neovim below 0.12.**
+- **Not an IDE, not a framework, not a wrapper around a coding CLI.** No
+  debugger, no scaffolding, no feature outside the pillars. The coding CLIs
+  are opt-in build arguments of the contributor container; nothing in the
+  editor depends on one vendor.
+
+## Success criteria
+
+- **Startup.** The median startup overhead over `nvim --clean`, on the same
+  machine and in the same run, is at most 30 ms when opening a file and at
+  most 45 ms with no argument (`bash tests/perf/startup.sh`).
+- **Zero plugins.** The real configuration boots with zero plugins at
+  startup: no runtime path outside Neovim's own and the configuration
+  directory, and nothing sourced from a `pack/` directory.
+- **Clean room.** No code, palette, mapping or text of v1 is copied or
+  closely imitated: `bash scripts/check-provenance.sh` proves that no
+  non-trivial line is shared with the import v1 descended from, and the
+  license is MIT with a credit that names the inspiration.
+- **The review loop.** From "the agent is done" to every changed file seen,
+  every diff read and every change staged or discarded, without typing a
+  git command and without losing anything that was not confirmed.
+- **Safety.** Every deletion, overwrite, discard and removal asks first; a
+  git command that writes acts on one path or one hunk.
+- **The contract.** `docs/KEYBINDINGS.md` equals the live mappings.
+- **Install.** On a fresh machine one verified command produces a working
+  editor, and an upgrade from v1 works in place.
+- **Independence.** The editor runs with no plan, no skill and no
+  repository, and never fails for their absence.
+- **Delivery.** Every change reaches `main` through a pull request whose
+  `CI gate` passes.

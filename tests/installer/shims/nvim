@@ -1,53 +1,19 @@
 #!/usr/bin/env bash
-# tests/installer/shims/nvim — records the headless bootstrap invocation
-# plus the XDG composition it received, then succeeds (marker eligible).
-# SHIM_NVIM_RC: exit code to return (a failed or timed-out bootstrap).
-# SHIM_NVIM_PLUGINS: plugin dirs to create under pckr's opt pack, each with
-# a file; SHIM_NVIM_EMPTY names one to leave as an empty clone (.git only).
-# SHIM_PLUGIN_PROTO: a directory of real git repositories (the fixture
-# lock pins their HEADs). A listed plugin found there is installed as a
-# clone — or, when already present, checked out at the prototype's HEAD,
-# as pckr's sync does with a pin — and pckr.nvim is placed where
-# lua/plugins.lua bootstraps it. SHIM_NVIM_DRIFT names one plugin to
-# leave one commit past its pin (a sync that ignored the lock).
-[ -n "${SHIM_LOG:-}" ] && {
-  printf 'nvim %s\n' "$*" >>"$SHIM_LOG"
-  printf 'nvim-env XDG_CONFIG_HOME=%s NVIM_APPNAME=%s\n' \
-    "${XDG_CONFIG_HOME:-}" "${NVIM_APPNAME:-}" >>"$SHIM_LOG"
-}
-if [ -n "${SHIM_NVIM_PLUGINS:-}" ]; then
-  data="$HOME/.local/share/${NVIM_APPNAME:-nvim}"
-  opt="$data/site/pack/pckr/opt"
-  proto="${SHIM_PLUGIN_PROTO:-}"
-  # place <proto-repo> <dest>: a copy, or the existing checkout moved to
-  # the prototype's HEAD.
-  place() {
-    # The ceiling stops git at the plugin dir: an invalid .git must not
-    # make it answer (or check out) for a repository further up.
-    if [ -d "$2/.git" ] && GIT_CEILING_DIRECTORIES="${2%/*}" git -C "$2" rev-parse -q --verify HEAD >/dev/null 2>&1; then
-      GIT_CEILING_DIRECTORIES="${2%/*}" git -C "$2" checkout -q "$(git -C "$1" rev-parse HEAD)"
-    else
-      # git clone, not cp: the harness PATH carries git but no coreutils.
-      mkdir -p "${2%/*}"
-      git clone -q "$1" "$2"
-    fi
-  }
-  if [ -n "$proto" ] && [ -d "$proto/pckr.nvim" ]; then
-    place "$proto/pckr.nvim" "$data/pckr/pckr.nvim"
-  fi
-  for p in $SHIM_NVIM_PLUGINS; do
-    if [ "$p" = "${SHIM_NVIM_EMPTY:-}" ]; then
-      mkdir -p "$opt/$p/.git"
-    elif [ -n "$proto" ] && [ -d "$proto/$p" ]; then
-      place "$proto/$p" "$opt/$p"
-      if [ "$p" = "${SHIM_NVIM_DRIFT:-}" ]; then
-        git -C "$opt/$p" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false \
-          commit -q --allow-empty -m "upstream moved on"
-      fi
-    else
-      mkdir -p "$opt/$p/.git"
-      printf 'return {}\n' >"$opt/$p/init.lua"
-    fi
-  done
+# tests/installer/shims/nvim — answers --version (SHIM_NVIM_VERSION), and
+# records a headless start: its arguments, the configuration it was pointed
+# at, how many lines it finds on stdin and whether a token reached it.
+# SHIM_NVIM_RC is the exit status of that start.
+if [ "${1:-}" = "--version" ]; then
+  printf 'NVIM v%s\nBuild type: Release\n' "${SHIM_NVIM_VERSION:-0.12.5}"
+  exit 0
 fi
+lines=0
+while IFS= read -r _; do lines=$((lines + 1)); done
+{
+  printf 'nvim %s\n' "$*"
+  printf 'nvim-env XDG_CONFIG_HOME=%s NVIM_APPNAME=%s\n' "${XDG_CONFIG_HOME:-}" "${NVIM_APPNAME:-}"
+  printf 'nvim-stdin %s\n' "$lines"
+  [ -z "${GITHUB_TOKEN:-}${GH_TOKEN:-}" ] || printf 'nvim-token set\n'
+} >>"$SHIM_LOG"
+[ "${SHIM_NVIM_RC:-0}" = 0 ] || echo "simulated problem" >&2
 exit "${SHIM_NVIM_RC:-0}"

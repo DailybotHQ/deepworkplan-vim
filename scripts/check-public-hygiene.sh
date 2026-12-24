@@ -128,6 +128,10 @@ while IFS= read -r -d '' f; do
 	[ -f "$f" ] && [ ! -L "$f" ] || continue
 	files+=("$f")
 done < <(git ls-files -z)
+if [ -z "$(git ls-files | head -n 1)" ]; then
+	echo "public-hygiene: no tracked file to check in $PWD" >&2
+	exit 2
+fi
 
 findings=0
 report() { # rule file lineno text

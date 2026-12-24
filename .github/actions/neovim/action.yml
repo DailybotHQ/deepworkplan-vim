@@ -1,0 +1,16 @@
+name: Neovim
+description: The pinned Neovim release for Linux, checked against its sha256, on PATH.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        NVIM: 0.12.5
+        SHA256: bce0f56eda1f1b1db6eee8f4133d7a38813ea07933837dd1777411ca384c6875
+      run: |
+        set -euo pipefail
+        cd "$RUNNER_TEMP"
+        curl -fsSL --retry 3 -o nvim.tar.gz "https://github.com/neovim/neovim/releases/download/v$NVIM/nvim-linux-x86_64.tar.gz"
+        echo "$SHA256  nvim.tar.gz" | sha256sum -c -
+        tar -xzf nvim.tar.gz
+        echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"

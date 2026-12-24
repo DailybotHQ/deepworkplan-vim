@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
-# tests/installer/container.sh — the image one-liner, proven in a real image.
+# tests/installer/container.sh — the installation of an image, in a real image.
 #
-# Runs install.sh exactly as an ecosystem Dockerfile does: in a Debian
-# container, as a non-root user, without a terminal, the script read from a
-# pipe with `bash -s --`, and the container-mode options:
+# Runs install.sh as a Dockerfile does: in a Debian container, as a non-root
+# user, without a terminal, with the container-mode options:
 #   --version <this release> --nvim <Neovim> --skip-packages --strict
-# The image gets the dependencies an ecosystem image already carries (git,
-# curl, Lua, a C toolchain for treesitter, Node.js + pnpm, fontconfig);
-# install.sh replaces only the clone + install.lua + headless sync + plugin
-# check block. The repository source is a bare clone of the commit under
-# test carrying the release tag, so nothing is fetched from this
-# repository's remote; Neovim (sha256-verified) and the plugins come from
-# the network, as in a real build.
+# The image holds git, curl and tar, and nothing else the editor could want:
+# no Lua, no compiler, no Node.js. The repository source is a bare clone of
+# the working tree under test carrying the release tag, so nothing is fetched from
+# this repository's remote; Neovim (sha256-verified) comes from the network,
+# as in a real build. Afterwards the installed editor opens a file, and the
+# uninstaller is asked to run without a terminal.
 #
 # Needs Docker (or Podman via DOCKER=podman) and network. Writes only to a
 # fresh mktemp -d directory, left in place. Env: DWP_VIM_TEST_NVIM (Neovim
@@ -19,24 +17,24 @@
 # (optional, passed through for the Neovim release API).
 set -euo pipefail
 cd "$(dirname "$0")/../.." || exit 1
-REPO="$(pwd)"
+. tests/installer/snapshot.sh
 DOCKER="${DOCKER:-docker}"
 NVIM="${DWP_VIM_TEST_NVIM:-0.12.5}"
-IMAGE="${DWP_VIM_TEST_IMAGE:-debian:trixie-20261005-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f}"
+IMAGE="${DWP_VIM_TEST_IMAGE:-debian:trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0}"
 
 command -v "$DOCKER" >/dev/null 2>&1 || { echo "container.sh: $DOCKER not found" >&2; exit 2; }
 RELEASE_REF="$(sed -n 's/^RELEASE_REF="\(.*\)"$/\1/p' install.sh)"
 [ -n "$RELEASE_REF" ] || { echo "container.sh: install.sh has no RELEASE_REF line" >&2; exit 2; }
 
 W="$(mktemp -d "${TMPDIR:-/tmp}/dwp-vim-container.XXXXXX")" || exit 1
-# --no-local copies the objects (a local clone would hardlink them with the
-# source's permissions, unreadable for the container user).
-git clone -q --bare --no-local "$REPO" "$W/src.git"
-git -C "$W/src.git" -c user.name=t -c user.email=t@example.com \
-  tag -f -a "$RELEASE_REF" -m "container test release $RELEASE_REF" "$(git rev-parse HEAD)" >/dev/null
+git init -q --bare -b main "$W/src.git"
+tree="$(snapshot_tree "$W/src.git")"
+tgit() { git -C "$W/src.git" -c user.name=t -c user.email=t@example.com "$@"; }
+tgit update-ref refs/heads/main "$(tgit commit-tree "$tree" -m "release $RELEASE_REF")"
+tgit tag -a "$RELEASE_REF" -m "container test release $RELEASE_REF" main
 cp install.sh "$W/install.sh"
 chmod -R a+rX "$W"
-echo "== container install: $RELEASE_REF (commit $(git rev-parse --short HEAD)), Neovim $NVIM, image ${IMAGE%%@*}"
+echo "== container install: $RELEASE_REF (the working tree), Neovim $NVIM, image ${IMAGE%%@*}"
 
 LOG="$W/container.log"
 RC=0
@@ -46,31 +44,30 @@ RC=0
   "$IMAGE" bash -euo pipefail -s >"$LOG" 2>&1 <<'IN_CONTAINER' || RC=$?
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends \
-  git curl ca-certificates lua5.4 tar gzip gcc make libc6-dev nodejs npm fontconfig >/dev/null
+apt-get install -y -qq --no-install-recommends git curl ca-certificates tar gzip >/dev/null
 useradd -m -s /bin/bash dev
 runuser -u dev -- env RELEASE_VERSION="$RELEASE_VERSION" NVIM="$NVIM" DWP_TEST_TOKEN="${GITHUB_TOKEN:-}" \
   bash -euo pipefail -c '
   # The token reaches only the install step (its Neovim release lookup).
   tok="$DWP_TEST_TOKEN"
   unset DWP_TEST_TOKEN
-  export PNPM_HOME="$HOME/.local/share/pnpm"
-  export PATH="$PNPM_HOME/bin:$HOME/.local/bin:$PATH"
-  npm install -g --prefix "$PNPM_HOME" pnpm@10 >/dev/null 2>&1
   # The source must belong to this user (git refuses foreign-owned repos).
   cp -R /fixture/src.git "$HOME/src.git"
-  # The one-liner, with a local file standing in for the download:
-  cat /fixture/install.sh | DWP_VIM_SOURCE="$HOME/src.git" GITHUB_TOKEN="$tok" \
-    bash -s -- --version "$RELEASE_VERSION" --nvim "$NVIM" --skip-packages --strict
+  DWP_VIM_SOURCE="$HOME/src.git" GITHUB_TOKEN="$tok" \
+    bash /fixture/install.sh --version "$RELEASE_VERSION" --nvim "$NVIM" --skip-packages --strict
   echo "CHECK user=$(id -un) uid=$(id -u)"
   echo "CHECK tty=$( [ -t 0 ] && echo yes || echo no )"
   echo "CHECK tag=$(git -C "$HOME/.config/nvim" describe --tags --exact-match HEAD)"
   echo "CHECK nvim=$("$HOME/.local/bin/nvim" --version | head -n 1)"
-  opt="$HOME/.local/share/nvim/site/pack/pckr/opt"
-  echo "CHECK plugins=$(ls "$opt" | wc -l | tr -d " ")"
-  # The installed config, with its plugins, boots clean (scripts/boot-check.sh).
-  bash "$HOME/.config/nvim/scripts/boot-check.sh"
-  echo "CHECK boot=ok"
+  echo "CHECK lua=$(command -v lua lua5.4 luajit || echo none)"
+  echo "hello" >"$HOME/a.txt"
+  "$HOME/.local/bin/nvim" --headless "$HOME/a.txt" -c "call setline(1, g:colors_name)" -c "wq"
+  echo "CHECK edited=$(cat "$HOME/a.txt")"
+  echo "CHECK plugins=$(ls -A "$HOME/.local/share/nvim/site" 2>/dev/null | wc -l | tr -d " ")"
+  PATH="$HOME/.local/bin:$PATH" bash "$HOME/.config/nvim/scripts/boot-check.sh"
+  rc=0
+  bash "$HOME/.config/nvim/uninstall.sh" || rc=$?
+  echo "CHECK uninstall=$rc kept=$( [ -f "$HOME/.config/nvim/init.lua" ] && echo yes || echo no )"
 '
 IN_CONTAINER
 
@@ -83,15 +80,14 @@ want "non-root user"           "uid=1000"
 want "no terminal"             "CHECK tty=no"
 want "version resolved"        "DeepWorkPlan Vim $RELEASE_REF (resolved from '${RELEASE_REF#v}' via --version)"
 want "Neovim sha256-verified"  "Neovim v$NVIM installed at /home/dev/.local/opt/nvim-v$NVIM, linked as /home/dev/.local/bin/nvim (sha256 verified)"
-want "plugins verified"        "Plugins verified"
-# Every lock entry (each plugin and pckr) at its pinned commit.
-LOCKED="$(grep -c '^  \["https://github.com/' pckr/lockfile.lua 2>/dev/null || true)"
-if [ "${LOCKED:-0}" -gt 0 ]; then
-  want "plugin commits pinned" "Plugin commits verified ($LOCKED pinned in pckr/lockfile.lua)"
-fi
+want "self-check"             "Self-check passed (Neovim $NVIM, :checkhealth dwpvim)"
+want "no Lua interpreter"      "CHECK lua=none"
+want "the editor edits"        "CHECK edited=dwp"
+want "boot check"              "boot-check: OK"
+want "no plugin on disk"       "CHECK plugins=0"
+want "uninstall needs a terminal" "CHECK uninstall=1 kept=yes"
 want "on the release tag"      "CHECK tag=$RELEASE_REF"
 want "nvim on the version"     "CHECK nvim=NVIM v$NVIM"
-want "boot check"              "CHECK boot=ok"
 [ "$RC" -eq 0 ] || { echo "  FAIL container exit status $RC"; fails=$((fails + 1)); }
 if [ "$fails" -ne 0 ]; then
   echo "---- container log ($LOG) ----"

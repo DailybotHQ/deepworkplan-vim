@@ -2,143 +2,169 @@
 
 ## Posture
 
-This repo's automated layer has two legs. The **contract suite** (Go, in
-`tests/`) parses mapping files and asserts keybinding contracts across flavors
-without ever starting Neovim. The **smoke suite** (`bash tests/smoke/run.sh`)
-boots headless Neovim and exercises the `lua/dwp/` plan surfaces for real —
-model, sidebar, reader, statusline segment, greeter builder — against
-committed fixtures. Runtime behavior beyond `lua/dwp/` (LSP sessions, plugin
-loading, the alpha draw) has no automated layer today — that is a known,
-accepted gap, covered manually and by the installer smokes. The contract
-suite guards the mapping files and the installer contract across distros;
-the smoke suite guards the dwp UI's behavior contracts.
+The tests run the real configuration in a headless Neovim, the real installer in
+synthetic homes, and the gates on planted faults. There are no mocks of the editor
+and no test framework: bash, git, Neovim 0.12+ and python3 are enough. CI runs
+every command below except the contributor container, of which it runs the mesh
+part.
 
-## Commands (current, verified)
+## Commands (current)
 
-Full suite and lint/type-check commands, with the working directory and status:
+Every command runs from the repository root.
 
-| Command | Runs from | Scope | Status |
-|---|---|---|---|
-| `bash -n dev.sh` | repo root | full — launcher syntax | **verified on host** |
-| `bash -n docker/local/dwpvim/entrypoint.sh` | repo root | full — entrypoint syntax | **verified on host** |
-| `find lua utilities pckr -name '*.lua' -print0 \| xargs -0 luac5.4 -p` | repo root | full — every Lua file parses | **verified on host** |
-| `luac5.4 -p lua/mapping/git.lua` | repo root | scoped — one file | **verified on host** (non-empty: parses that file; the full-run variant above is the cheap default) |
-| `bash tests/smoke/run.sh` | repo root | full — dwp runtime smokes (model, sidebar, reader, statusline, greeter, render, consistency, self-contained, addon surface, plugin lock, npm guard, plugin refs, user config) over committed fixtures, the `lua/dwp` sources, `addon/surface.json` (and the README and install.sh release pins) and `pckr/lockfile.lua` against `lua/plugin_specs.lua`, the npm stand-in guard in a throwaway PATH, and static plugin-reference guards (dangling requires, retired modules, the loader, the ecosystem doc), and the user config; 962 assertions | **verified on host** |
-| `bash tests/installer/run.sh` | repo root | full — installer compatibility harness: 58 scenarios over the real `install.sh`, git limited to the file protocol and no system gitconfig: version selection, options and their hardening, `--strict` (failures, missing plugins, empty clones and their repair, plugin commits against the lock: pinned, drifted and repaired, unreadable, unlocked, missing pckr, lock-less release), `--nvim` (checksum mismatch, no checksum, old asset naming, verified install, rerun), `--yes`, install.lua unattended answers, the update path, the package-manager legs, consent/backup, the piped runs, the uninstaller guards; bounds in `tests/installer/README.md` | **verified on host** |
-| `bash scripts/boot-check.sh` | repo root | full — the real config boots headless with its plugins: no error message, the plans sidebar and the file tree toggle for each other, every core module loads (LSP chain, completion, greeter, telescope, nvim-tree, lualine), a retired plugin does not; red/green proven by breaking `lua/lsp/server.lua`; needs the plugins installed (exit 2 otherwise) | **verified on host** |
-| `bash scripts/check-public-hygiene.sh` | repo root | full — public-hygiene rules over every tracked file except vendored `.agents/skills/` (personal paths, private org/repo/tool names, non-public `@dailybot.com` emails, secret shapes; secret hits redacted); exceptions in `.public-hygiene-allow`, each with a reason, stale entries fail | **verified on host** |
-| `bash tests/hygiene/run.sh` | repo root | full — self-test of the hygiene check: planted fakes in throwaway git repos prove each rule fires, lookalikes pass, allow entries are path-scoped, stale/reasonless entries fail, secret allows need a fake marker, values never print, the allowlist itself is vetted, grep failures fail closed, new token formats (xAI, npm, GitLab, Stripe, Hugging Face, JWT, Bearer, PGP, unquoted assignments) fire, downloads run by a shell are caught in code and prose (pipes, path-qualified shells, sudo/env, intermediate pipes, process/command substitution, iex); 53 assertions | **verified on host** |
-| `bash tests/installer/container.sh` | repo root | full — the image one-liner (`--version <release> --nvim 0.12.5 --skip-packages --strict`) in Debian as a non-root user without a terminal, against a bare clone of the commit under test; real Neovim download (sha256-verified) and plugin install | **verified on host** (Docker) and in CI ("Container install") |
-| `bash tests/run.sh` | repo root | full — mapping contracts via Podman/Docker | **container-required** — no Podman/Docker on the dev host; verified shape, not run here |
-| `cd tests && go test -count=1 -parallel 8 .` | `tests/` | full — mapping contracts on a Go host | **runs in CI** (`ci.yml` → Mapping contracts, Go 1.23 on ubuntu-24.04); not on this host (no Go); same suite `tests/run.sh` runs in compose |
+| Command | Scope | Status |
+|---|---|---|
+| `bash tests/provenance/run.sh` | full — self-test of the provenance gate: throwaway repositories prove each rule; 15 assertions | **verified on host** |
+| `bash scripts/check-provenance.sh` | full — the clean-room gate: no tracked text file (except vendored `.agents/skills/` and `LICENSE`) shares a non-trivial line with the mu-vim import at commit `794cdd8`; exceptions in `.provenance-allow`, a stale one fails; needs the history of the repository | **verified on host** |
+| `bash tests/hygiene/run.sh` | full — self-test of the public-hygiene check: planted fakes in throwaway repositories prove every rule | **verified on host** |
+| `bash scripts/check-public-hygiene.sh` | full — no personal paths, private names, non-public emails or secret shapes in tracked files except vendored `.agents/skills/`; exceptions in `.public-hygiene-allow`, a stale one fails | **verified on host** |
+| `bash scripts/check-docs.sh` | full — relative links and their headings resolve, no placeholder remains, nothing that only v1 had is presented as current; needs python3 | **verified on host** |
+| `bash tests/docs/run.sh` | full — self-test of the docs check: each rule with a planted fault; 10 assertions | **verified on host** |
+| `bash scripts/lint.sh` | full — every Lua file under `lua/` and `tests/` parses through Neovim itself (`loadfile`; no Lua interpreter), and every shell script of the repository passes `bash -n`; scoped: `bash scripts/lint.sh <path>...` | **verified on host** |
+| `bash tests/smoke/run.sh` | full — headless Neovim over the real configuration, each smoke in hermetic scratch directories; one smoke per area, listed in [tests/smoke/README.md](../tests/smoke/README.md); scoped by name: `bash tests/smoke/run.sh boot keys` | **verified on host** |
+| `bash tests/perf/startup.sh` | full — the startup budgets of [PERFORMANCE.md](PERFORMANCE.md): the median overhead over bare Neovim, opening a file (30 ms) and with no argument (45 ms); `--runs N`, `--json`; needs python3 | **verified on host** |
+| `bash tests/installer/run.sh` | full — the real `install.sh` and `uninstall.sh` of the working tree in synthetic homes, with shims for the package managers and Neovim: [tests/installer/README.md](../tests/installer/README.md); needs bash, git, coreutils, curl, tar and `script`; scoped by a name pattern: `bash tests/installer/run.sh 'update*'` | **verified on host** |
+| `bash scripts/boot-check.sh` | boots a configuration as a person does, with their own data directory: the self-check of the installer, then a file that opens, highlights and saves; default this checkout, or the directory given | **verified on host** |
+| `bash scripts/check-workflows.sh` | full — the workflows parse, name only scripts that exist, expand no expression in a `run`, pin every action, and `CI gate` needs every job; needs ruby | **verified on host** |
+| `bash tests/release/run.sh` | full — which commit is a release and which version it is, and the assets of a tag, in throwaway repositories; the workflow check with planted faults; 21 assertions | **verified on host** |
+| `bash tests/installer/container.sh` | the installation of an image: Debian, a non-root user, no terminal, `--strict`, with the real Neovim; needs Docker and network | **verified on host** |
+| `bash tests/container/run.sh` | the contributor container: builds the image, runs the boot smoke inside on the working tree, Herdr, SSH on loopback with keys only, what survives a new container; needs Docker and network; `mesh` runs the mesh commands of `dev.sh` alone, without Docker | **verified on host** |
 
-Tool versions where behavior depends on them: `luac5.4` (Lua 5.4 parse-only
-mode); Neovim 0.12+ on PATH is needed by the smoke suite (and by nothing
-else among the automated gates); the installer harness needs a real
-`lua5.4` interpreter on PATH and a `script` (util-linux or BSD/macOS —
-both supported) and runs from any branch. A host whose package manager
-moved to Lua 5.5 (Homebrew) has no `luac5.4`/`lua5.4`: build Lua 5.4 from
-the lua.org tarball (verify its published sha256) and put it on PATH for
-the gates — `luac5.5` is not a substitute for the documented gate.
+Scripts stay compatible with bash 3.2. The provenance gate and the lint
+script need git; the lint script and the smoke suite need Neovim 0.12 or
+newer, and the startup gate needs python3 too; nothing else among the verified commands needs more than bash and
+grep.
 
-Expected evidence of a correct contract run: Go reports
-`TestMappingContract/current`, `/mini`, `/vimscript` subtests (flavors whose
-config is not mounted are skipped, not failed) with `ok` per package.
+## Invocation
 
-CI (`.github/workflows/ci.yml`) runs the hygiene check and its self-test,
-the Lua parse and shell syntax, the smoke suite, the installer harness and
-the Go mapping contracts on every pull request and push to `main`; branch
-protection requires them. A red CI job is a failed gate, never a flake to
-re-run blindly.
-
-## Scoped invocation patterns
-
-- **Lua parse (verified):** `luac5.4 -p <file>` — parse-check exactly the file
-  you touched. Example: `luac5.4 -p lua/composition.lua`. When the full tree
-  check costs the same (it does — one `find | xargs`), prefer the full run.
-- **Go contract, one flavor (proposed/unverified):**
-  `cd tests && go test -run 'TestMappingContract/current' -count=1 .` — runs
-  only the current-flavor subtests. Not verifiable on this host (no Go);
-  fallback: `bash tests/run.sh` in the container.
-- Shell syntax checks are inherently per-file (`bash -n <file>`); there is no
-  cheaper project-wide option, and that is fine — run it per touched script.
-- **dwp smoke, one section (verified):** the suite runs every section by
-  design; to iterate on one, run it directly —
-  `nvim --headless -u tests/smoke/minimal_init.lua -c "luafile tests/smoke/dwp_model.lua" +qa!`
-  — and read the output for the `assertions OK` sentinel (nvim exits 0 even
-  after a mid-script crash, so the exit code alone is not a pass).
+One suite, one command: `bash tests/<suite>/run.sh`. A suite is green only when
+it exits 0 and prints its `OK` line. The provenance gate prints
+`check-provenance: OK` with its counts, or every finding as `path:line: text`.
+The lint script prints `lint: OK` with its counts. The smoke suite prints one
+line per smoke (`boot: OK (N assertions)`) and `smokes: OK`, or
+`smokes: FAILED` with the output of every failed smoke on stderr.
 
 ## Source-to-test mapping
 
-`lua/mapping/*.lua` ⇄ `tests/mappings_test.go` (via `tests/contract.go` /
-`tests/extract.go`): the `shared` group must hold in **every** flavor,
-`currentOnly` in the Lua flavor, `vimFamily` in mini/VimScript. A change to
-any mapping file requires updating the contract expectations in the same
-change.
+`scripts/check-provenance.sh` ⇄ `tests/provenance/run.sh`: a rule change ships
+with a planted case in the self-test in the same change. Every tracked file ⇄
+`scripts/check-provenance.sh`: run it after adding or editing files; a line
+that matches the mu-vim import is rewritten, or allowed in `.provenance-allow`
+with its reason.
 
-`lua/dwp/*.lua` (its requires) and every `lua/**/*.lua` / `init.lua` that
-references dwp ⇄ `tests/smoke/dwp_self_contained.lua`: a new `require` in
-`lua/dwp/` must name a `dwp.*` module, and the editor reaches dwp lazily.
+`scripts/check-public-hygiene.sh` ⇄ `tests/hygiene/run.sh`: a rule change ships
+with a planted case in the self-test in the same change. Every tracked file ⇄
+the hygiene check: run it after adding or renaming files, not only after
+editing them.
 
-`addon/surface.json`, `install.sh`, `lua/mapping/*.lua`, `lua/dwp/*.lua` ⇄
-`tests/smoke/addon_surface.lua`: the surface's claims are checked against
-those files, so a change to any of them (an installer edit changes its
-sha256; a removed key or command breaks a feature claim) requires the
-surface smoke to stay green in the same change — update `surface.json`
-alongside.
+`scripts/check-docs.sh` ⇄ `tests/docs/run.sh`. Every Markdown file ⇄ the docs
+check.
 
-`lua/dwp/*.lua` ⇄ `tests/smoke/dwp_*.lua` (fixtures in
-`tests/fixtures/dwp_plans/`, runner `tests/smoke/run.sh`, per-smoke docs in
-`tests/smoke/README.md`): a change to any dwp module requires its smoke to
-stay green in the same change; new behavior ships with assertions in the
-same change.
+`init.lua` ⇄ `tests/smoke/boot.lua`: the boot chain, the options of
+`lua/dwpvim/options.lua` and the loaded modules are asserted after boot; a new
+option or a new boot-step module goes into both in the same change.
 
-`scripts/check-public-hygiene.sh` ⇄ `tests/hygiene/run.sh`: a rule change
-ships with a planted case in the self-test in the same change. Every tracked
-file ⇄ `scripts/check-public-hygiene.sh`: run it after adding or renaming
-files, not only after editing them.
+The boot path (`init.lua`, the modules it requires, what is scheduled after the
+first frame) ⇄ `tests/perf/startup.sh`: run it before and after the change.
+
+`docs/KEYBINDINGS.md` ⇄ `tests/smoke/keys.lua`: a mapping change is a contract
+change. A row moves to the Live table when its chord is registered, and the
+smoke fails when the table and the editor disagree.
+
+`lua/dwpvim/palette.lua`, `lua/dwpvim/theme.lua` and the groups named in
+[DESIGN.md](DESIGN.md) ⇄ `tests/smoke/theme.lua`: a new group goes into the
+document and the theme together, and every role keeps its contrast.
+
+`lua/dwpvim/statusline.lua`, `lua/dwpvim/tabline.lua` ⇄ the smokes of the same
+names: the render over given facts, the live grid, and a spy that fails when a
+redraw starts a process or reads a file.
+
+`lua/dwpvim/explorer/`, `lua/dwpvim/confirm.lua`, `lua/dwpvim/float.lua` ⇄
+`tests/smoke/explorer.lua`: each file operation is checked on disk with the
+confirmation answered both ways; a new operation ships with both answers.
+
+`lua/dwpvim/picker.lua` ⇄ `tests/smoke/picker.lua`: a change of the score adds
+the case that motivated it. Time it by hand on 20,000 candidates; no smoke
+asserts a time.
+
+`lua/dwpvim/find.lua`, `lua/dwpvim/recent.lua` ⇄ `tests/smoke/find.lua`: each
+source runs under a `PATH` that holds only its tool; a tool that is not
+installed is printed as skipped, so run it where `rg` and `fd` both exist.
+
+`lua/dwpvim/buffers.lua`, `windows.lua`, `terminal.lua` and `layout.lua` ⇄ the
+smokes `buffers`, `windows` and `terminal`; a change of `layout.lua` also runs
+`explorer`, `find` and `tabline`, which open files through it.
+
+`lua/dwpvim/edit.lua` ⇄ `tests/smoke/edit.lua`.
+
+Anything that deletes, overwrites, discards or opens a file, or that runs git, ⇄
+`tests/smoke/safety.lua` as well: a new way to lose something or to run something
+gets its case there.
+
+`lua/dwpvim/lsp.lua`, `lua/dwpvim/lsp/servers.lua` ⇄ `tests/smoke/lsp.lua`,
+which also proves the table of the language server keys in
+`docs/KEYBINDINGS.md`. The fake server needs `python3`; without it that part is
+printed as skipped.
+
+`lua/dwpvim/git/{init,runner,status,signs}.lua` ⇄ `tests/smoke/git_status.lua`
+with `explorer` and `statusline`, whose seams they feed. A change of
+`runner.lua` runs every `git_*` smoke. They work in scratch repositories that
+ignore the git settings of the person who runs them.
+
+`lua/dwpvim/git/review.lua`, `lua/dwpvim/git/diff.lua` ⇄
+`tests/smoke/git_review.lua`. A change of the dock in `layout.lua` runs
+`explorer` and `git_review`.
+
+`lua/dwpvim/git/hunks.lua` ⇄ `tests/smoke/git_hunks.lua`, with `git_review`
+when the diff windows change.
+
+`lua/dwpvim/git/{commit,log,blame,remote}.lua` ⇄ `tests/smoke/git_history.lua`.
+Its remote is a repository in a scratch directory: no smoke reaches a network.
+
+`lua/dwpvim/config.lua`, the root `dwpvim.json` and `docs/CONFIGURATION.md` ⇄
+`tests/smoke/config.lua`, which also proves that the sample, the example of the
+document and its table of keys agree with the schema. A new key changes all of
+them.
+
+`lua/dwpvim/start.lua` ⇄ `tests/smoke/start.lua`.
+
+`install.sh` and `uninstall.sh` ⇄ `tests/installer/run.sh`: a change to one of
+them needs the harness green in the same change. The server packages of `--lsp`
+⇄ `lua/dwpvim/lsp/servers.lua`, which the harness compares. `health.self_check`
+⇄ the last step of `install.sh` ⇄ `tests/smoke/boot.lua`.
+
+`dev.sh` and `docker/` ⇄ `tests/container/run.sh`.
+
+`addon/surface.json` ⇄ `tests/smoke/addon_surface.lua` ⇄ `install.sh` (its sha256,
+its release and its options) and `CHANGELOG.md`.
+
+`.github/workflows/` ⇄ `scripts/check-workflows.sh`; `scripts/release-*.sh` ⇄
+`tests/release/run.sh`.
 
 ## Consumer policy
 
-There is no affected-tests tooling. The consumers of this repo's behavior are:
-(1) the other mu-vim flavors tested by the same suite, (2) end users'
-muscle memory, (3) agents relying on the mapping contract. When in doubt, run
-the whole contract suite — it is the full-fallback anyway.
-
-## Blind spots
-
-- Runtime Neovim behavior outside `lua/dwp/` (LSP, completion, plugin
-  loading, the alpha draw) — no automated layer. The dwp surfaces are
-  smoke-covered headlessly; what the smokes still leave manual there: real
-  mouse rendering (statusline click under lualine, sidebar clicks), the
-  alpha dashboard actually drawing, and the lualine component in a live
-  statusline. Those are recorded as manual checks in the plan logs.
-- The installer's platform branches are exercised only by the multi-distro
-  smokes (root `compose.yml`), not unit-tested.
-- Palettes, snippets, and dicts are data exercised by use, not by tests.
+There is no affected-tests tooling. The consumers of this repository's
+behavior are the muscle memory of end users and the agents that rely on the
+mapping contract (`docs/KEYBINDINGS.md`). When in doubt, run every verified
+command.
 
 ## Escalation paths (always-full triggers)
 
-- Any change under `lua/mapping/` or `tests/` → the contract suite (full).
-- Any change to `install.lua` or `utilities/installation/` → installer smokes
-  plus a manual rerun reasoning for all three platform families.
-- Any change to `dev.sh`, `docker/`, or compose files → the full `bash -n`
-  set plus a container round-trip when available.
+- Any change under `tests/provenance/` or `scripts/check-provenance.sh` → the
+  provenance self-test and the gate.
+- Any change under `tests/hygiene/` or `scripts/check-public-hygiene.sh` → the
+  hygiene self-test and the check.
+- Any change to `install.sh`, `uninstall.sh` or under `tests/installer/` → the
+  installer harness; a change to `--nvim`, `--strict` or the self-check also →
+  `bash tests/installer/container.sh`.
+- Any Markdown file, or a file that is renamed → `bash scripts/check-docs.sh`.
+- Any Lua file or shell script → `bash scripts/lint.sh`.
+- Any change to `init.lua`, under `lua/`, or to `docs/KEYBINDINGS.md` →
+  `bash tests/smoke/run.sh` (the whole suite: a mapping or an option touches
+  both the boot and the keys smokes).
 
 ## Fallback statement
 
-When scoping is uncertain or a gate's precondition is missing (no Podman,
-no Go), run the **full Quick Commands set** from
-[AGENTS.md](../AGENTS.md) and record what could not run.
-
-## Proposed (target, not installed)
-
-- Adopt `stylua` for Lua formatting checks (config: 2-space, 100 cols) —
-  proposed, not verified here; install is a maintainer decision.
-- A startup smoke (`nvim --headless "+LazyHealth" +qa` style) inside the dev
-  container would close the plugin-loading blind spot — proposed only (the
-  dwp surfaces already have runtime coverage via `tests/smoke/`).
-
-Orchestra changes (`lua/dwp/lanes.lua`, sidebar `L`, `SPC O` / `:DwpLanes`)
-run `tests/smoke/dwp_lanes.lua` through the full smoke suite; the mapping contract
-includes `SPC O`. The fixture mocks the helper boundary, so no Herdr is needed.
+When scoping is uncertain or a gate's precondition is missing (a shallow clone
+without the import commit, no Docker), run every verified command above and
+record what could not run.

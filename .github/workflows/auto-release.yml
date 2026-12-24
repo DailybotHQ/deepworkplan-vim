@@ -1,171 +1,76 @@
-name: Auto release
+name: Release
 
-# Merge to main cuts a GitHub Release. This repo is the Neovim config itself;
-# the contributor image mounts it at ~/.config/nvim (no nested clone).
-#
-# SemVer from Conventional Commits: feat: bumps minor; fix:, perf: and
-# everything else (including a missing prefix) bump patch; a footer line
-# starting with "BREAKING CHANGE:" (or "BREAKING-CHANGE:"), or `!:` after the
-# type, bumps major.
-# A merge whose addon/surface.json still names an already-released version
-# publishes nothing (a notice, not a failure); [skip release] in the merge
-# commit body also publishes nothing. A release PR sets surface.json to the
-# version the commits compute and adds its CHANGELOG section; the run is
-# refused when the two disagree (CONTRIBUTING.md → Releases). A re-run after
-# a failed publish finishes the release already tagged on the commit. The tag is annotated; the notes are
-# that CHANGELOG section; the assets (source archive, install.sh,
-# surface.json) ship with SHA256SUMS. A pre-release (vX.Y.Z-rc.1) is cut
-# only by hand, through workflow_dispatch with the `prerelease` suffix, and is
-# published flagged as a pre-release.
-#
-# workflow_dispatch defaults to a dry run: everything except pushing the tag
-# and publishing; the would-be assets are uploaded as a workflow artifact.
+# A push to main is a release when addon/surface.json names a version that has
+# no tag yet; scripts/release-plan.sh decides, and refuses a version that the
+# commits do not compute or that the changelog does not have. The release
+# gets an annotated tag, the notes of its changelog section and the assets of
+# scripts/release-assets.sh. From the Actions tab it only reports, unless
+# `publish` is ticked.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: Build and verify without tagging or publishing
+      publish:
+        description: Publish, and not only report
         type: boolean
-        default: true
-      prerelease:
-        description: Pre-release suffix, e.g. rc.1 (tag vX.Y.Z-rc.1, published as a pre-release); empty for a final release
-        type: string
-        default: ''
+        default: false
 
 permissions:
   contents: read
 
+# One at a time, and none is cancelled half-way.
 concurrency:
-  group: release
+  group: auto-release
   cancel-in-progress: false
 
 jobs:
   release:
-    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip release]') }}
+    name: Tag and publish
+    if: ${{ github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    env:
-      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    permissions: { contents: write }
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Resolve the release
-        id: version
-        env:
-          SUFFIX: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || '' }}
-          REF: ${{ github.ref }}
+      - name: Is this commit a release?
+        id: plan
         run: |
           set -euo pipefail
-          if [ "$DRY_RUN" != "true" ] && [ "$REF" != "refs/heads/main" ]; then
-            echo "::error::a real release is cut from main only (this run: $REF) — use dry_run on other branches"
-            exit 1
-          fi
-          surface="$(python3 -c 'import json; print(json.load(open("addon/surface.json"))["version"])')"
-          # Re-run of a release whose publish step failed: the tag already
-          # points at this commit, so finish that release instead of bumping.
-          existing="$(git tag --points-at "$GITHUB_SHA" -l 'v[0-9]*' | head -n 1)"
-          if [ -n "$existing" ]; then
-            echo "tag=$existing" >> "$GITHUB_OUTPUT"
-            echo "existing=true" >> "$GITHUB_OUTPUT"
-            echo "Resuming release $existing (tag already on $GITHUB_SHA)"
-            exit 0
-          fi
-          # Nothing to release: the tree still describes a version that is
-          # already tagged (a docs, CI or dependency merge).
-          if [ -z "$SUFFIX" ] && git rev-parse -q --verify "refs/tags/$surface" >/dev/null; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::addon/surface.json names $surface, which is already released — nothing to release"
-            exit 0
-          fi
-          latest="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -v -- - | head -n 1 || true)"
-          if [ -z "$latest" ]; then
-            major=0; minor=1; patch=0; range="HEAD"
-          else
-            major="${latest#v}"
-            minor="${major#*.}"
-            patch="${minor#*.}"
-            minor="${minor%%.*}"
-            major="${major%%.*}"
-            range="${latest}..HEAD"
-          fi
-          bump="patch"
-          # Only a footer line starting with the token counts (Conventional
-          # Commits): prose that mentions it is not a breaking change.
-          if git log --format='%b' "$range" | grep -Eq '^BREAKING[ -]CHANGE:'; then
-            bump="major"
-          elif git log --format='%s' "$range" | grep -Eq '^[a-z]+(\([^)]+\))?!:'; then
-            bump="major"
-          elif git log --format='%s' "$range" | grep -Eq '^feat(\([^)]+\))?:'; then
-            bump="minor"
-          fi
-          case "$bump" in
-            major) major=$((major + 1)); minor=0; patch=0 ;;
-            minor) minor=$((minor + 1)); patch=0 ;;
-            patch) patch=$((patch + 1)) ;;
-          esac
-          tag="v${major}.${minor}.${patch}"
-          if [ -n "$SUFFIX" ]; then
-            case "$SUFFIX" in *[!A-Za-z0-9.]*) echo "::error::pre-release suffix may only use letters, digits and dots"; exit 1 ;; esac
-            tag="${tag}-${SUFFIX}"
-          fi
-          if [ "$surface" != "$tag" ]; then
-            echo "::error::the commits since ${latest:-the start} compute $tag (${bump} bump) but addon/surface.json names $surface — set version and install.ref to $tag in the release PR"
-            exit 1
-          fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Next release: $tag (${bump} bump since ${latest:-the first commit})"
-
-      - name: Notes, annotated tag and assets
-        if: ${{ steps.version.outputs.skip != 'true' }}
+          plan="$(bash scripts/release-plan.sh)"
+          printf '%s\n' "$plan" | tee -a "$GITHUB_OUTPUT"
+      - name: Tag, build the assets and publish
+        if: ${{ github.event_name == 'push' || inputs.publish }}
         env:
-          TAG: ${{ steps.version.outputs.tag }}
-          EXISTING: ${{ steps.version.outputs.existing }}
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          TAG: ${{ steps.plan.outputs.tag }}
+          PLANNED: ${{ steps.plan.outputs.publish }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "::notice::$TAG is published already"
+            exit 0
+          fi
+          if [ "$PLANNED" != true ]; then
+            git rev-parse -q --verify "refs/tags/$TAG" > /dev/null || exit 0
+            # A tag of an earlier commit without a release: that run stopped
+            # half-way, or the owner withdrew the release. A person decides.
+            if [ "$EVENT" = push ]; then
+              echo "::warning::$TAG has a tag and no release; run this workflow by hand with publish ticked to finish it"
+              exit 0
+            fi
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a "$TAG" -m "DeepWorkPlan Vim $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+          out="$RUNNER_TEMP/assets"
+          bash scripts/release-assets.sh "$TAG" "$out"
           bash scripts/release-notes.sh "$TAG" > "$RUNNER_TEMP/notes.md"
-          if [ "$EXISTING" != "true" ]; then
-            git tag -a "$TAG" -m "DeepWorkPlan Vim $TAG" "$GITHUB_SHA"
-          fi
-          bash scripts/release-assets.sh "$TAG" "$RUNNER_TEMP/dist"
-          (cd "$RUNNER_TEMP/dist" && sha256sum -c SHA256SUMS)
-
-      - name: Upload the dry-run assets
-        if: ${{ steps.version.outputs.skip != 'true' && env.DRY_RUN == 'true' }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-dry-run
-          path: |
-            ${{ runner.temp }}/dist
-            ${{ runner.temp }}/notes.md
-
-      - name: Push the tag and publish the release
-        if: ${{ steps.version.outputs.skip != 'true' && env.DRY_RUN != 'true' && github.ref == 'refs/heads/main' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-        run: |
-          set -euo pipefail
-          prerelease=()
-          case "$TAG" in *-*) prerelease=(--prerelease) ;; esac
-          git push origin "refs/tags/$TAG"
-          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            # A previous run created the release: make its assets complete.
-            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "$RUNNER_TEMP"/dist/*
-          else
-            gh release create "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --verify-tag \
-              --title "$TAG" \
-              --notes-file "$RUNNER_TEMP/notes.md" \
-              "${prerelease[@]}" \
-              "$RUNNER_TEMP"/dist/*
-          fi
+          gh release create "$TAG" --verify-tag --title "DeepWorkPlan Vim $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" "$out"/*

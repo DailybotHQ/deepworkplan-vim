@@ -1,11 +1,12 @@
 {
   "name": "deepworkplan-vim",
-  "interface": 1,
-  "version": "v1.1.4",
+  "interface": 2,
+  "version": "v2.0.0",
   "repository": "https://github.com/DailybotHQ/deepworkplan-vim",
-  "license": "GPL-3.0",
+  "license": "MIT",
   "requires": {
-    "neovim": ">=0.12"
+    "neovim": ">=0.12",
+    "git": "for the git features"
   },
   "detect": {
     "config_dir": {
@@ -14,172 +15,209 @@
       "override_env": "DWP_VIM_DIR"
     },
     "identity_files": [
+      "lua/dwpvim/init.lua",
+      "install.sh"
+    ],
+    "surface_file": "addon/surface.json",
+    "version_1_identity_files": [
       "install.lua",
       "lua/plugins.lua"
     ],
-    "surface_file": "addon/surface.json",
-    "marker": {
-      "path": "${XDG_DATA_HOME:-$HOME/.local/share}/<appname>/pckr/.dwp-vim-bootstrapped",
-      "appname": "basename of the config dir (nvim by default)",
-      "written_by": "install.sh, after a clean headless plugin bootstrap",
-      "meaning": "plugins installed; absence does not mean the editor is absent"
-    },
-    "legacy_marker": {
-      "path": "${XDG_DATA_HOME:-$HOME/.local/share}/nvim/deepworkplan-vim-installed",
-      "written_by": "install.lua in v0.3.1 and earlier; no longer written"
-    },
     "states": {
-      "installed": "config dir holds both identity_files and surface_file; read interface and version from the surface file",
-      "installed_without_surface": "config dir holds both identity_files but no surface_file: a release older than v0.4.0; interface unknown, treat as not compatible",
-      "existing_config": "config dir is non-empty and lacks either identity file: a foreign config; never overwrite without consent",
-      "absent": "config dir missing or empty"
+      "installed": "the config dir holds every identity file and the surface file; read interface and version from the surface file",
+      "installed_without_surface": "every identity file and no surface file: a damaged install of version 2; install.sh sees a local edit and handles it as an existing config",
+      "version_1": "the config dir holds both version_1_identity_files: an older release; install.sh updates it in place",
+      "existing_config": "the config dir is not empty and is none of the above: a foreign config; never overwrite it without consent",
+      "absent": "the config dir is missing or empty"
     },
     "read_only": true
   },
   "install": {
-    "ref": "v1.1.4",
+    "ref": "v2.0.0",
     "ref_env": "DWP_VIM_REF",
-    "skip_packages_env": "DWP_VIM_SKIP_PACKAGES",
     "version_env": "DWP_VIM_VERSION",
-    "container": {
-      "command": "bash install.sh --version 1.1.4 --nvim 0.12.5 --skip-packages --strict",
-      "note": "images and CI: non-root, no terminal; --nvim installs the official Neovim tarball (sha256-verified); --strict fails on a failed or incomplete plugin install, or a plugin (or pckr) whose HEAD is not its commit in pckr/lockfile.lua; the image provides git, curl, Lua, a C compiler, Node.js and pnpm",
-      "min_neovim": "0.12"
-    },
-    "skip_packages_note": "set to 1 when the image already carries git, curl, Lua and the editor dependencies: install.sh and install.lua install no system package, and a missing tool stops the run",
     "script": {
-      "url": "https://raw.githubusercontent.com/DailybotHQ/deepworkplan-vim/v1.1.4/install.sh",
-      "release_asset_url": "https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v1.1.4/install.sh",
+      "url": "https://raw.githubusercontent.com/DailybotHQ/deepworkplan-vim/v2.0.0/install.sh",
+      "release_asset_url": "https://github.com/DailybotHQ/deepworkplan-vim/releases/download/v2.0.0/install.sh",
       "mirror_url": "https://deepworkplan.com/vim/install.sh",
-      "mirror_note": "the website's copy; from v0.4.1 it is byte-identical to the release's install.sh \u2014 use it only when its sha256 equals script.sha256, otherwise use url",
+      "mirror_note": "the copy of the website; use it only when its sha256 equals script.sha256",
       "sha256_file": "install.sh.sha256 (next to install.sh on the website and on the release)",
-      "sha256": "8cbcc85b9e70dfab10869eaf47da3357b4a0ca15517161cea78da0a432fe0441"
+      "sha256": "2bdbea6f7428872c81b0e5933843886d47f9f0cafca2b5c7b103e69cad29c75e"
     },
     "steps": [
-      "download script.url (or mirror_url, or release_asset_url) to a local file named install.sh",
-      "verify its sha256 equals script.sha256; stop on mismatch",
-      "run it: bash install.sh (it installs its own release, v1.1.4; DWP_VIM_REF overrides it)"
+      "download script.url (or release_asset_url, or mirror_url) to a local file named install.sh",
+      "verify that its sha256 equals script.sha256; stop on a mismatch",
+      "run it: bash install.sh (it installs its own release, v2.0.0)"
     ],
+    "needs": [
+      "git",
+      "curl"
+    ],
+    "options": {
+      "--version": "DWP_VIM_VERSION",
+      "--ref": "DWP_VIM_REF",
+      "--dir": "DWP_VIM_DIR",
+      "--nvim": "DWP_VIM_NVIM",
+      "--skip-packages": "DWP_VIM_SKIP_PACKAGES",
+      "--tools": "DWP_VIM_TOOLS",
+      "--lsp": "DWP_VIM_LSP",
+      "--strict": "DWP_VIM_STRICT",
+      "--yes": "DWP_VIM_YES"
+    },
+    "container": {
+      "command": "bash install.sh --version 2.0.0 --nvim 0.12.5 --skip-packages --strict",
+      "note": "images and CI: non-root, no terminal; --nvim installs the official Neovim tarball (sha256-verified); --strict fails when the self-check of the installed editor fails; the image provides git, curl and tar",
+      "min_neovim": "0.12"
+    },
     "manual": [
-      "git clone --branch v1.1.4 https://github.com/DailybotHQ/deepworkplan-vim.git <config_dir>",
-      "cd <config_dir> && lua install.lua"
+      "git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git <config_dir>"
     ],
     "windows": [
       "winget install -e --id Neovim.Neovim",
-      "git clone --branch v1.1.4 https://github.com/DailybotHQ/deepworkplan-vim.git \"$LOCALAPPDATA/nvim\"",
-      "cd \"$LOCALAPPDATA/nvim\" && lua install.lua"
+      "git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git \"$env:LOCALAPPDATA\\nvim\""
     ],
+    "windows_shell": "PowerShell; in Git Bash the target is \"$LOCALAPPDATA/nvim\"",
     "consent": {
-      "existing_config": "an interactive run asks before moving it aside; a run without a terminal aborts with instructions and leaves the existing config untouched (missing prerequisites such as git, curl or Lua may already have been installed by the preflight)",
+      "existing_config": "an interactive run asks before it moves the config aside; a run without a terminal stops with instructions and leaves it untouched, unless --yes (DWP_VIM_YES=1) answers for the person and moves it aside",
+      "version_1": "updated in place without a question, also without a terminal: its keys, settings, plugins and plan views are not in version 2, so ask the person first",
+      "packages": "git and curl, when they are missing, are installed with the package manager before the question about an existing config; --skip-packages installs none",
       "backup_dir": "~/.config/previous-deepworkplan-vim"
     },
-    "uninstall": "lua <config_dir>/delete.lua"
+    "settings": "dwpvim.json in the config dir belongs to the user; an update keeps it",
+    "uninstall": "bash <config_dir>/uninstall.sh"
   },
-  "capabilities": {
-    "plan_reader": {
-      "read_only": true,
-      "roots": [
-        "<cwd>/.dwp/plans",
-        "<config_dir>/.dwp/plans"
-      ],
-      "reads": [
-        "manifest",
-        "journal",
-        "state",
-        "readme_checkboxes",
-        "contract"
-      ],
-      "files": [
-        "manifest.json",
-        "journal.ndjson",
-        "state.json",
-        "README.md",
-        "contract.json"
-      ],
-      "writes": [],
-      "surfaces": [
-        "sidebar",
-        "reader",
-        "statusline",
-        "dashboard"
-      ]
-    },
-    "orchestra_lanes": {
-      "read_only": true,
-      "files": [
-        "ORCHESTRATOR_MANIFEST.md",
-        "README.md"
-      ],
-      "writes": [],
-      "live_command": [
-        "herdr-peers",
-        "lanes",
-        "--json"
-      ],
-      "live_schema": "herdr-peers/lanes-v1",
-      "required": false
-    }
-  },
+  "capabilities": {},
   "features": [
+    {
+      "id": "file_explorer",
+      "keys": [
+        "<Leader>e"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "A file tree in a left dock: open, create, rename, delete, cut, copy and paste, with the git state of every file."
+    },
+    {
+      "id": "finder",
+      "keys": [
+        "<Leader>ff",
+        "<Leader>fw",
+        "<Leader>fo",
+        "<Leader>fb",
+        "<Leader>fh",
+        "<C-p>"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "Fuzzy find files, project text, recent files, buffers and help; ripgrep or fd when they are there, a built-in walk when not."
+    },
+    {
+      "id": "git_review",
+      "keys": [
+        "<Leader>gs",
+        "<Leader>gd"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "A panel of the changed files with a side-by-side diff; stage, unstage and discard a file, the last one after a confirmation."
+    },
+    {
+      "id": "git_hunks",
+      "keys": [
+        "]c",
+        "[c",
+        "<Leader>ghs",
+        "<Leader>ghr"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "Change signs in the sign column; jump between hunks, stage or discard one."
+    },
+    {
+      "id": "git_history",
+      "keys": [
+        "<Leader>gc",
+        "<Leader>gC",
+        "<Leader>gl",
+        "<Leader>gb",
+        "<Leader>gf",
+        "<Leader>gP"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "Commit, amend, log, blame of a line, fast-forward pull and push."
+    },
+    {
+      "id": "language_servers",
+      "keys": [
+        "<Leader>cr",
+        "<Leader>ca",
+        "gd"
+      ],
+      "commands": [
+        "DwpLsp"
+      ],
+      "since": "v2.0.0",
+      "summary": "The native client for the servers the system has: completion, definitions, references, rename, code actions, diagnostics. The editor installs none."
+    },
+    {
+      "id": "buffers_and_windows",
+      "keys": [
+        "<Leader>bd",
+        "<Leader>bo",
+        "<Leader>wv",
+        "<Leader>wz"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "Buffers as tabs, window splits, moves, sizes and a zoom."
+    },
+    {
+      "id": "terminal",
+      "keys": [
+        "<Leader>tt",
+        "<Leader>tf"
+      ],
+      "commands": [],
+      "since": "v2.0.0",
+      "summary": "A terminal in a split or a float that keeps its session."
+    },
     {
       "id": "command_index",
       "keys": [
-        "<Leader>hh"
-      ],
-      "commands": [
-        "DwpCommands"
-      ],
-      "since": "v0.4.0",
-      "summary": "Every mapping in the config, generated live from the actual keymaps, grouped and searchable."
-    },
-    {
-      "id": "vscode_gestures",
-      "keys": [
-        "<C-a>",
-        "<Leader>y"
+        "<Leader>hh",
+        "<Leader>?"
       ],
       "commands": [],
       "since": "v0.4.0",
-      "summary": "Select all in normal mode; yank to the system clipboard in normal and visual mode."
+      "summary": "Every mapping of the editor, searchable; Enter runs one."
     },
     {
-      "id": "plan_browser",
+      "id": "themes",
       "keys": [
-        "<Leader>P"
+        "<Leader>Tt"
       ],
       "commands": [
-        "DwpPlans"
+        "DwpTheme"
       ],
-      "since": "v0.4.0",
-      "summary": "Sidebar of every Deep Work Plan grouped by status with progress; Enter opens a plain-language reader; a clickable statusline segment and a dashboard overview show the active plans. Pack-8.0 reads, all read-only and additive: the plan queue (.dwp/queue.json, dwp-queue-v1) as per-plan position lines, structured-blocker badges (blocker class + lead/human resolver), and the autonomy posture (the plan-contract/v8 autonomy block, defaults applied) beside the goal."
+      "since": "v2.0.0",
+      "summary": "A dark and a light color scheme with checked contrast."
     },
     {
-      "id": "markdown_viewer",
-      "keys": [
-        "<Leader>mp",
-        "<Leader>mr"
+      "id": "configuration",
+      "keys": [],
+      "commands": [
+        "DwpConfig"
       ],
-      "commands": [],
-      "since": "v0.4.0",
-      "summary": "Preview markdown in the browser or render it in the buffer."
+      "since": "v2.0.0",
+      "summary": "dwpvim.json for the editor and .dwpvim.json for a project, validated; show, edit and reload."
     },
     {
-      "id": "one_line_installer",
+      "id": "installer",
       "keys": [],
       "commands": [],
       "since": "v0.4.0",
-      "summary": "install.sh: preflight, clone, system setup and headless plugin install; consent-first for an existing config."
-    },
-    {
-      "id": "orchestra_lanes",
-      "keys": [
-        "<Leader>O"
-      ],
-      "commands": [
-        "DwpLanes"
-      ],
-      "since": "v0.7.0",
-      "summary": "Read-only orchestrator lanes from manifest and README tables, opened from the plan browser or command index; optional herdr-peers lanes-v1 live snapshot with graceful offline fallback."
+      "summary": "install.sh and uninstall.sh: one clone at a release tag, consent first, a self-check at the end."
     }
   ]
 }
