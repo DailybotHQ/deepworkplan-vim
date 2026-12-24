@@ -95,6 +95,82 @@ function buffers.others()
 	end
 end
 
+-- Run a command that writes: true, or false with the reason as a message.
+local function written(command)
+	local ok, err = pcall(vim.api.nvim_cmd, command, {})
+	if not ok then
+		vim.notify("Could not save: " .. tostring(err):gsub("^.-(E%d+:)", "%1"), vim.log.levels.ERROR)
+	end
+	return ok
+end
+
+--- Save the file of the edit window. One without a name asks for it, and a
+--- file that exists already is not replaced.
+function buffers.save()
+	local current = vim.api.nvim_get_current_win()
+	local win = layout.is_edit(current) and current or layout.edit_window()
+	local target = vim.api.nvim_win_get_buf(win)
+	local kind = vim.bo[target].buftype
+	if kind ~= "" and kind ~= "acwrite" then
+		return vim.notify("Nothing to save here", vim.log.levels.WARN)
+	end
+	local function write(arguments)
+		vim.api.nvim_win_call(win, function()
+			written({ cmd = "write", args = arguments, magic = { file = false, bar = false } })
+		end)
+	end
+	if vim.api.nvim_buf_get_name(target) ~= "" then
+		return write({})
+	end
+	vim.ui.input({ prompt = "Save as: ", completion = "file" }, function(name)
+		name = vim.trim(name or "")
+		if name ~= "" and vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == target then
+			write({ vim.fs.normalize(name) })
+		end
+	end)
+end
+
+-- Say which files have unsaved changes. Returns whether there are any.
+local function unsaved()
+	local names = {}
+	for _, info in ipairs(vim.fn.getbufinfo({ bufmodified = 1 })) do
+		local kind = vim.bo[info.bufnr].buftype
+		if kind == "" or kind == "acwrite" then
+			names[#names + 1] = name_of(info.bufnr)
+		end
+	end
+	if #names > 0 then
+		vim.notify(("Unsaved changes, still open: %s"):format(table.concat(names, ", ")), vim.log.levels.WARN)
+	end
+	return #names > 0
+end
+
+--- Quit the editor. It stays when a change is unsaved, and asks before it ends
+--- a terminal that still runs.
+function buffers.quit()
+	if unsaved() then
+		return
+	end
+	local running = vim.iter(vim.api.nvim_list_bufs()):any(function(buf)
+		return vim.bo[buf].buftype == "terminal" and vim.fn.jobwait({ vim.bo[buf].channel }, 0)[1] == -1
+	end)
+	if not running then
+		return vim.cmd.quitall()
+	end
+	confirm("End the running terminals and quit?", "Quit", function()
+		if not unsaved() then -- the question may have waited
+			vim.cmd.quitall({ bang = true })
+		end
+	end)
+end
+
+--- Save every file and quit. It stays when one of them cannot be saved.
+function buffers.save_and_quit()
+	if written({ cmd = "wall" }) then
+		buffers.quit()
+	end
+end
+
 --- Show the alternate file, or the buffer used last when there is none.
 function buffers.alternate()
 	local win = layout.edit_window()

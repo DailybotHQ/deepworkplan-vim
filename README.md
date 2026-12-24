@@ -105,6 +105,8 @@ opens. `SPC h h` lists every key, searchable, and runs the one you choose.
 | Commit | `SPC g c` | A commit buffer; `SPC g P` pushes, `SPC g f` pulls fast-forward. |
 | Code | `gd`, `gr`, `K`, `SPC c a` | Definition, references, documentation and code actions, with a language server. |
 | Terminal | `SPC t t`, `SPC t f` | A terminal in a split or floating. |
+| Copy, paste | `SPC c`, `SPC v` | The system clipboard; `SPC c` copies the selection. |
+| Save, quit | `SPC s`, `SPC q q` | `SPC q q` stays when a change is unsaved; `SPC q w` saves all and quits. |
 | Light or dark | `SPC T t` | The other theme. |
 
 **Language servers** come from your system. `:DwpLsp` shows the nine the editor

@@ -233,7 +233,7 @@ The warnings of the configuration use the same channel.
   the verb (`Find a file by name`), with no key names and no trailing period.
 - Chords group by noun under the leader: `SPC f` find, `SPC b` buffers, `SPC
   w` windows, `SPC t` terminal and toggles, `SPC g` git, `SPC c` code, `SPC
-  T` theme, `SPC h` help. A noun inside a noun takes a third key (`SPC g h`
+  T` theme, `SPC q` quit, `SPC h` help. `SPC s` alone saves. A noun inside a noun takes a third key (`SPC g h`
   for hunks).
 - A surface with keys of its own (the explorer, the review panel, a picker,
   a diff window) uses buffer-local mappings, `q` to leave and `?` for help

@@ -140,7 +140,7 @@ Grouped by pillar. Each capability names the module that owns it
   redraw.
 - **Comment toggle and toggles** (`edit`). `gcc` and `gc` toggle comments;
   the chords under `SPC t` switch line numbers, wrap, spell, inlay hints and
-  diagnostic text; `SPC y`, `<C-a>` and `SPC =` are the small editing chords.
+  diagnostic text; `SPC y`, `SPC c`, `SPC v`, `<C-a>` and `SPC =` are the small editing chords.
 - **Installer** (`install.sh`, `uninstall.sh`). One command, pinned to a
   release tag and verified by checksum, with consent and a backup before it
   moves an existing configuration; nothing to bootstrap. The uninstaller

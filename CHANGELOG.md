@@ -35,6 +35,9 @@ in this release.
   one clear warning for what is wrong. `:DwpConfig` shows, edits and reloads.
 - **A dark and a light theme** with checked contrast, a status line, buffers as
   tabs, a terminal in a split or a float, and a start page.
+- **Copy and paste** with the system clipboard: `SPC c` on a selection, `SPC v`.
+- **Save and quit** as chords: `SPC s`, `SPC q q` and `SPC q w`. Nothing unsaved
+  is lost, and a running terminal asks first.
 - **`uninstall.sh`**: removes the configuration after a typed yes, and can bring
   the earlier one back.
 - **Installer**: `--tools` and `--lsp` ask the package manager for ripgrep, `fd`

@@ -32,6 +32,9 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `SPC b b` | Switch to an open buffer | find |
 | n | `SPC b d` | Close the current buffer | buffers |
 | n | `SPC b o` | Close the other buffers (modified ones stay) | buffers |
+| n | `SPC s` | Save the file | buffers |
+| n | `SPC q q` | Quit the editor (stays when a change is unsaved) | buffers |
+| n | `SPC q w` | Save every file and quit the editor | buffers |
 | n | `SPC <Tab>` | Jump to the alternate file | buffers |
 | n | `[b` | Go to the previous listed buffer | buffers |
 | n | `]b` | Go to the next listed buffer | buffers |
@@ -66,6 +69,8 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n | `gc` | Toggle a comment over a motion | edit |
 | v | `gc` | Toggle a comment on the selection | edit |
 | n v | `SPC y` | Yank to the system clipboard | edit |
+| v | `SPC c` | Copy the selection to the system clipboard | edit |
+| n v | `SPC v` | Paste from the system clipboard | edit |
 | n | `<C-a>` | Select all | edit |
 | n | `SPC =` | Format the buffer through the LSP client | edit |
 | n | `]c` | Jump to the next hunk | git.signs |
@@ -84,6 +89,13 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 Every row above is a live global mapping with exactly this description, and
 every live global mapping of the editor with a description is a row above;
 `tests/smoke/keys.lua` proves both ways.
+
+`SPC v` pastes after the cursor, or in place of the selection, which does not
+take the place of what was copied. In normal mode `SPC c` starts the code chords.
+
+`SPC s` asks for a name when the file has none, and never replaces another
+file. `SPC q q` names the files with unsaved changes and stays; it asks before it
+ends a terminal that still runs. `SPC q w` stays when a file cannot be saved.
 
 ## Language server keys
 

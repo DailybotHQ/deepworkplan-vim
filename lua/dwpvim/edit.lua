@@ -171,6 +171,12 @@ function edit.yank()
 	return '"+y'
 end
 
+--- The keys that paste from the system clipboard: after the cursor, or in place
+--- of the selection.
+function edit.paste()
+	return vim.fn.mode():find("^[vV\22]") and '"+P' or '"+p'
+end
+
 --- The keys that select the whole buffer.
 function edit.select_all()
 	return "ggVG"

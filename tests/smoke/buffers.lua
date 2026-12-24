@@ -99,5 +99,65 @@ child.lua("pick = 2")
 child.keys("<Space>bd")
 h.check(not child.lua("return vim.api.nvim_buf_is_valid(term)"), "the terminal stays after a yes")
 h.eq(child.messages():find("E%d+:"), nil, "an error message: " .. child.messages())
+child.stop()
+
+-- Save: the file of the edit window, also from the dock; a name when there is
+-- none, never the one of another file.
+local function start()
+	child = h.child({ cwd = dir, args = { "a.txt" } })
+	child.lua([[
+		_G.notes, _G.typed, _G.pick = {}, nil, 1
+		vim.notify = function(message) notes[#notes + 1] = message end
+		vim.ui.input = function(_, done) done(typed) end
+		vim.ui.select = function(items, opts, done) _G.asked = opts.prompt done(items[pick]) end
+	]])
+end
+local function text(file)
+	return vim.fn.readfile(dir .. "/" .. file)[1]
+end
+start()
+child.keys("ccsaved<Esc><Space>s")
+h.eq(text("a.txt"), "saved", "SPC s")
+child.keys("ccfrom the dock<Esc>")
+child.lua('vim.api.nvim_set_current_win(require("dwpvim.layout").dock())')
+child.keys("<Space>s")
+h.eq(text("a.txt"), "from the dock", "SPC s in the dock")
+child.keys("<C-l>")
+child.lua('vim.cmd("enew") typed = "b.txt"')
+child.keys("inew<Esc><Space>s")
+h.eq(text("b.txt"), "b.txt", "SPC s replaced another file")
+h.check(child.lua('return (notes[1] or ""):find("^Could not save: E13:") ~= nil'), "the message of a name that is taken")
+child.lua("typed = nil")
+child.keys("<Space>s")
+h.check(child.lua("return vim.bo.modified"), "a cancelled name")
+child.lua('typed = "with space %.txt"')
+child.keys("<Space>s")
+h.eq(text("with space %.txt"), "new", "SPC s with a new name")
+
+-- Quit: not with unsaved changes, and not over a terminal without a yes.
+child.keys("ccunsaved<Esc>")
+child.lua("notes = {}")
+child.keys("<Space>qq")
+h.eq(child.lua("return notes"), { "Unsaved changes, still open: with space %.txt" }, "SPC q q with a change")
+child.keys("<Space>s")
+child.lua('vim.cmd("enew") vim.fn.jobstart({ "sh" }, { term = true })')
+child.keys("<Space>qq")
+h.eq(child.lua("return asked"), "End the running terminals and quit?", "SPC q q with a terminal")
+child.lua("pick = 2")
+h.check(child.exits('require("dwpvim.buffers").quit()'), "SPC q q after a yes")
+start()
+h.check(child.exits('require("dwpvim.buffers").quit()'), "SPC q q does not quit")
+
+-- Save all and quit: not when one file has no name.
+start()
+child.keys("ccall<Esc>")
+child.lua('vim.cmd("enew")')
+child.keys("inameless<Esc><Space>qw")
+h.eq(text("a.txt"), "all", "SPC q w saves the files it can")
+h.eq(child.lua("return vim.fn.getline(1)"), "nameless", "SPC q w lost a file without a name")
+child.lua('vim.bo.modified = false vim.cmd("edit a.txt")')
+child.keys("cclast<Esc>")
+h.check(child.exits('require("dwpvim.buffers").save_and_quit()'), "SPC q w does not quit")
+h.eq(text("a.txt"), "last", "SPC q w before it quits")
 
 h.done()
