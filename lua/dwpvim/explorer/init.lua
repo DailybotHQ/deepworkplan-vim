@@ -68,12 +68,12 @@ function explorer.reveal(path)
 	if not tree or not explorer.is_open() then
 		return
 	end
-	local wanted = normalize(path)
+	local wanted, moves = normalize(path), view.moves()
 	local function go(target)
 		explorer.wanted = target
 		tree:reveal(target, function(shown)
-			-- The user may have moved on to another file meanwhile.
-			if shown and explorer.wanted == target then
+			-- The user may have moved on to another file or row meanwhile.
+			if shown and explorer.wanted == target and view.moves() == moves then
 				select(shown)
 			end
 		end)
@@ -165,9 +165,10 @@ local function keymap(buf)
 	end
 	-- After an operation: list the open folders again, then show the result.
 	local function settle(result)
+		local moves = view.moves()
 		draw_soon()
 		tree:refresh(function()
-			if result then
+			if result and view.moves() == moves then
 				explorer.reveal(result)
 			end
 		end)

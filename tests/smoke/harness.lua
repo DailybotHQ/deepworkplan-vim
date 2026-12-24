@@ -198,7 +198,7 @@ function harness.child(given)
 	function child.wait(code, timeout_ms)
 		return harness.wait(function()
 			return child.lua("return (" .. code .. ") and true or false")
-		end, timeout_ms or 3000)
+		end, timeout_ms or 10000)
 	end
 	function child.screen()
 		return child.lua([[

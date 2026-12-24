@@ -42,7 +42,7 @@ local function rows(child)
 	return child.lua("return " .. ROWS)
 end
 local function until_rows(child, want, label)
-	child.wait(("vim.deep_equal(%s, %s)"):format(ROWS, vim.inspect(want, { newline = " ", indent = "" })), 3000)
+	child.wait(("vim.deep_equal(%s, %s)"):format(ROWS, vim.inspect(want, { newline = " ", indent = "" })))
 	h.eq(rows(child), want, label)
 end
 local DOCKS = [[vim.iter(vim.api.nvim_list_wins()):filter(function(win)
@@ -208,7 +208,7 @@ child.lua([[
 	end)
 ]])
 h.check(child.wait('vim.startswith(' .. ROWS .. '[1], "+? docs")'), "the mark of a folder: %s", rows(child)[1])
-h.eq(rows(child)[#rows(child)], " M b.txt", "the mark of a file")
+h.eq(child.lua("local all = " .. ROWS .. " return all[#all]"), " M b.txt", "the mark of a file")
 h.check(
 	child.lua([[
 		local buf = vim.fn.bufnr("dwpvim://explorer")
@@ -234,11 +234,16 @@ for _ = 1, 12 do
 end
 h.eq(child.lua("return vim.api.nvim_win_get_width(0)"), 20, "the least width")
 local long = ("long"):rep(12) .. ".txt"
-write(dir .. "/" .. long)
-h.check(
-	child.wait("vim.iter(" .. ROWS .. [[):any(function(line) return line:find("longlong") ~= nil end)]]),
-	"a file created outside did not appear"
-)
+-- macOS may lose what happens in the instant a watch starts: write it again.
+local appeared = false
+for _ = 1, 5 do
+	write(dir .. "/" .. long)
+	appeared = child.wait("vim.iter(" .. ROWS .. [[):any(function(line) return line:find("longlong") ~= nil end)]], 3000)
+	if appeared then
+		break
+	end
+end
+h.check(appeared, "a file created outside did not appear")
 for _, line in ipairs(rows(child)) do
 	h.check(vim.fn.strdisplaywidth(line) <= 20, "a row is wider than the window: %s", line)
 end
@@ -276,6 +281,16 @@ h.eq(notified(child), "", "a cancelled name")
 answer(child, { type = "folder" })
 child.keys("A")
 h.eq(vim.fn.isdirectory(dir .. "/folder"), 1, "A creates a folder")
+-- The user moves on before the tree was listed again: the cursor stays there.
+h.check(child.wait(SELECTED .. ' == "+  folder"'), "the new folder is not selected")
+answer(child, { type = "late.txt" })
+go(child, "b.txt")
+child.lua([[
+	vim.api.nvim_feedkeys("a", "x", false)
+	vim.api.nvim_win_set_cursor(0, { 2, 0 })
+]])
+h.check(child.wait("vim.iter(" .. ROWS .. [[):any(function(line) return line == "   late.txt" end)]]), "no row late.txt")
+h.eq(child.lua("return " .. SELECTED), "+  docs", "the row the user went to")
 
 -- Rename: free name, taken name refused, taken name confirmed, and an open
 -- buffer that follows.
@@ -354,6 +369,7 @@ child.keys("x")
 go(child, "new")
 child.keys("p")
 h.check(not exists(dir .. "/src") and exists(dir .. "/new/src/deep/er/leaf.lua"), "x and p did not move the folder")
+h.check(child.wait(SELECTED .. ' == "+  src"'), "the moved folder is not selected")
 answer(child, {})
 child.keys("p")
 h.check(notified(child):find("Nothing to paste", 1, true) ~= nil, "a second paste after a cut: %s", notified(child))

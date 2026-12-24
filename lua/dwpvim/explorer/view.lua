@@ -13,6 +13,10 @@ view.rows = {}
 --- The buffer, once it exists.
 view.buf = nil
 
+-- The line where this module left the cursor, and the moves of the user since
+-- the start: a cursor on another line was moved by the user.
+local placed, moves = nil, 0
+
 --- The window that shows the explorer, in whatever tab page, or nil.
 function view.window()
 	if view.buf and vim.api.nvim_buf_is_valid(view.buf) then
@@ -70,6 +74,7 @@ function view.render(rows, mark_of, cut)
 		return
 	end
 	local selected = view.selected()
+	view.moves()
 	local cells = vim.api.nvim_win_get_width(win)
 	local lines, parts = {}, {}
 	for i, row in ipairs(rows) do
@@ -84,6 +89,19 @@ function view.render(rows, mark_of, cut)
 	if selected then
 		view.select(selected.path)
 	end
+	placed = vim.api.nvim_win_get_cursor(win)[1]
+end
+
+--- How many times the user was seen to move the cursor of the explorer. What
+--- ends later compares it, and leaves the cursor of a user who moved on.
+---@return integer
+function view.moves()
+	local win = view.window()
+	local line = win and vim.api.nvim_win_get_cursor(win)[1]
+	if line and line ~= placed then
+		placed, moves = line, moves + 1
+	end
+	return moves
 end
 
 --- The row under the cursor of the explorer, or nil.
@@ -100,6 +118,7 @@ function view.select(path)
 			if vim.api.nvim_win_get_cursor(win)[1] ~= i then
 				vim.api.nvim_win_set_cursor(win, { i, 0 })
 			end
+			placed = i
 			return true
 		end
 	end

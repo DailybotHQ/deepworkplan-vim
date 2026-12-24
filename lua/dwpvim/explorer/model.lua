@@ -120,6 +120,7 @@ function Tree:load(path, done)
 	end
 	self.waiting[path] = { done }
 	local epoch = self.epoch
+	self:watch(path) -- before it is read, so nothing is missed in between
 	list(path, vim.schedule_wrap(function(entries)
 		if epoch ~= self.epoch then
 			return -- another root since then
