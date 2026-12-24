@@ -284,6 +284,13 @@ h.eq(child.lua("return vim.fn.bufname()"), "c.txt", "the focus after q")
 child.keys("<Space>gd")
 h.check(child.wait('vim.fn.bufname():find("^dwpvim://b/") ~= nil'), "SPC g d shows no diff")
 h.eq(child.lua("return vim.fn.bufname()"), "dwpvim://b/a.txt", "SPC g d shows the first changed file")
+-- A refresh that ends while another diff is being read does not undo the choice.
+child.lua([[
+	local current = require("dwpvim.git").current
+	require("dwpvim.git.diff").show(current.files["b.txt"], true, { root = current.root })
+	vim.api.nvim_exec_autocmds("User", { pattern = "DwpvimGitChanged", modeline = false })
+]])
+h.check(child.wait('vim.fn.bufname() == "dwpvim://b/b.txt"'), "a refresh dropped the diff that was asked for")
 child.keys("<Space>gs")
 child.wait('vim.bo.filetype == "dwpvim-review"')
 child.lua('vim.api.nvim_set_current_win(require("dwpvim.layout").edit_window())')

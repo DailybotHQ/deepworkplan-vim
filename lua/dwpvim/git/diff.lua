@@ -19,6 +19,8 @@ local LARGEST = 5 * 1024 * 1024
 -- What is open: { root, entry, staged, left, right (windows), buffers = {
 -- left, right }, lent = { buffer, view, options }, on_close }.
 local shown = nil
+-- What is being read and not drawn yet: { root, entry, staged, focus, on_close }.
+local asked_for = nil
 local request = 0
 
 -- 1. The two texts.
@@ -264,6 +266,12 @@ function diff.current()
 	return shown
 end
 
+--- The diff that was asked for last: the one being read, or else the one that
+--- is open. Returns { root, entry, staged, focus, on_close } or nil.
+function diff.latest()
+	return asked_for or shown
+end
+
 --- Show the diff of an entry of git.status and focus its right side at the
 --- first hunk. `staged` compares HEAD with the index, else the index is
 --- compared with the working file. `opts` holds root, focus (true by default)
@@ -275,10 +283,14 @@ end
 function diff.show(entry, staged, opts, done)
 	request = request + 1
 	local mine = request
+	asked_for = {
+		root = opts.root, entry = entry, staged = staged, focus = opts.focus ~= false, on_close = opts.on_close,
+	}
 	read_both(opts.root, entry, staged, function(old, new, failure)
 		if mine ~= request then
 			return -- another file was asked for meanwhile
 		end
+		asked_for = nil
 		local same = shown and shown.entry.path == entry.path and shown.staged == staged
 		if not shown then
 			local left, right, lent = open_windows()
@@ -324,6 +336,7 @@ end
 ---@param asked? boolean
 function diff.close(asked)
 	request = request + 1
+	asked_for = nil
 	local was = shown
 	if not was then
 		return
