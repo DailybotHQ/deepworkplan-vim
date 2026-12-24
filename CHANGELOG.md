@@ -10,7 +10,7 @@ section below, and its assets ship with `SHA256SUMS`. Pin by tag.
 
 ## [Unreleased]
 
-## [v2.0.0] - 2026-12-15
+## [v2.0.0] - 2026-12-24
 
 A new editor, written from scratch in Lua for Neovim 0.12, with no plugins.
 Nothing is downloaded, cloned or built when it starts. Version 1 upgrades in
