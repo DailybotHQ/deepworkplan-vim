@@ -80,6 +80,7 @@ keys.rows = {
 	{ mode = "n v", keys = "<Space>y", desc = "Yank to the system clipboard", callback = on("edit", "yank"), expr = true },
 	{ mode = "v", keys = "<Space>c", desc = "Copy the selection to the system clipboard", callback = on("edit", "yank"), expr = true },
 	{ mode = "n v", keys = "<Space>v", desc = "Paste from the system clipboard", callback = on("edit", "paste"), expr = true },
+	{ mode = "n", keys = "<Space>z", desc = "Undo the last change", callback = on("edit", "undo") },
 	{ mode = "n", keys = "<C-a>", desc = "Select all", callback = on("edit", "select_all"), expr = true },
 	{ mode = "n", keys = "<Space>=", desc = "Format the buffer through the LSP client", callback = on("edit", "format") },
 	{ mode = "n", keys = "<Space>gs", desc = "Open the review panel", callback = on("git.review", "open") },

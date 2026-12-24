@@ -36,6 +36,7 @@ in this release.
 - **A dark and a light theme** with checked contrast, a status line, buffers as
   tabs, a terminal in a split or a float, and a start page.
 - **Copy and paste** with the system clipboard: `SPC c` on a selection, `SPC v`.
+- **Undo** as a chord: `SPC z`.
 - **Save and quit** as chords: `SPC s`, `SPC q q` and `SPC q w`. Nothing unsaved
   is lost, and a running terminal asks first.
 - **`uninstall.sh`**: removes the configuration after a typed yes, and can bring

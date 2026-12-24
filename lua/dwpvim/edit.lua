@@ -177,6 +177,19 @@ function edit.paste()
 	return vim.fn.mode():find("^[vV\22]") and '"+P' or '"+p'
 end
 
+--- Undo the last change of the edit window, or as many as the count says.
+function edit.undo()
+	local count = vim.v.count1
+	vim.api.nvim_win_call(layout.edit_window(), function()
+		if not vim.bo.modifiable then
+			return vim.notify("This buffer cannot be changed", vim.log.levels.WARN)
+		end
+		for _ = 1, count do
+			vim.cmd.undo()
+		end
+	end)
+end
+
 --- The keys that select the whole buffer.
 function edit.select_all()
 	return "ggVG"

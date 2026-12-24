@@ -71,6 +71,7 @@ and `tests/smoke/keys.lua` proves the live table against the editor.
 | n v | `SPC y` | Yank to the system clipboard | edit |
 | v | `SPC c` | Copy the selection to the system clipboard | edit |
 | n v | `SPC v` | Paste from the system clipboard | edit |
+| n | `SPC z` | Undo the last change | edit |
 | n | `<C-a>` | Select all | edit |
 | n | `SPC =` | Format the buffer through the LSP client | edit |
 | n | `]c` | Jump to the next hunk | git.signs |
@@ -92,6 +93,8 @@ every live global mapping of the editor with a description is a row above;
 
 `SPC v` pastes after the cursor, or in place of the selection, which does not
 take the place of what was copied. In normal mode `SPC c` starts the code chords.
+`SPC z` is about the file of the edit window, also from the explorer, and takes
+a count; `<C-r>`, a key of Neovim, brings an undone change back.
 
 `SPC s` asks for a name when the file has none, and never replaces another
 file. `SPC q q` names the files with unsaved changes and stays; it asks before it
