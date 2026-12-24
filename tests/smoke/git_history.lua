@@ -210,6 +210,7 @@ h.eq({ head(repo.dir), head(bare) }, { mine, theirs }, "both sides after that")
 
 -- An amend of a commit that others have says so.
 repo.git("reset", "-q", "--hard", "origin/main")
+repo.git("remote", "set-head", "origin", "main") -- a fetch of git 2.48 or newer does it
 child.keys("<Space>gC")
 child.wait(IN_COMMIT, 8000)
 h.check(

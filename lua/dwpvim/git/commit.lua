@@ -236,10 +236,12 @@ function commit.open(amend)
 					return vim.notify("There is no commit to amend", vim.log.levels.WARN)
 				end
 				local head, body = last.out:match("^(%x+)\n(.*)$")
-				local holders = { "for-each-ref", "--count=1", "--contains=HEAD", "--format=%(refname:short)", "refs/remotes" }
+				-- origin/HEAD is another name of a branch, and not one to show.
+				local name = "--format=%(if)%(symref)%(then)%(else)%(refname:short)%(end)"
+				local holders = { "for-each-ref", "--contains=HEAD", name, "refs/remotes" }
 				runner.run(holders, { cwd = now.root }, function(remote)
-					local published = remote.ok and vim.trim(remote.out) or ""
-					show(true, vim.split(vim.trim(body), "\n"), body, published ~= "" and published or nil, head)
+					local published = remote.ok and remote.out:match("[^\n]+") or nil
+					show(true, vim.split(vim.trim(body), "\n"), body, published, head)
 				end)
 			end)
 		end)
