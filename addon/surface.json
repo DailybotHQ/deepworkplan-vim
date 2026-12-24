@@ -25,8 +25,9 @@
     ],
     "states": {
       "installed": "the config dir holds every identity file and the surface file; read interface and version from the surface file",
+      "installed_without_surface": "every identity file and no surface file: a damaged install of version 2; install.sh sees a local edit and handles it as an existing config",
       "version_1": "the config dir holds both version_1_identity_files: an older release; install.sh updates it in place",
-      "existing_config": "the config dir is not empty and is neither of the above: a foreign config; never overwrite it without consent",
+      "existing_config": "the config dir is not empty and is none of the above: a foreign config; never overwrite it without consent",
       "absent": "the config dir is missing or empty"
     },
     "read_only": true
@@ -73,10 +74,13 @@
     ],
     "windows": [
       "winget install -e --id Neovim.Neovim",
-      "git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git \"$LOCALAPPDATA/nvim\""
+      "git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git \"$env:LOCALAPPDATA\\nvim\""
     ],
+    "windows_shell": "PowerShell; in Git Bash the target is \"$LOCALAPPDATA/nvim\"",
     "consent": {
-      "existing_config": "an interactive run asks before it moves the config aside; a run without a terminal stops with instructions and leaves it untouched",
+      "existing_config": "an interactive run asks before it moves the config aside; a run without a terminal stops with instructions and leaves it untouched, unless --yes (DWP_VIM_YES=1) answers for the person and moves it aside",
+      "version_1": "updated in place without a question, also without a terminal: its keys, settings, plugins and plan views are not in version 2, so ask the person first",
+      "packages": "git and curl, when they are missing, are installed with the package manager before the question about an existing config; --skip-packages installs none",
       "backup_dir": "~/.config/previous-deepworkplan-vim"
     },
     "settings": "dwpvim.json in the config dir belongs to the user; an update keeps it",

@@ -20,7 +20,7 @@ DeepWorkPlan Vim puts the file tree, the changed files and a side-by-side diff
 one or two keys apart. It works on its own: no plugin, no account and no other
 tool of the ecosystem is needed.
 
-- **Fast.** The configuration adds about 3 ms to bare Neovim on a current laptop,
+- **Fast.** The configuration adds a few milliseconds to bare Neovim (about 3 in CI),
   and CI refuses a change above 30 ms ([how it is measured](docs/PERFORMANCE.md)).
 - **Nothing to download at start.** Every feature is Lua in this repository over
   the built-in APIs of Neovim.
@@ -77,7 +77,7 @@ sources and all other options; [development commands](docs/DEVELOPMENT_COMMANDS.
 cover the contributor container and mesh.
 
 On Windows, install Neovim with `winget install -e --id Neovim.Neovim`, then use
-Git Bash with git on PATH:
+Git Bash with git on PATH (in PowerShell the folder is `"$env:LOCALAPPDATA\nvim"`):
 
 ```bash
 git clone --branch v2.0.0 https://github.com/DailybotHQ/deepworkplan-vim.git "$LOCALAPPDATA/nvim"
